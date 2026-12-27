@@ -491,13 +491,33 @@ class _SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
+    final isStaged = label == 'STAGED';
+    final badgeColor = isStaged ? p.ok : p.warn;
     return Padding(
       padding: const EdgeInsets.only(left: 12, right: 12, top: 4, bottom: 4),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
-        spacing: 8,
+        spacing: 6,
         children: [
-          SectionLabel('$label ($count)'),
+          SectionLabel(label),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+            decoration: BoxDecoration(
+              color: count > 0
+                  ? badgeColor.withValues(alpha: 0.16)
+                  : p.border.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Text(
+              '$count',
+              style: monoStyle(
+                fontSize: 9.5,
+                height: 1.0,
+                fontWeight: FontWeight.w700,
+                color: count > 0 ? badgeColor : p.muted,
+              ).copyWith(decoration: TextDecoration.none),
+            ),
+          ),
           const Spacer(),
           if (secondaryLabel != null && onSecondary != null)
             Clickable(

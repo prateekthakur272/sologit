@@ -394,12 +394,18 @@ class _TitleBar extends StatelessWidget {
         ? '${AppConfig.NAME} — ${info.name}'
         : '${AppConfig.NAME} — a desktop Git client';
 
+    final onAccent = p.dark
+        ? const Color(0xFF0A1410)
+        : const Color(0xFFFFFFFF);
+
     return chrome.dragArea(
       Container(
         height: TITLE_BAR_HEIGHT,
-        color: p.panel,
+        color: p.accent,
         child: DrawBottomBorder(
-          color: p.border,
+          color: p.dark
+              ? const Color(0xFF000000).withValues(alpha: 0.18)
+              : const Color(0xFF000000).withValues(alpha: 0.14),
           child: TitleBarDoubleClick(
             chrome: chrome,
             child: LayoutBuilder(
@@ -414,7 +420,7 @@ class _TitleBar extends StatelessWidget {
                           if (chrome.leftInset > 0)
                             SizedBox(width: chrome.leftInset),
                           if (chrome.inlineMenus) ...[
-                            Ico(Ic.logo, tint: p.accent, size: 16),
+                            Ico(Ic.logo, tint: onAccent, size: 16),
                             TitleMenus(
                               menus: AppMenus.build(
                                 state,
@@ -440,8 +446,9 @@ class _TitleBar extends StatelessWidget {
                             constraints: const BoxConstraints(maxWidth: 420),
                             child: T(
                               title,
-                              color: p.muted,
+                              color: onAccent.withValues(alpha: 0.9),
                               size: 12,
+                              weight: FontWeight.w600,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -482,7 +489,17 @@ class _TopBar extends StatelessWidget {
         child: Row(
           children: [
             const SizedBox(width: 12),
-            Ico(Ic.logo, tint: p.accent, size: 20),
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: p.accent.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: p.accent.withValues(alpha: 0.3)),
+              ),
+              child: Ico(Ic.logo, tint: p.accent, size: 16),
+            ),
             const SizedBox(width: 8),
             const T(AppConfig.NAME, weight: FontWeight.w700, size: 14),
             const SizedBox(width: 12),
@@ -765,7 +782,7 @@ class _SyncButtonState extends State<_SyncButton>
                 buildIcon(
                   (_syncing || highlight)
                       ? p.accent
-                      : (hov ? p.text : p.muted),
+                      : p.accent.withValues(alpha: hov ? 1.0 : 0.78),
                 ),
                 Column(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -1788,12 +1805,37 @@ class _StatusBar extends StatelessWidget {
             Clickable(
               onClick: () => state.modal = const ModalPalette(),
               cursor: SystemMouseCursors.click,
-              child: Row(
-                spacing: 4,
-                children: [
-                  T('⌘K', size: 11, color: p.accent, mono: true),
-                  T('commands', size: 11, color: p.muted),
-                ],
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: p.accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: p.accent.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    Text(
+                      '⌘K',
+                      style: monoStyle(
+                        fontSize: 10,
+                        height: 1.0,
+                        fontWeight: FontWeight.w700,
+                        color: p.accent,
+                      ).copyWith(decoration: TextDecoration.none),
+                    ),
+                    Text(
+                      'commands',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        height: 1.0,
+                        color: p.text.withValues(alpha: 0.85),
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

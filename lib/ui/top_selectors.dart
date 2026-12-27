@@ -170,7 +170,7 @@ class RepoDropdown extends StatelessWidget {
           color: hov ? p.hover : const Color(0x00000000),
           child: Row(
             children: [
-              Ico(Ic.folder, size: 16, tint: hov ? p.text : p.muted),
+              Ico(Ic.folder, size: 16, tint: p.accent),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -505,7 +505,7 @@ class BranchDropdown extends StatelessWidget {
               Ico(
                 info.isWorktree ? Ic.folderOpen : Ic.branch,
                 size: 16,
-                tint: info.isDetached ? p.warn : (hov ? p.text : p.muted),
+                tint: info.isDetached ? p.warn : p.accent,
               ),
               const SizedBox(width: 10),
               Expanded(

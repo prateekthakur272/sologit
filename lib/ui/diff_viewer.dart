@@ -48,9 +48,41 @@ class DiffViewer extends StatelessWidget {
           title: d == null ? 'Diff' : d.path,
           trailing: [
             if (d != null && !d.isBinary && !d.isTooLarge) ...[
-              T('+${d.additions}', mono: true, size: 11, color: p.ok),
-              const SizedBox(width: 6),
-              T('−${d.deletions}', mono: true, size: 11, color: p.err),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: p.ok.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: p.ok.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  '+${d.additions}',
+                  style: monoStyle(
+                    fontSize: 10.5,
+                    height: 1.0,
+                    fontWeight: FontWeight.w600,
+                    color: p.ok,
+                  ).copyWith(decoration: TextDecoration.none),
+                ),
+              ),
+              const SizedBox(width: 5),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                decoration: BoxDecoration(
+                  color: p.err.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(4),
+                  border: Border.all(color: p.err.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  '−${d.deletions}',
+                  style: monoStyle(
+                    fontSize: 10.5,
+                    height: 1.0,
+                    fontWeight: FontWeight.w600,
+                    color: p.err,
+                  ).copyWith(decoration: TextDecoration.none),
+                ),
+              ),
               const SizedBox(width: 10),
             ],
             Segmented(
