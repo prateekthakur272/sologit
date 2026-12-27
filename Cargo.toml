@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sologit-core",
+    "crates/sologit-bridge",
+    "crates/sologit-mcp",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+gix = { version = "0.91.0", default-features = false, features = ["basic", "revision", "index", "status", "worktree-mutation", "parallel", "blob-diff", "sha1"] }
+notify = "9.0.1"
+notify-debouncer-full = "0.8.0"
+tokio = { version = "1.55.0", features = ["rt-multi-thread", "macros", "process", "time", "sync", "io-util"] }
+thiserror = "2.0.24"
+serde = { version = "1.0.230", features = ["derive"] }
+chrono = { version = "0.4.46", features = ["std", "clock"] }
+tempfile = "3.27.0"
+flutter_rust_bridge = "=2.13.0"

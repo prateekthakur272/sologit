@@ -1,0 +1,19 @@
+[package]
+name = "sologit-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "UI-agnostic hybrid Git engine for SoloGit (gix reads + git CLI mutations)."
+
+[dependencies]
+gix = { workspace = true }
+notify = { workspace = true }
+notify-debouncer-full = { workspace = true }
+tokio = { workspace = true }
+thiserror = { workspace = true }
+serde = { workspace = true }
+chrono = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["test-util"] }
