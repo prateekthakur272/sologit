@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:sologit/components/buttons.dart';
+import 'package:sologit/components/context_menu.dart';
 import 'package:sologit/components/field.dart';
 import 'package:sologit/components/modifiers.dart';
 import 'package:sologit/components/text.dart';
+import 'package:sologit/platform/platform.dart';
 import 'package:sologit/src/rust/api/git.dart' as rust;
 import 'package:sologit/theme/icons.dart';
 import 'package:sologit/theme/theme.dart';
@@ -155,12 +157,16 @@ class CommitGraphView extends StatefulWidget {
     required this.selectedCommitId,
     required this.onSelectCommit,
     this.onLoadMore,
+    this.onCherryPick,
+    this.onRevert,
   });
 
   final rust.CommitGraphPageDto? page;
   final String? selectedCommitId;
   final ValueChanged<String> onSelectCommit;
   final VoidCallback? onLoadMore;
+  final ValueChanged<String>? onCherryPick;
+  final ValueChanged<String>? onRevert;
 
   @override
   State<CommitGraphView> createState() => _CommitGraphViewState();
@@ -247,7 +253,7 @@ class _CommitGraphViewState extends State<CommitGraphView> {
                       (q.isEmpty && hasMore && widget.onLoadMore != null
                           ? 1
                           : 0),
-                  itemExtent: 46,
+                  itemExtent: 58,
                   itemBuilder: (context, idx) {
                     if (idx >= rows.length) {
                       return Center(
@@ -260,158 +266,296 @@ class _CommitGraphViewState extends State<CommitGraphView> {
                     final row = rows[idx];
                     final c = row.commit;
                     final sel = c.id == widget.selectedCommitId;
-                    final lc = laneColor(row.colorIndex, dark: p.dark);
 
-                    return HoverBuilder(
-                      cursor: SystemMouseCursors.click,
-                      onTap: () => widget.onSelectCommit(c.id),
-                      builder: (ctx, hov) => Container(
-                        height: 46,
-                        padding: const EdgeInsets.only(right: 10),
-                        decoration: BoxDecoration(
-                          color: sel
-                              ? p.selected
-                              : (hov ? p.hover : const Color(0x00000000)),
-                          border: Border(
-                            left: BorderSide(
-                              color: sel ? lc : const Color(0x00000000),
-                              width: 2.5,
-                            ),
-                            bottom: BorderSide(
-                              color: p.border.withValues(alpha: 0.35),
-                              width: 1,
-                            ),
-                          ),
-                        ),
-                        child: Row(
+                    return _CommitRowWithMenu(
+                      row: row,
+                      selected: sel,
+                      graphW: graphW,
+                      laneW: laneW,
+                      onSelect: () => widget.onSelectCommit(c.id),
+                      onCherryPick: widget.onCherryPick != null
+                          ? () => widget.onCherryPick!(c.id)
+                          : null,
+                      onRevert: widget.onRevert != null
+                          ? () => widget.onRevert!(c.id)
+                          : null,
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+String _initials(String name) {
+  final parts = name.trim().split(RegExp(r'\s+'));
+  if (parts.isEmpty || parts.first.isEmpty) return '?';
+  if (parts.length == 1) return parts.first[0].toUpperCase();
+  return '${parts.first[0]}${parts.last[0]}'.toUpperCase();
+}
+
+class _CommitRowWithMenu extends StatefulWidget {
+  const _CommitRowWithMenu({
+    required this.row,
+    required this.selected,
+    required this.graphW,
+    required this.laneW,
+    required this.onSelect,
+    this.onCherryPick,
+    this.onRevert,
+  });
+
+  final rust.GraphRowDto row;
+  final bool selected;
+  final double graphW;
+  final double laneW;
+  final VoidCallback onSelect;
+  final VoidCallback? onCherryPick;
+  final VoidCallback? onRevert;
+
+  @override
+  State<_CommitRowWithMenu> createState() => _CommitRowWithMenuState();
+}
+
+class _CommitRowWithMenuState extends State<_CommitRowWithMenu> {
+  bool _menuOpen = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final row = widget.row;
+    final c = row.commit;
+    final sel = widget.selected;
+    final lc = laneColor(row.colorIndex, dark: p.dark);
+
+    return Stack(
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onSecondaryTap: () => setState(() => _menuOpen = true),
+          child: HoverBuilder(
+            cursor: SystemMouseCursors.click,
+            onTap: widget.onSelect,
+            builder: (ctx, hov) => Container(
+              height: 58,
+              padding: const EdgeInsets.only(right: 10),
+              decoration: BoxDecoration(
+                color: sel
+                    ? p.selected
+                    : (hov ? p.hover : const Color(0x00000000)),
+                border: Border(
+                  left: BorderSide(
+                    color: sel ? lc : const Color(0x00000000),
+                    width: 2.5,
+                  ),
+                  bottom: BorderSide(
+                    color: p.border.withValues(alpha: 0.35),
+                    width: 1,
+                  ),
+                ),
+              ),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: widget.graphW,
+                    height: 58,
+                    child: CustomPaint(
+                      painter: GraphLanePainter(
+                        row: row,
+                        laneWidth: widget.laneW,
+                        dotRadius: 4.5,
+                        cutoutColor: sel
+                            ? p.selected
+                            : (hov ? p.hover : p.bg),
+                        dark: p.dark,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: 3,
+                      children: [
+                        Row(
+                          spacing: 6,
                           children: [
-                            SizedBox(
-                              width: graphW,
-                              height: 46,
-                              child: CustomPaint(
-                                painter: GraphLanePainter(
-                                  row: row,
-                                  laneWidth: laneW,
-                                  dotRadius: 4.5,
-                                  cutoutColor: sel
-                                      ? p.selected
-                                      : (hov ? p.hover : p.bg),
-                                  dark: p.dark,
+                            Expanded(
+                              child: Text(
+                                c.subject.isEmpty ? '(no message)' : c.subject,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.2,
+                                  height: 1.2,
+                                  fontWeight: sel
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
+                                  color: p.text,
+                                  decoration: TextDecoration.none,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 6),
-                            Expanded(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                spacing: 2,
-                                children: [
-                                  Text(
-                                    c.subject.isEmpty
-                                        ? '(no message)'
-                                        : c.subject,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.2,
-                                      height: 1.2,
-                                      fontWeight: sel
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                      color: p.text,
-                                      decoration: TextDecoration.none,
+                            if (c.parentIds.length > 1)
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4,
+                                  vertical: 1.5,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: p.muted.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(3),
+                                ),
+                                child: Text(
+                                  'MERGE',
+                                  style: TextStyle(
+                                    fontSize: 8.5,
+                                    height: 1.0,
+                                    fontWeight: FontWeight.w700,
+                                    color: p.muted,
+                                    decoration: TextDecoration.none,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        if (c.body.trim().isNotEmpty)
+                          Text(
+                            c.body.trim().split('\n').first,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              height: 1.15,
+                              color: p.muted.withValues(alpha: 0.85),
+                              decoration: TextDecoration.none,
+                            ),
+                          ),
+                        Row(
+                          spacing: 5,
+                          children: [
+                            for (final r in c.refs.take(2))
+                              Flexible(
+                                flex: 0,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 96,
+                                  ),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1.5,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: lc.withValues(
+                                        alpha: p.dark ? 0.18 : 0.12,
+                                      ),
+                                      borderRadius: BorderRadius.circular(3),
+                                      border: Border.all(
+                                        color: lc.withValues(alpha: 0.45),
+                                        width: 0.8,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      r,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 9.5,
+                                        height: 1.0,
+                                        fontWeight: FontWeight.w600,
+                                        color: lc,
+                                        decoration: TextDecoration.none,
+                                      ),
                                     ),
                                   ),
-                                  Row(
-                                    spacing: 6,
-                                    children: [
-                                      for (final r in c.refs.take(2))
-                                        Flexible(
-                                          flex: 0,
-                                          child: ConstrainedBox(
-                                            constraints: const BoxConstraints(
-                                              maxWidth: 96,
-                                            ),
-                                            child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                    horizontal: 5,
-                                                    vertical: 1.5,
-                                                  ),
-                                              decoration: BoxDecoration(
-                                                color: lc.withValues(
-                                                  alpha: p.dark ? 0.18 : 0.12,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(3),
-                                                border: Border.all(
-                                                  color: lc.withValues(
-                                                    alpha: 0.45,
-                                                  ),
-                                                  width: 0.8,
-                                                ),
-                                              ),
-                                              child: Text(
-                                                r,
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style: TextStyle(
-                                                  fontSize: 9.5,
-                                                  height: 1.0,
-                                                  fontWeight: FontWeight.w600,
-                                                  color: lc,
-                                                  decoration:
-                                                      TextDecoration.none,
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      Text(
-                                        c.shortId,
-                                        style: monoStyle(
-                                          fontSize: 10,
-                                          height: 1.0,
-                                          color: p.muted,
-                                        ).copyWith(
-                                          decoration: TextDecoration.none,
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: Text(
-                                          c.authorName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 10.5,
-                                            height: 1.0,
-                                            color: p.muted,
-                                            decoration: TextDecoration.none,
-                                          ),
-                                        ),
-                                      ),
-                                      Text(
-                                        c.relativeTime,
-                                        maxLines: 1,
-                                        style: TextStyle(
-                                          fontSize: 10,
-                                          height: 1.0,
-                                          color: p.muted,
-                                          decoration: TextDecoration.none,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
+                                ),
+                              ),
+                            Text(
+                              c.shortId,
+                              style: monoStyle(
+                                fontSize: 10,
+                                height: 1.0,
+                                color: p.muted,
+                              ).copyWith(decoration: TextDecoration.none),
+                            ),
+                            Container(
+                              width: 15,
+                              height: 15,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: lc.withValues(alpha: 0.2),
+                              ),
+                              child: Text(
+                                _initials(c.authorName),
+                                style: TextStyle(
+                                  fontSize: 7.5,
+                                  height: 1.0,
+                                  fontWeight: FontWeight.w700,
+                                  color: lc,
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                            ),
+                            Expanded(
+                              child: Text(
+                                c.authorName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  height: 1.0,
+                                  color: p.muted,
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                            ),
+                            Text(
+                              c.relativeTime,
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 10,
+                                height: 1.0,
+                                color: p.muted,
+                                decoration: TextDecoration.none,
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    );
-                  },
-                ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        ContextMenu(
+          open: _menuOpen,
+          onDismiss: () => setState(() => _menuOpen = false),
+          items: [
+            MenuItem(
+              'Copy Commit SHA',
+              action: () => Platform.copy(c.id),
+            ),
+            MenuItem(
+              'Copy Short SHA (${c.shortId})',
+              action: () => Platform.copy(c.shortId),
+            ),
+            MenuItem(
+              'Copy Commit Message',
+              action: () => Platform.copy(c.subject),
+            ),
+            if (widget.onCherryPick != null || widget.onRevert != null)
+              const MenuItem(null),
+            if (widget.onCherryPick != null)
+              MenuItem('Cherry-pick Commit', action: widget.onCherryPick!),
+            if (widget.onRevert != null)
+              MenuItem('Revert Commit', action: widget.onRevert!),
+          ],
         ),
       ],
     );

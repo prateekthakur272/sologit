@@ -22,6 +22,7 @@ class SavedState {
     this.activeRepo,
     this.sidebarWidth = 0.22,
     this.splitFraction = 0.45,
+    this.commitFilesFraction = 0.28,
     this.sidebarVisible = true,
     this.sidebarTab,
     this.repoProfiles = const {},
@@ -31,6 +32,7 @@ class SavedState {
   final String? activeRepo;
   final double sidebarWidth;
   final double splitFraction;
+  final double commitFilesFraction;
   final bool sidebarVisible;
   final String? sidebarTab;
   final Map<String, String> repoProfiles;
@@ -40,6 +42,7 @@ class SavedState {
     Object? activeRepo = _unset,
     double? sidebarWidth,
     double? splitFraction,
+    double? commitFilesFraction,
     bool? sidebarVisible,
     Object? sidebarTab = _unset,
     Map<String, String>? repoProfiles,
@@ -190,6 +193,7 @@ class AppStore {
           Json.arr(v)?.whereType<String>().toList() ?? <String>[];
       final sw = m['sidebarWidth'];
       final sf = m['splitFraction'];
+      final cff = m['commitFilesFraction'];
       final sv = m['sidebarVisible'];
       final rpObj = Json.obj(m['repoProfiles']);
       return SavedState(
@@ -199,6 +203,7 @@ class AppStore {
             : null,
         sidebarWidth: sw is num ? _f32(sw.toDouble()) : 0.22,
         splitFraction: sf is num ? _f32(sf.toDouble()) : 0.45,
+        commitFilesFraction: cff is num ? _f32(cff.toDouble()) : 0.28,
         sidebarVisible: sv is bool ? sv : true,
         sidebarTab: m['sidebarTab'] is String
             ? m['sidebarTab'] as String
@@ -226,6 +231,7 @@ class AppStore {
         'activeRepo': s.activeRepo,
         'sidebarWidth': _f32(s.sidebarWidth),
         'splitFraction': _f32(s.splitFraction),
+        'commitFilesFraction': _f32(s.commitFilesFraction),
         'sidebarVisible': s.sidebarVisible,
         'sidebarTab': s.sidebarTab,
         'repoProfiles': s.repoProfiles,

@@ -32,6 +32,7 @@ class AppState extends ChangeNotifier {
     final saved = AppStore.loadState();
     _sidebarWidth = saved.sidebarWidth;
     _splitFraction = saved.splitFraction;
+    _commitFilesFraction = saved.commitFilesFraction;
     _sidebarVisible = saved.sidebarVisible;
     _sidebarTab = saved.sidebarTab ?? 'Changes';
     _repositories = [
@@ -89,11 +90,19 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Timer? _persistTimer;
+
+  void _persistSoon() {
+    _persistTimer?.cancel();
+    _persistTimer = Timer(const Duration(milliseconds: 300), persist);
+  }
+
   bool _sidebarVisible = true;
   bool get sidebarVisible => _sidebarVisible;
   set sidebarVisible(bool v) {
     if (_sidebarVisible == v) return;
     _sidebarVisible = v;
+    _persistSoon();
     notifyListeners();
   }
 
@@ -103,6 +112,7 @@ class AppState extends ChangeNotifier {
     final clamped = v.clamp(0.12, 0.45).toDouble();
     if (_sidebarWidth == clamped) return;
     _sidebarWidth = clamped;
+    _persistSoon();
     notifyListeners();
   }
 
@@ -112,6 +122,17 @@ class AppState extends ChangeNotifier {
     final clamped = v.clamp(0.15, 0.85).toDouble();
     if (_splitFraction == clamped) return;
     _splitFraction = clamped;
+    _persistSoon();
+    notifyListeners();
+  }
+
+  double _commitFilesFraction = 0.28;
+  double get commitFilesFraction => _commitFilesFraction;
+  set commitFilesFraction(double v) {
+    final clamped = v.clamp(0.15, 0.6).toDouble();
+    if (_commitFilesFraction == clamped) return;
+    _commitFilesFraction = clamped;
+    _persistSoon();
     notifyListeners();
   }
 
@@ -244,6 +265,7 @@ class AppState extends ChangeNotifier {
         activeRepo: _activeRepoPath,
         sidebarWidth: _sidebarWidth,
         splitFraction: _splitFraction,
+        commitFilesFraction: _commitFilesFraction,
         sidebarVisible: _sidebarVisible,
         sidebarTab: _sidebarTab,
         repoProfiles: _repoProfiles,
@@ -253,6 +275,7 @@ class AppState extends ChangeNotifier {
 
   @override
   void dispose() {
+    _persistTimer?.cancel();
     _toastTimer?.cancel();
     titleMenu.removeListener(notifyListeners);
     titleMenu.dispose();

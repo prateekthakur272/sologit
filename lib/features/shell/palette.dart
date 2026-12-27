@@ -300,21 +300,27 @@ class _PaletteState extends State<Palette> {
         group: 'View',
       );
       act(
-        'View: Commit Graph',
-        () => repo.setCenterTab('Graph'),
+        'View: History (Commits)',
+        () => repo.setCenterTab('History'),
         sub: '⌘2',
+        group: 'View',
+      );
+      act(
+        'View: Stashes',
+        () => repo.setCenterTab('Stashes'),
+        sub: '⌘3',
         group: 'View',
       );
       act(
         'View: Conflicts',
         () => repo.setCenterTab('Conflicts'),
-        sub: '⌘3',
+        sub: '⌘4',
         group: 'View',
       );
       act(
-        'View: Reflog',
+        'View: History (Time Travel / Reflog)',
         () => repo.setCenterTab('Reflog'),
-        sub: '⌘4',
+        sub: '⌘5',
         group: 'View',
       );
     }

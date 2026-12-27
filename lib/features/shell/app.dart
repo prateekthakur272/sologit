@@ -557,19 +557,7 @@ class _TopBar extends StatelessWidget {
               ),
               const SizedBox(width: 10),
             ],
-            if (info != null) ...[
-              _TopBarIconBtn(
-                icon: Ic.refresh,
-                tooltip: 'Refresh repository (⌘R)',
-                onClick: () => unawaited(repo.refresh()),
-              ),
-              const SizedBox(width: 6),
-              _TopBarIconBtn(
-                icon: Ic.folderOpen,
-                tooltip: 'Open Repository… (⌘O)',
-                onClick: () => unawaited(_openPicker()),
-              ),
-            ] else
+            if (info == null)
               Btn(
                 label: 'Open Repo',
                 icon: Ic.folderOpen,
@@ -808,48 +796,6 @@ class _SyncButtonState extends State<_SyncButton>
                 ),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _TopBarIconBtn extends StatelessWidget {
-  const _TopBarIconBtn({
-    required this.icon,
-    required this.tooltip,
-    required this.onClick,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onClick;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.pal;
-    return Tooltip(
-      message: tooltip,
-      child: HoverBuilder(
-        cursor: SystemMouseCursors.click,
-        onTap: onClick,
-        builder: (ctx, hov) => Container(
-          width: CONTROL_H,
-          height: CONTROL_H,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: hov ? p.hover : p.field,
-            borderRadius: BorderRadius.circular(5),
-            border: Border.all(
-              color: hov ? p.muted.withValues(alpha: 0.6) : p.border,
-              width: 1,
-            ),
-          ),
-          child: Ico(
-            icon,
-            size: 15,
-            tint: hov ? p.text : p.muted,
           ),
         ),
       ),
@@ -1146,6 +1092,20 @@ class _HistoryTab extends StatelessWidget {
                   selectedCommitId: repo.selectedCommitId,
                   onSelectCommit: (id) => unawaited(repo.selectCommit(id)),
                   onLoadMore: () => unawaited(repo.loadMoreCommits()),
+                  onCherryPick: (id) {
+                    unawaited(
+                      repo.cherryPickCommit(id).then((ok) {
+                        if (ok) state.showToast('Cherry-picked commit');
+                      }),
+                    );
+                  },
+                  onRevert: (id) {
+                    unawaited(
+                      repo.revertCommit(id).then((ok) {
+                        if (ok) state.showToast('Reverted commit');
+                      }),
+                    );
+                  },
                 ),
         ),
       ],
@@ -1180,31 +1140,24 @@ class _RightPaneHeader extends StatelessWidget {
   }
 }
 
-class _CommitDiffSplit extends StatefulWidget {
+class _CommitDiffSplit extends StatelessWidget {
   const _CommitDiffSplit({required this.state, required this.repo});
   final AppState state;
   final RepoController repo;
 
   @override
-  State<_CommitDiffSplit> createState() => _CommitDiffSplitState();
-}
-
-class _CommitDiffSplitState extends State<_CommitDiffSplit> {
-  double _fraction = 0.28;
-
-  @override
   Widget build(BuildContext context) => SplitPane(
     vertical: true,
-    fraction: _fraction,
-    onFraction: (f) => setState(() => _fraction = f.clamp(0.15, 0.6).toDouble()),
-    first: _CommitFilesPanel(state: widget.state, repo: widget.repo),
+    fraction: state.commitFilesFraction,
+    onFraction: (f) => state.commitFilesFraction = f,
+    first: _CommitFilesPanel(state: state, repo: repo),
     second: DiffViewer(
-      diff: widget.repo.currentDiff,
-      loading: widget.repo.diffLoading,
-      sideBySide: widget.state.settings.diffSideBySide,
-      showLineNumbers: widget.state.settings.showLineNumbers,
-      onToggleSideBySide: (v) => widget.state.updateSettings(
-        widget.state.settings.copyWith(diffSideBySide: v),
+      diff: repo.currentDiff,
+      loading: repo.diffLoading,
+      sideBySide: state.settings.diffSideBySide,
+      showLineNumbers: state.settings.showLineNumbers,
+      onToggleSideBySide: (v) => state.updateSettings(
+        state.settings.copyWith(diffSideBySide: v),
       ),
     ),
   );
@@ -1733,100 +1686,105 @@ class _StatusBar extends StatelessWidget {
                   ),
                 ),
               ),
-              Flexible(
-                child: Builder(
-                  builder: (anchorCtx) {
-                    final id = repo.identity;
-                    final label = (id != null && id.email.isNotEmpty)
-                        ? '${id.name} <${id.email}>'
-                        : 'No identity';
-                    return Tooltip(
-                      message: 'Switch local repo profile (.git/config)',
-                      child: Clickable(
-                        cursor: SystemMouseCursors.click,
-                        onClick: () async {
-                          if (state.profiles.isEmpty) {
-                            state.prefsSection = 'Profiles';
-                            state.modal = const ModalSettings();
-                            return;
-                          }
-                          final picked = await showAnchoredPopup<String>(
-                            anchorCtx,
-                            anchor: anchorRectOf(anchorCtx),
-                            builder: (ctx, close) => Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                for (final prof in state.profiles)
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Builder(
+                    builder: (anchorCtx) {
+                      final id = repo.identity;
+                      final label = (id != null && id.email.isNotEmpty)
+                          ? '${id.name} <${id.email}>'
+                          : 'No identity';
+                      return Tooltip(
+                        message: 'Switch local repo profile (.git/config)',
+                        child: Clickable(
+                          cursor: SystemMouseCursors.click,
+                          onClick: () async {
+                            if (state.profiles.isEmpty) {
+                              state.prefsSection = 'Profiles';
+                              state.modal = const ModalSettings();
+                              return;
+                            }
+                            final picked = await showAnchoredPopup<String>(
+                              anchorCtx,
+                              anchor: anchorRectOf(anchorCtx),
+                              builder: (ctx, close) => Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  for (final prof in state.profiles)
+                                    PopupRow(
+                                      onClick: () => close(prof.id),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          T(
+                                            prof.label,
+                                            size: 12,
+                                            weight: FontWeight.w600,
+                                          ),
+                                          T(
+                                            '${prof.name} <${prof.email}>',
+                                            size: 11,
+                                            color: p.muted,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
                                   PopupRow(
-                                    onClick: () => close(prof.id),
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        T(
-                                          prof.label,
-                                          size: 12,
-                                          weight: FontWeight.w600,
-                                        ),
-                                        T(
-                                          '${prof.name} <${prof.email}>',
-                                          size: 11,
-                                          color: p.muted,
-                                        ),
-                                      ],
+                                    onClick: () => close('__manage__'),
+                                    child: T(
+                                      'Manage Profiles…',
+                                      size: 11.5,
+                                      color: p.accent,
                                     ),
                                   ),
-                                PopupRow(
-                                  onClick: () => close('__manage__'),
-                                  child: T(
-                                    'Manage Profiles…',
-                                    size: 11.5,
-                                    color: p.accent,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (picked == '__manage__') {
-                            state.prefsSection = 'Profiles';
-                            state.modal = const ModalSettings();
-                          } else if (picked != null) {
-                            final prof = state.profiles.firstWhere(
-                              (x) => x.id == picked,
+                                ],
+                              ),
                             );
-                            final ok = await repo.applyIdentity(
-                              name: prof.name,
-                              email: prof.email,
-                              sshKeyPath: prof.sshKeyPath,
-                            );
-                            if (ok) {
-                              state.assignProfileToRepo(
-                                repo.activePath!,
-                                prof.id,
+                            if (picked == '__manage__') {
+                              state.prefsSection = 'Profiles';
+                              state.modal = const ModalSettings();
+                            } else if (picked != null) {
+                              final prof = state.profiles.firstWhere(
+                                (x) => x.id == picked,
                               );
-                              state.showToast(
-                                'Applied profile "${prof.label}" to repo',
+                              final ok = await repo.applyIdentity(
+                                name: prof.name,
+                                email: prof.email,
+                                sshKeyPath: prof.sshKeyPath,
                               );
+                              if (ok) {
+                                state.assignProfileToRepo(
+                                  repo.activePath!,
+                                  prof.id,
+                                );
+                                state.showToast(
+                                  'Applied profile "${prof.label}" to repo',
+                                );
+                              }
                             }
-                          }
-                        },
-                        child: T(
-                          label,
-                          size: 11,
-                          color: p.accent,
-                          mono: true,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          },
+                          child: T(
+                            label,
+                            size: 11,
+                            color: p.accent,
+                            mono: true,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                    );
-                  },
+                      );
+                    },
+                  ),
                 ),
               ),
-            ] else if (repo.gitVersion != null)
-              T(repo.gitVersion!, size: 11, color: p.muted, mono: true),
-            const Spacer(),
+            ] else ...[
+              if (repo.gitVersion != null)
+                T(repo.gitVersion!, size: 11, color: p.muted, mono: true),
+              const Spacer(),
+            ],
             Clickable(
               onClick: () => state.modal = const ModalPalette(),
               cursor: SystemMouseCursors.click,
