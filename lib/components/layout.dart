@@ -262,7 +262,6 @@ class SplitPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final p = context.pal;
     return LayoutBuilder(
       builder: (context, c) {
         final total = (vertical ? c.maxHeight : c.maxWidth).clamp(
@@ -270,25 +269,17 @@ class SplitPane extends StatelessWidget {
           double.infinity,
         );
         final firstDp = total * fraction;
-        const handle = 5.0;
+        const handle = 3.0;
         void drag(double d) =>
             onFraction(((fraction + d / total)).clamp(0.12, 0.88));
         if (vertical) {
           return Column(
             children: [
               SizedBox(height: firstDp, width: double.infinity, child: first),
-              MouseRegion(
-                cursor: SystemMouseCursors.resizeUpDown,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  supportedDevices: kDragDevices,
-                  onVerticalDragUpdate: (d) => drag(d.delta.dy),
-                  child: Container(
-                    height: handle,
-                    width: double.infinity,
-                    color: p.border,
-                  ),
-                ),
+              _DragBar(
+                vertical: true,
+                size: handle,
+                onDelta: drag,
               ),
               Expanded(
                 child: SizedBox(width: double.infinity, child: second),
@@ -299,18 +290,10 @@ class SplitPane extends StatelessWidget {
         return Row(
           children: [
             SizedBox(width: firstDp, height: double.infinity, child: first),
-            MouseRegion(
-              cursor: SystemMouseCursors.resizeLeftRight,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                supportedDevices: kDragDevices,
-                onHorizontalDragUpdate: (d) => drag(d.delta.dx),
-                child: Container(
-                  width: handle,
-                  height: double.infinity,
-                  color: p.border,
-                ),
-              ),
+            _DragBar(
+              vertical: false,
+              size: handle,
+              onDelta: drag,
             ),
             Expanded(
               child: SizedBox(height: double.infinity, child: second),
@@ -318,6 +301,73 @@ class SplitPane extends StatelessWidget {
           ],
         );
       },
+    );
+  }
+}
+
+class _DragBar extends StatefulWidget {
+  const _DragBar({
+    required this.vertical,
+    required this.size,
+    required this.onDelta,
+  });
+
+  final bool vertical;
+  final double size;
+  final ValueChanged<double> onDelta;
+
+  @override
+  State<_DragBar> createState() => _DragBarState();
+}
+
+class _DragBarState extends State<_DragBar> {
+  bool _hovered = false;
+  bool _dragging = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final active = _hovered || _dragging;
+    return MouseRegion(
+      cursor: widget.vertical
+          ? SystemMouseCursors.resizeUpDown
+          : SystemMouseCursors.resizeLeftRight,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        supportedDevices: kDragDevices,
+        onVerticalDragStart: widget.vertical
+            ? (_) => setState(() => _dragging = true)
+            : null,
+        onVerticalDragEnd: widget.vertical
+            ? (_) => setState(() => _dragging = false)
+            : null,
+        onVerticalDragCancel: widget.vertical
+            ? () => setState(() => _dragging = false)
+            : null,
+        onVerticalDragUpdate: widget.vertical
+            ? (d) => widget.onDelta(d.delta.dy)
+            : null,
+        onHorizontalDragStart: widget.vertical
+            ? null
+            : (_) => setState(() => _dragging = true),
+        onHorizontalDragEnd: widget.vertical
+            ? null
+            : (_) => setState(() => _dragging = false),
+        onHorizontalDragCancel: widget.vertical
+            ? null
+            : () => setState(() => _dragging = false),
+        onHorizontalDragUpdate: widget.vertical
+            ? null
+            : (d) => widget.onDelta(d.delta.dx),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          width: widget.vertical ? double.infinity : widget.size,
+          height: widget.vertical ? widget.size : double.infinity,
+          color: active ? p.accent : p.border,
+        ),
+      ),
     );
   }
 }

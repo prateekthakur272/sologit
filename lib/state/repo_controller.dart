@@ -673,7 +673,11 @@ class RepoController extends ChangeNotifier {
     }
   }
 
-  Future<bool> createBranch(String name, {bool checkout = true}) async {
+  Future<bool> createBranch(
+    String name, {
+    String? startPoint,
+    bool checkout = true,
+  }) async {
     final repo = activePath;
     if (!bridgeReady || repo == null || mutating) return false;
     mutating = true;
@@ -683,7 +687,7 @@ class RepoController extends ChangeNotifier {
       await rust.createBranch(
         repoPath: repo,
         name: name,
-        startPoint: null,
+        startPoint: startPoint,
         checkout: checkout,
       );
       await refresh();
@@ -1046,6 +1050,388 @@ class RepoController extends ChangeNotifier {
     } catch (e) {
       error = _formatError(e);
       return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> renameBranch(String oldName, String newName) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.renameBranch(
+        repoPath: repo,
+        oldName: oldName,
+        newName: newName,
+      );
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> mergeSquash(String branchName) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.mergeSquash(repoPath: repo, name: branchName);
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      await refresh();
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> startRebase(String targetRef) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.startRebase(repoPath: repo, targetRef: targetRef);
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      await refresh();
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> skipRebase() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.skipRebase(repoPath: repo);
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      await refresh();
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> abortCherryPick() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.abortCherryPick(repoPath: repo);
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> abortRevert() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.abortRevert(repoPath: repo);
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> createTag(
+    String name, {
+    String? target,
+    String? message,
+  }) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.createTag(
+        repoPath: repo,
+        name: name,
+        target: target,
+        message: message,
+      );
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> deleteTag(String name) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.deleteTag(repoPath: repo, name: name);
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> pushTag(String name) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.pushTag(repoPath: repo, name: name);
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> resetToCommit(String commitId, String mode) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.resetToCommit(
+        repoPath: repo,
+        commitId: commitId,
+        mode: mode,
+      );
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> pushForceWithLease({String? branch}) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.pushForceWithLease(
+        repoPath: repo,
+        branch: branch,
+      );
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> stashToBranch(String branchName, String reference) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.stashToBranch(
+        repoPath: repo,
+        branchName: branchName,
+        reference: reference,
+      );
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      await refresh();
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<bool> untrackAndIgnore(String path) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return false;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      await rust.untrackAndIgnore(repoPath: repo, path: path);
+      await refresh();
+      return true;
+    } catch (e) {
+      error = _formatError(e);
+      return false;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> purgePathFromHistory(
+    String path, {
+    bool addToGitignore = true,
+  }) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.purgePathFromHistory(
+        repoPath: repo,
+        path: path,
+        addToGitignore: addToGitignore,
+      );
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<rust.OptimizeReportDto?> optimizeRepo() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final report = await rust.optimizeRepo(repoPath: repo);
+      await refresh();
+      return report;
+    } catch (e) {
+      error = _formatError(e);
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<List<rust.LargeFileEntryDto>> findLargeFiles({int limit = 20}) async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null) return const [];
+    try {
+      return await rust.findLargeFiles(repoPath: repo, limit: limit);
+    } catch (e) {
+      error = _formatError(e);
+      notifyListeners();
+      return const [];
+    }
+  }
+
+  Future<List<String>> cleanUntrackedDryRun() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null) return const [];
+    try {
+      return await rust.cleanUntrackedDryRun(repoPath: repo);
+    } catch (e) {
+      error = _formatError(e);
+      notifyListeners();
+      return const [];
+    }
+  }
+
+  Future<String?> cleanUntracked() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.cleanUntracked(repoPath: repo);
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      return null;
+    } finally {
+      mutating = false;
+      notifyListeners();
+    }
+  }
+
+  Future<String?> pruneRemoteBranches() async {
+    final repo = activePath;
+    if (!bridgeReady || repo == null || mutating) return null;
+    mutating = true;
+    error = null;
+    notifyListeners();
+    try {
+      final msg = await rust.pruneRemoteBranches(repoPath: repo);
+      await refresh();
+      return msg;
+    } catch (e) {
+      error = _formatError(e);
+      return null;
     } finally {
       mutating = false;
       notifyListeners();

@@ -36,3 +36,15 @@ pub async fn abort_merge(workdir: &Path) -> Result<()> {
     run_git(workdir, &["merge", "--abort"]).await?;
     Ok(())
 }
+
+/// Aborts an in-progress cherry-pick.
+pub async fn abort_cherry_pick(workdir: &Path) -> Result<()> {
+    run_git(workdir, &["cherry-pick", "--abort"]).await?;
+    Ok(())
+}
+
+/// Aborts an in-progress revert.
+pub async fn abort_revert(workdir: &Path) -> Result<()> {
+    run_git(workdir, &["revert", "--abort"]).await?;
+    Ok(())
+}

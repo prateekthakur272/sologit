@@ -98,3 +98,12 @@ class ModalOnboarding extends Modal {
   @override
   int get hashCode => 6;
 }
+
+/// Repository health scan listing the largest blobs in Git history.
+class ModalLargeFiles extends Modal {
+  const ModalLargeFiles();
+  @override
+  bool operator ==(Object other) => other is ModalLargeFiles;
+  @override
+  int get hashCode => 7;
+}

@@ -30,7 +30,8 @@ use sologit_core::watch::watch_repository;
 use sologit_core::write::branch::{
     create_branch as core_create_branch, create_worktree as core_create_worktree,
     delete_branch as core_delete_branch, merge_branch as core_merge_branch,
-    remove_worktree as core_remove_worktree, switch_branch as core_switch_branch,
+    merge_squash as core_merge_squash, remove_worktree as core_remove_worktree,
+    rename_branch as core_rename_branch, switch_branch as core_switch_branch,
 };
 use sologit_core::write::hunk::apply_hunk_patch as core_apply_hunk;
 use sologit_core::write::identity::{
@@ -39,24 +40,38 @@ use sologit_core::write::identity::{
 use sologit_core::write::index::{
     cherry_pick_commit as core_cherry_pick, commit_changes as core_commit,
     discard_all as core_discard_all, discard_file as core_discard_file,
-    revert_commit as core_revert_commit, stage_all as core_stage_all,
-    stage_file as core_stage_file, stage_files as core_stage_files,
+    reset_to_commit as core_reset_to_commit, revert_commit as core_revert_commit,
+    stage_all as core_stage_all, stage_file as core_stage_file, stage_files as core_stage_files,
     undo_last_commit as core_undo_last_commit, unstage_all as core_unstage_all,
     unstage_file as core_unstage_file, unstage_files as core_unstage_files,
 };
+use sologit_core::write::maintenance::{
+    clean_untracked as core_clean_untracked,
+    clean_untracked_dry_run as core_clean_untracked_dry_run,
+    find_large_files as core_find_large_files, optimize_repo as core_optimize_repo,
+    prune_remote_branches as core_prune_remote_branches,
+    purge_path_from_history as core_purge_path_from_history,
+    untrack_and_ignore as core_untrack_and_ignore,
+};
 use sologit_core::write::rebase::{
-    abort_merge as core_abort_merge, abort_rebase as core_abort_rebase,
+    abort_cherry_pick as core_abort_cherry_pick, abort_merge as core_abort_merge,
+    abort_rebase as core_abort_rebase, abort_revert as core_abort_revert,
     continue_rebase as core_continue_rebase, skip_rebase as core_skip_rebase,
     start_rebase as core_start_rebase,
 };
 use sologit_core::write::remote::{
     clone_repo as core_clone_repo, fetch_remote as core_fetch, init_repo as core_init_repo,
-    pull_remote as core_pull, push_remote as core_push,
+    pull_remote as core_pull, push_force_with_lease as core_push_force_with_lease,
+    push_remote as core_push,
 };
 use sologit_core::write::stash::{
     apply_stash as core_apply_stash, drop_stash as core_drop_stash,
     list_stashes as core_list_stashes, load_stash_diff as core_load_stash_diff,
     pop_stash as core_pop_stash, push_stash as core_push_stash,
+    stash_to_branch as core_stash_to_branch,
+};
+use sologit_core::write::tag::{
+    create_tag as core_create_tag, delete_tag as core_delete_tag, push_tag as core_push_tag,
 };
 
 use crate::frb_generated::StreamSink;
@@ -305,6 +320,19 @@ pub struct RepoIdentityDto {
     pub name: String,
     pub email: String,
     pub ssh_command: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct LargeFileEntryDto {
+    pub path: String,
+    pub size_bytes: u64,
+    pub oid: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct OptimizeReportDto {
+    pub before_summary: String,
+    pub after_summary: String,
 }
 
 #[derive(Debug, Clone)]
@@ -1025,6 +1053,148 @@ pub async fn apply_repo_identity(
 ) -> Result<(), BridgeError> {
     let workdir = resolve_workdir(&repo_path)?;
     core_apply_identity(&workdir, &name, &email, ssh_key_path.as_deref())
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn rename_branch(
+    repo_path: String,
+    old_name: String,
+    new_name: String,
+) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_rename_branch(&workdir, &old_name, &new_name)
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn merge_squash(repo_path: String, name: String) -> Result<String, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_merge_squash(&workdir, &name).await.map_err(Into::into)
+}
+
+pub async fn create_tag(
+    repo_path: String,
+    name: String,
+    target: Option<String>,
+    message: Option<String>,
+) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_create_tag(&workdir, &name, target.as_deref(), message.as_deref())
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn delete_tag(repo_path: String, name: String) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_delete_tag(&workdir, &name).await.map_err(Into::into)
+}
+
+pub async fn push_tag(repo_path: String, name: String) -> Result<String, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_push_tag(&workdir, &name).await.map_err(Into::into)
+}
+
+pub async fn reset_to_commit(
+    repo_path: String,
+    commit_id: String,
+    mode: String,
+) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_reset_to_commit(&workdir, &commit_id, &mode)
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn abort_cherry_pick(repo_path: String) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_abort_cherry_pick(&workdir).await.map_err(Into::into)
+}
+
+pub async fn abort_revert(repo_path: String) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_abort_revert(&workdir).await.map_err(Into::into)
+}
+
+pub async fn push_force_with_lease(
+    repo_path: String,
+    branch: Option<String>,
+) -> Result<String, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_push_force_with_lease(&workdir, branch.as_deref())
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn stash_to_branch(
+    repo_path: String,
+    branch_name: String,
+    reference: String,
+) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_stash_to_branch(&workdir, &branch_name, &reference)
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn untrack_and_ignore(repo_path: String, path: String) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_untrack_and_ignore(&workdir, &path)
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn purge_path_from_history(
+    repo_path: String,
+    path: String,
+    add_to_gitignore: bool,
+) -> Result<String, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_purge_path_from_history(&workdir, &path, add_to_gitignore)
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn optimize_repo(repo_path: String) -> Result<OptimizeReportDto, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    let r = core_optimize_repo(&workdir).await?;
+    Ok(OptimizeReportDto {
+        before_summary: r.before_summary,
+        after_summary: r.after_summary,
+    })
+}
+
+pub async fn find_large_files(
+    repo_path: String,
+    limit: u32,
+) -> Result<Vec<LargeFileEntryDto>, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    let list = core_find_large_files(&workdir, limit).await?;
+    Ok(list
+        .into_iter()
+        .map(|e| LargeFileEntryDto {
+            path: e.path,
+            size_bytes: e.size_bytes,
+            oid: e.oid,
+        })
+        .collect())
+}
+
+pub async fn clean_untracked_dry_run(repo_path: String) -> Result<Vec<String>, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_clean_untracked_dry_run(&workdir)
+        .await
+        .map_err(Into::into)
+}
+
+pub async fn clean_untracked(repo_path: String) -> Result<String, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_clean_untracked(&workdir).await.map_err(Into::into)
+}
+
+pub async fn prune_remote_branches(repo_path: String) -> Result<String, BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_prune_remote_branches(&workdir)
         .await
         .map_err(Into::into)
 }

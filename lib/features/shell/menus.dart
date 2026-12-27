@@ -182,6 +182,285 @@ class AppMenus {
     );
   }
 
+  static void renameBranch(
+    AppState state,
+    RepoController? repo, {
+    String? branch,
+  }) {
+    if (repo == null || repo.activePath == null) return;
+    final oldName = branch ?? repo.snapshot?.info.headName ?? '';
+    if (oldName.isEmpty || oldName == 'HEAD') return;
+    state.modal = ModalPrompt(
+      title: 'Rename Branch',
+      label: 'New name for "$oldName"',
+      initial: oldName,
+      confirm: 'Rename',
+      onOk: (newName) async {
+        final trimmed = newName.trim();
+        if (trimmed.isEmpty || trimmed == oldName) return;
+        final ok = await repo.renameBranch(oldName, trimmed);
+        state.showToast(
+          ok
+              ? 'Renamed "$oldName" → "$trimmed"'
+              : (repo.error ?? 'Rename failed'),
+        );
+      },
+    );
+  }
+
+  static void createTag(
+    AppState state,
+    RepoController? repo, {
+    String? target,
+  }) {
+    if (repo == null || repo.activePath == null) return;
+    final label = target != null
+        ? 'Tag name for ${target.length > 7 ? target.substring(0, 7) : target}'
+        : 'Tag name (at HEAD)';
+    state.modal = ModalPrompt(
+      title: 'Create Tag',
+      label: label,
+      initial: '',
+      confirm: 'Create Tag',
+      onOk: (name) async {
+        final trimmed = name.trim();
+        if (trimmed.isEmpty) return;
+        final ok = await repo.createTag(trimmed, target: target);
+        state.showToast(
+          ok ? 'Created tag "$trimmed"' : (repo.error ?? 'Tag creation failed'),
+        );
+      },
+    );
+  }
+
+  static void deleteTag(AppState state, RepoController? repo) {
+    if (repo == null || repo.activePath == null) return;
+    state.modal = ModalPrompt(
+      title: 'Delete Tag',
+      label: 'Local tag name to delete',
+      initial: '',
+      confirm: 'Delete',
+      onOk: (name) async {
+        final trimmed = name.trim();
+        if (trimmed.isEmpty) return;
+        final ok = await repo.deleteTag(trimmed);
+        state.showToast(
+          ok ? 'Deleted tag "$trimmed"' : (repo.error ?? 'Delete tag failed'),
+        );
+      },
+    );
+  }
+
+  static void pushTag(AppState state, RepoController? repo) {
+    if (repo == null || repo.activePath == null) return;
+    state.modal = ModalPrompt(
+      title: 'Push Tag',
+      label: 'Tag name to push to origin',
+      initial: '',
+      confirm: 'Push Tag',
+      onOk: (name) async {
+        final trimmed = name.trim();
+        if (trimmed.isEmpty) return;
+        final msg = await repo.pushTag(trimmed);
+        state.showToast(
+          msg ?? (repo.error ?? 'Push tag failed'),
+        );
+      },
+    );
+  }
+
+  static void startRebase(
+    AppState state,
+    RepoController? repo, {
+    String? target,
+  }) {
+    if (repo == null || repo.activePath == null) return;
+    final current = repo.snapshot?.info.headName ?? 'HEAD';
+    void run(String t) {
+      final trimmed = t.trim();
+      if (trimmed.isEmpty) return;
+      unawaited(
+        repo.startRebase(trimmed).then((msg) {
+          if (msg != null) {
+            state.showToast('Rebased "$current" onto "$trimmed"');
+          } else if (repo.conflictedFiles.isNotEmpty) {
+            state.showToast(
+              'Rebase paused with ${repo.conflictedFiles.length} conflict(s)',
+              actions: [
+                ToastAction(
+                  label: 'Resolve Conflicts',
+                  onTap: () => repo.setCenterTab('Conflicts'),
+                ),
+              ],
+            );
+          } else if (repo.error != null) {
+            state.showToast(repo.error!);
+          }
+        }),
+      );
+    }
+
+    if (target != null) {
+      state.modal = ModalConfirm(
+        title: 'Rebase Branch',
+        message:
+            'Rebase "$current" onto "${target.length > 10 ? target.substring(0, 7) : target}"? This rewrites commits on "$current".',
+        confirm: 'Rebase',
+        onOk: () => run(target),
+      );
+      return;
+    }
+    state.modal = ModalPrompt(
+      title: 'Rebase Branch',
+      label: 'Target branch or commit to rebase "$current" onto',
+      initial: '',
+      confirm: 'Rebase',
+      onOk: run,
+    );
+  }
+
+  static void forcePushWithLease(AppState state, RepoController? repo) {
+    if (repo == null || repo.activePath == null) return;
+    final current = repo.snapshot?.info.headName ?? 'current branch';
+    state.modal = ModalConfirm(
+      title: 'Force Push (with lease)',
+      message:
+          'Force-push "$current" to origin using --force-with-lease? Safer than --force, but still rewrites remote history.',
+      confirm: 'Force Push',
+      onOk: () => unawaited(
+        repo.pushForceWithLease(branch: current == 'HEAD' ? null : current).then(
+          (msg) => state.showToast(
+            msg ?? (repo.error ?? 'Force push failed'),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static void stashToBranch(
+    AppState state,
+    RepoController? repo,
+    String reference,
+  ) {
+    if (repo == null || repo.activePath == null) return;
+    state.modal = ModalPrompt(
+      title: 'Branch from Stash',
+      label: 'New branch name for $reference',
+      initial: '',
+      confirm: 'Create Branch',
+      onOk: (name) async {
+        final trimmed = name.trim();
+        if (trimmed.isEmpty) return;
+        final ok = await repo.stashToBranch(trimmed, reference);
+        state.showToast(
+          ok
+              ? 'Created branch "$trimmed" from $reference'
+              : (repo.error ?? 'Failed to create branch from stash'),
+        );
+      },
+    );
+  }
+
+  static void purgePathFromHistory(
+    AppState state,
+    RepoController? repo, {
+    String initialPath = '',
+  }) {
+    if (repo == null || repo.activePath == null) return;
+    void confirmAndPurge(String rawPath) {
+      final path = rawPath.trim();
+      if (path.isEmpty) return;
+      state.modal = ModalConfirm(
+        title: 'Purge from History',
+        message:
+            'Permanently remove "$path" from every commit on HEAD and add it to .gitignore? '
+            'This rewrites commit history and requires a force push to update remotes.',
+        confirm: 'Purge History',
+        onOk: () => unawaited(
+          repo.purgePathFromHistory(path, addToGitignore: true).then((msg) {
+            if (msg != null) {
+              state.showToast(
+                msg,
+                actions: [
+                  ToastAction(
+                    label: 'Force Push (with lease)',
+                    onTap: () => forcePushWithLease(state, repo),
+                  ),
+                ],
+              );
+            } else if (repo.error != null) {
+              state.showToast(repo.error!);
+            }
+          }),
+        ),
+      );
+    }
+
+    if (initialPath.trim().isNotEmpty) {
+      confirmAndPurge(initialPath);
+      return;
+    }
+    state.modal = ModalPrompt(
+      title: 'Purge Path from History',
+      label: 'Relative file or folder path (e.g. target/ or dist/app.bin)',
+      initial: '',
+      confirm: 'Continue…',
+      onOk: confirmAndPurge,
+    );
+  }
+
+  static void cleanUntrackedWithPreview(
+    AppState state,
+    RepoController? repo,
+  ) {
+    if (repo == null || repo.activePath == null) return;
+    unawaited(() async {
+      final preview = await repo.cleanUntrackedDryRun();
+      if (preview.isEmpty) {
+        state.showToast('No untracked files to clean');
+        return;
+      }
+      final shown = preview.take(8).join('\n');
+      final more = preview.length > 8
+          ? '\n…and ${preview.length - 8} more'
+          : '';
+      state.modal = ModalConfirm(
+        title: 'Clean Untracked Files (${preview.length})',
+        message: 'Permanently delete these untracked items?\n\n$shown$more',
+        confirm: 'Delete All',
+        onOk: () => unawaited(
+          repo.cleanUntracked().then((msg) {
+            state.showToast(msg ?? (repo.error ?? 'Clean failed'));
+          }),
+        ),
+      );
+    }());
+  }
+
+  static void optimizeRepository(AppState state, RepoController? repo) {
+    if (repo == null || repo.activePath == null) return;
+    unawaited(
+      repo.optimizeRepo().then((r) {
+        if (r != null) {
+          state.showToast(
+            'Optimized: ${r.beforeSummary} → ${r.afterSummary}',
+          );
+        } else if (repo.error != null) {
+          state.showToast(repo.error!);
+        }
+      }),
+    );
+  }
+
+  static void pruneRemoteBranches(AppState state, RepoController? repo) {
+    if (repo == null || repo.activePath == null) return;
+    unawaited(
+      repo.pruneRemoteBranches().then((msg) {
+        state.showToast(msg ?? (repo.error ?? 'Prune failed'));
+      }),
+    );
+  }
+
   static void addWorktree(AppState state, RepoController? repo) {
     if (repo == null || repo.activePath == null) return;
     state.modal = ModalPrompt(
@@ -432,11 +711,80 @@ class AppMenus {
           enabled: !isBusy,
         ),
         item(
+          'Skip Rebase Commit',
+          () => unawaited(repo!.skipRebase()),
+          enabled: !isBusy,
+        ),
+        item(
           'Abort Rebase',
           () => unawaited(repo!.abortRebase()),
           enabled: !isBusy,
         ),
+        item(
+          'Abort Cherry-pick',
+          () => unawaited(repo!.abortCherryPick()),
+          enabled: !isBusy,
+        ),
+        item(
+          'Abort Revert',
+          () => unawaited(repo!.abortRevert()),
+          enabled: !isBusy,
+        ),
       ],
+      const MenuSeparator(),
+      item(
+        'Create Tag…',
+        () => createTag(state, repo),
+        enabled: hasRepo && !isBusy,
+      ),
+      item(
+        'Delete Tag…',
+        () => deleteTag(state, repo),
+        enabled: hasRepo && !isBusy,
+      ),
+      item(
+        'Push Tag…',
+        () => pushTag(state, repo),
+        enabled: hasRepo && !isBusy,
+      ),
+      const MenuSeparator(),
+      item(
+        'Force Push (with lease)…',
+        () => forcePushWithLease(state, repo),
+        enabled: hasRepo && !isBusy,
+      ),
+      const MenuSeparator(),
+      SubMenuSpec(
+        'Maintenance',
+        [
+          item(
+            'Purge Path from History…',
+            () => purgePathFromHistory(state, repo),
+            enabled: hasRepo && !isBusy,
+          ),
+          item(
+            'Find Large Files in History…',
+            () => state.modal = const ModalLargeFiles(),
+            enabled: hasRepo,
+          ),
+          item(
+            'Optimize Repository (GC)',
+            () => optimizeRepository(state, repo),
+            enabled: hasRepo && !isBusy,
+          ),
+          item(
+            'Clean Untracked Files…',
+            () => cleanUntrackedWithPreview(state, repo),
+            enabled: hasRepo && !isBusy,
+          ),
+          item(
+            'Prune Stale Remote Branches',
+            () => pruneRemoteBranches(state, repo),
+            enabled: hasRepo && !isBusy,
+          ),
+        ],
+        enabled: hasRepo,
+      ),
       const MenuSeparator(),
       item(
         isMac ? 'Reveal in Finder' : 'Show in File Manager',
@@ -450,6 +798,16 @@ class AppMenus {
         'New Branch…',
         () => newBranch(state, repo),
         shortcut: key(LogicalKeyboardKey.keyN, shift: true),
+        enabled: hasRepo && !isBusy,
+      ),
+      item(
+        'Rename Current Branch…',
+        () => renameBranch(state, repo),
+        enabled: hasRepo && !isBusy,
+      ),
+      item(
+        'Rebase Current Branch…',
+        () => startRebase(state, repo),
         enabled: hasRepo && !isBusy,
       ),
       SubMenuSpec(

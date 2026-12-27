@@ -35,6 +35,8 @@ class WorkingTreeView extends StatefulWidget {
     this.onDiscardAll,
     this.onStageFolder,
     this.onUnstageFolder,
+    this.onUntrackAndIgnore,
+    this.onPurgeFromHistory,
   });
 
   final List<rust.StatusEntryDto> entries;
@@ -53,6 +55,8 @@ class WorkingTreeView extends StatefulWidget {
   final VoidCallback? onDiscardAll;
   final ValueChanged<List<String>>? onStageFolder;
   final ValueChanged<List<String>>? onUnstageFolder;
+  final ValueChanged<String>? onUntrackAndIgnore;
+  final ValueChanged<String>? onPurgeFromHistory;
 
   @override
   State<WorkingTreeView> createState() => _WorkingTreeViewState();
@@ -263,6 +267,12 @@ class _WorkingTreeViewState extends State<WorkingTreeView> {
             onDiscard: (staged || widget.mutating)
                 ? null
                 : () => widget.onDiscardFile(e.path, e.unstagedStatus == '?'),
+            onUntrackAndIgnore: widget.onUntrackAndIgnore != null
+                ? () => widget.onUntrackAndIgnore!(e.path)
+                : null,
+            onPurgeFromHistory: widget.onPurgeFromHistory != null
+                ? () => widget.onPurgeFromHistory!(e.path)
+                : null,
           ),
       ];
     }
@@ -361,6 +371,12 @@ class _WorkingTreeViewState extends State<WorkingTreeView> {
           onDiscard: (staged || widget.mutating)
               ? null
               : () => widget.onDiscardFile(e.path, e.unstagedStatus == '?'),
+          onUntrackAndIgnore: widget.onUntrackAndIgnore != null
+              ? () => widget.onUntrackAndIgnore!(e.path)
+              : null,
+          onPurgeFromHistory: widget.onPurgeFromHistory != null
+              ? () => widget.onPurgeFromHistory!(e.path)
+              : null,
         ),
       );
     }
@@ -555,6 +571,8 @@ class _StatusRow extends StatefulWidget {
     required this.onTap,
     required this.onToggle,
     required this.onDiscard,
+    this.onUntrackAndIgnore,
+    this.onPurgeFromHistory,
   });
 
   final rust.StatusEntryDto entry;
@@ -567,6 +585,8 @@ class _StatusRow extends StatefulWidget {
   final VoidCallback onTap;
   final VoidCallback? onToggle;
   final VoidCallback? onDiscard;
+  final VoidCallback? onUntrackAndIgnore;
+  final VoidCallback? onPurgeFromHistory;
 
   @override
   State<_StatusRow> createState() => _StatusRowState();
@@ -574,6 +594,7 @@ class _StatusRow extends StatefulWidget {
 
 class _StatusRowState extends State<_StatusRow> {
   bool _menuOpen = false;
+  Offset? _menuPos;
 
   @override
   Widget build(BuildContext context) {
@@ -587,7 +608,10 @@ class _StatusRowState extends State<_StatusRow> {
       children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onSecondaryTap: () => setState(() => _menuOpen = true),
+          onSecondaryTapDown: (d) => setState(() {
+            _menuPos = d.globalPosition;
+            _menuOpen = true;
+          }),
           child: HoverBuilder(
             cursor: SystemMouseCursors.click,
             onTap: widget.onTap,
@@ -696,6 +720,7 @@ class _StatusRowState extends State<_StatusRow> {
         ),
         ContextMenu(
           open: _menuOpen,
+          position: _menuPos,
           onDismiss: () => setState(() => _menuOpen = false),
           items: [
             if (widget.onToggle != null)
@@ -722,6 +747,22 @@ class _StatusRowState extends State<_StatusRow> {
                 Platform.revealLabel,
                 icon: Ic.reveal,
                 action: () => Platform.reveal(absPath),
+              ),
+            if (widget.onUntrackAndIgnore != null ||
+                widget.onPurgeFromHistory != null)
+              const MenuItem(null),
+            if (widget.onUntrackAndIgnore != null)
+              MenuItem(
+                'Untrack & Add to .gitignore',
+                icon: Ic.cancel,
+                action: widget.onUntrackAndIgnore!,
+              ),
+            if (widget.onPurgeFromHistory != null)
+              MenuItem(
+                'Purge from History…',
+                icon: Ic.warning,
+                danger: true,
+                action: widget.onPurgeFromHistory!,
               ),
           ],
         ),

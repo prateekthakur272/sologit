@@ -159,6 +159,12 @@ class CommitGraphView extends StatefulWidget {
     this.onLoadMore,
     this.onCherryPick,
     this.onRevert,
+    this.onCreateTag,
+    this.onRebaseOnto,
+    this.onTimeTravel,
+    this.onBranchFromCommit,
+    this.onResetToCommit,
+    this.showGraph = true,
   });
 
   final rust.CommitGraphPageDto? page;
@@ -167,6 +173,12 @@ class CommitGraphView extends StatefulWidget {
   final VoidCallback? onLoadMore;
   final ValueChanged<String>? onCherryPick;
   final ValueChanged<String>? onRevert;
+  final ValueChanged<String>? onCreateTag;
+  final ValueChanged<String>? onRebaseOnto;
+  final void Function(String commitId, String mode)? onTimeTravel;
+  final ValueChanged<String>? onBranchFromCommit;
+  final void Function(String commitId, String mode)? onResetToCommit;
+  final bool showGraph;
 
   @override
   State<CommitGraphView> createState() => _CommitGraphViewState();
@@ -206,7 +218,7 @@ class _CommitGraphViewState extends State<CommitGraphView> {
 
     final maxLanes = (widget.page?.maxLanes ?? 1).clamp(1, 12);
     const laneW = 15.0;
-    final graphW = maxLanes * laneW + 10;
+    final graphW = widget.showGraph ? (maxLanes * laneW + 10) : 0.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -270,6 +282,7 @@ class _CommitGraphViewState extends State<CommitGraphView> {
                     return _CommitRowWithMenu(
                       row: row,
                       selected: sel,
+                      showGraph: widget.showGraph,
                       graphW: graphW,
                       laneW: laneW,
                       onSelect: () => widget.onSelectCommit(c.id),
@@ -278,6 +291,21 @@ class _CommitGraphViewState extends State<CommitGraphView> {
                           : null,
                       onRevert: widget.onRevert != null
                           ? () => widget.onRevert!(c.id)
+                          : null,
+                      onCreateTag: widget.onCreateTag != null
+                          ? () => widget.onCreateTag!(c.id)
+                          : null,
+                      onRebaseOnto: widget.onRebaseOnto != null
+                          ? () => widget.onRebaseOnto!(c.id)
+                          : null,
+                      onTimeTravel: widget.onTimeTravel != null
+                          ? (mode) => widget.onTimeTravel!(c.id, mode)
+                          : null,
+                      onBranchFromCommit: widget.onBranchFromCommit != null
+                          ? () => widget.onBranchFromCommit!(c.id)
+                          : null,
+                      onResetToCommit: widget.onResetToCommit != null
+                          ? (mode) => widget.onResetToCommit!(c.id, mode)
                           : null,
                     );
                   },
@@ -299,20 +327,32 @@ class _CommitRowWithMenu extends StatefulWidget {
   const _CommitRowWithMenu({
     required this.row,
     required this.selected,
+    required this.showGraph,
     required this.graphW,
     required this.laneW,
     required this.onSelect,
     this.onCherryPick,
     this.onRevert,
+    this.onCreateTag,
+    this.onRebaseOnto,
+    this.onTimeTravel,
+    this.onBranchFromCommit,
+    this.onResetToCommit,
   });
 
   final rust.GraphRowDto row;
   final bool selected;
+  final bool showGraph;
   final double graphW;
   final double laneW;
   final VoidCallback onSelect;
   final VoidCallback? onCherryPick;
   final VoidCallback? onRevert;
+  final VoidCallback? onCreateTag;
+  final VoidCallback? onRebaseOnto;
+  final ValueChanged<String>? onTimeTravel;
+  final VoidCallback? onBranchFromCommit;
+  final ValueChanged<String>? onResetToCommit;
 
   @override
   State<_CommitRowWithMenu> createState() => _CommitRowWithMenuState();
@@ -320,6 +360,7 @@ class _CommitRowWithMenu extends StatefulWidget {
 
 class _CommitRowWithMenuState extends State<_CommitRowWithMenu> {
   bool _menuOpen = false;
+  Offset? _menuPos;
 
   @override
   Widget build(BuildContext context) {
@@ -333,13 +374,19 @@ class _CommitRowWithMenuState extends State<_CommitRowWithMenu> {
       children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onSecondaryTap: () => setState(() => _menuOpen = true),
+          onSecondaryTapDown: (d) => setState(() {
+            _menuPos = d.globalPosition;
+            _menuOpen = true;
+          }),
           child: HoverBuilder(
             cursor: SystemMouseCursors.click,
             onTap: widget.onSelect,
             builder: (ctx, hov) => Container(
               height: 58,
-              padding: const EdgeInsets.only(right: 10),
+              padding: EdgeInsets.only(
+                left: widget.showGraph ? 0 : 12,
+                right: 12,
+              ),
               decoration: BoxDecoration(
                 color: sel
                     ? p.selected
@@ -357,22 +404,24 @@ class _CommitRowWithMenuState extends State<_CommitRowWithMenu> {
               ),
               child: Row(
                 children: [
-                  SizedBox(
-                    width: widget.graphW,
-                    height: 58,
-                    child: CustomPaint(
-                      painter: GraphLanePainter(
-                        row: row,
-                        laneWidth: widget.laneW,
-                        dotRadius: 4.5,
-                        cutoutColor: sel
-                            ? p.selected
-                            : (hov ? p.hover : p.bg),
-                        dark: p.dark,
+                  if (widget.showGraph) ...[
+                    SizedBox(
+                      width: widget.graphW,
+                      height: 58,
+                      child: CustomPaint(
+                        painter: GraphLanePainter(
+                          row: row,
+                          laneWidth: widget.laneW,
+                          dotRadius: 4.5,
+                          cutoutColor: sel
+                              ? p.selected
+                              : (hov ? p.hover : p.bg),
+                          dark: p.dark,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 6),
+                    const SizedBox(width: 6),
+                  ],
                   Expanded(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -535,26 +584,101 @@ class _CommitRowWithMenuState extends State<_CommitRowWithMenu> {
         ),
         ContextMenu(
           open: _menuOpen,
+          position: _menuPos,
           onDismiss: () => setState(() => _menuOpen = false),
           items: [
             MenuItem(
               'Copy Commit SHA',
+              icon: Ic.copy,
               action: () => Platform.copy(c.id),
             ),
             MenuItem(
               'Copy Short SHA (${c.shortId})',
+              icon: Ic.code,
               action: () => Platform.copy(c.shortId),
             ),
             MenuItem(
               'Copy Commit Message',
+              icon: Ic.edit,
               action: () => Platform.copy(c.subject),
             ),
             if (widget.onCherryPick != null || widget.onRevert != null)
               const MenuItem(null),
             if (widget.onCherryPick != null)
-              MenuItem('Cherry-pick Commit', action: widget.onCherryPick!),
+              MenuItem(
+                'Cherry-pick Commit',
+                icon: Ic.commit,
+                action: widget.onCherryPick!,
+              ),
             if (widget.onRevert != null)
-              MenuItem('Revert Commit', action: widget.onRevert!),
+              MenuItem(
+                'Revert Commit',
+                icon: Ic.history,
+                action: widget.onRevert!,
+              ),
+            if (widget.onCreateTag != null)
+              MenuItem(
+                'Create Tag Here…',
+                icon: Ic.tag,
+                action: widget.onCreateTag!,
+              ),
+            if (widget.onRebaseOnto != null)
+              MenuItem(
+                'Rebase Current Branch Here',
+                icon: Ic.branch,
+                action: widget.onRebaseOnto!,
+              ),
+            if (widget.onTimeTravel != null ||
+                widget.onBranchFromCommit != null ||
+                widget.onResetToCommit != null) ...[
+              const MenuItem(null),
+              MenuItem(
+                'Time Travel',
+                icon: Ic.history,
+                submenu: [
+                  if (widget.onTimeTravel != null)
+                    MenuItem(
+                      'Detach HEAD Here',
+                      icon: Ic.history,
+                      action: () => widget.onTimeTravel!('detach'),
+                    ),
+                  if (widget.onBranchFromCommit != null)
+                    MenuItem(
+                      'Branch from Here…',
+                      icon: Ic.branch,
+                      action: widget.onBranchFromCommit!,
+                    ),
+                  if (widget.onTimeTravel != null)
+                    MenuItem(
+                      'Keep Reset Here',
+                      icon: Ic.history,
+                      action: () => widget.onTimeTravel!('keep'),
+                    ),
+                  if (widget.onResetToCommit != null &&
+                      (widget.onTimeTravel != null ||
+                          widget.onBranchFromCommit != null))
+                    const MenuItem(null),
+                  if (widget.onResetToCommit != null) ...[
+                    MenuItem(
+                      'Reset Branch (Soft)',
+                      icon: Ic.history,
+                      action: () => widget.onResetToCommit!('soft'),
+                    ),
+                    MenuItem(
+                      'Reset Branch (Mixed)',
+                      icon: Ic.history,
+                      action: () => widget.onResetToCommit!('mixed'),
+                    ),
+                    MenuItem(
+                      'Reset Branch (Hard)…',
+                      icon: Ic.warning,
+                      danger: true,
+                      action: () => widget.onResetToCommit!('hard'),
+                    ),
+                  ],
+                ],
+              ),
+            ],
           ],
         ),
       ],

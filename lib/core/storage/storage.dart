@@ -165,6 +165,7 @@ class AppStore {
         diffSideBySide: b('diffSideBySide') ?? d.diffSideBySide,
         showLineNumbers: b('showLineNumbers') ?? d.showLineNumbers,
         changesTreeMode: b('changesTreeMode') ?? d.changesTreeMode,
+        showCommitGraph: b('showCommitGraph') ?? d.showCommitGraph,
       );
     } catch (e, st) {
       if (_exists(_settingsFile)) {
@@ -182,6 +183,7 @@ class AppStore {
       'diffSideBySide': s.diffSideBySide,
       'showLineNumbers': s.showLineNumbers,
       'changesTreeMode': s.changesTreeMode,
+      'showCommitGraph': s.showCommitGraph,
     };
     _writeFile(_settingsFile, Json.stringify(m, pretty: true));
   }

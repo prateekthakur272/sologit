@@ -228,22 +228,31 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  // Toast notification
+  // Toast notification (VS Code–style, with optional action buttons)
   String? _toast;
+  List<ToastAction> _toastActions = const [];
   Timer? _toastTimer;
   String? get toast => _toast;
+  List<ToastAction> get toastActions => _toastActions;
   set toast(String? msg) => showToast(msg);
 
   void showToast(
     String? msg, {
-    Duration duration = const Duration(seconds: 3),
+    Duration? duration,
+    List<ToastAction> actions = const [],
   }) {
     _toastTimer?.cancel();
     _toast = msg;
+    _toastActions = msg == null ? const [] : List.unmodifiable(actions);
     notifyListeners();
     if (msg != null) {
-      _toastTimer = Timer(duration, () {
+      final d = duration ??
+          (actions.isNotEmpty
+              ? const Duration(seconds: 6)
+              : const Duration(seconds: 3));
+      _toastTimer = Timer(d, () {
         _toast = null;
+        _toastActions = const [];
         notifyListeners();
       });
     }
@@ -281,6 +290,19 @@ class AppState extends ChangeNotifier {
     titleMenu.dispose();
     super.dispose();
   }
+}
+
+/// Action button displayed inside a VS Code–style notification toast.
+class ToastAction {
+  const ToastAction({
+    required this.label,
+    required this.onTap,
+    this.primary = false,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final bool primary;
 }
 
 /// Inherited accessor for [AppState].

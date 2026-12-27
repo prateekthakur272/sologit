@@ -10,7 +10,6 @@ import 'package:sologit/components/field.dart';
 import 'package:sologit/components/layout.dart';
 import 'package:sologit/components/modifiers.dart';
 import 'package:sologit/components/overlay.dart';
-import 'package:sologit/components/segmented.dart';
 import 'package:sologit/components/text.dart';
 import 'package:sologit/features/shell/menus.dart';
 import 'package:sologit/features/shell/modals.dart';
@@ -24,7 +23,6 @@ import 'package:sologit/ui/commit_graph.dart';
 import 'package:sologit/ui/commit_panel.dart';
 import 'package:sologit/ui/conflict_resolver.dart';
 import 'package:sologit/ui/diff_viewer.dart';
-import 'package:sologit/ui/reflog_view.dart';
 import 'package:sologit/ui/top_selectors.dart';
 import 'package:sologit/ui/working_tree.dart';
 import 'package:sologit/ui/worktree_tabs.dart';
@@ -337,33 +335,15 @@ class _SoloGitAppState extends State<SoloGitApp> {
                     },
                   ),
                   MenuOverlayHost(overlay: menuOverlay),
-                  if (state.toast != null)
+                  if (state.toast case final msg?)
                     Positioned(
-                      left: 0,
-                      right: 0,
-                      bottom: 24,
-                      child: IgnorePointer(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Center(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 10,
-                              ),
-                              decoration: BoxDecoration(
-                                color: p.dark
-                                    ? const Color(0xFF3A3F47)
-                                    : const Color(0xFF1F2328),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: T(
-                                state.toast!,
-                                color: const Color(0xFFFFFFFF),
-                              ),
-                            ),
-                          ),
-                        ),
+                      right: 14,
+                      bottom: 32,
+                      child: _ToastBanner(
+                        key: ValueKey(msg),
+                        message: msg,
+                        actions: state.toastActions,
+                        onDismiss: () => state.toast = null,
                       ),
                     ),
                 ],
@@ -372,6 +352,171 @@ class _SoloGitAppState extends State<SoloGitApp> {
           ),
         );
       },
+    );
+  }
+}
+
+class _ToastBanner extends StatelessWidget {
+  const _ToastBanner({
+    super.key,
+    required this.message,
+    required this.actions,
+    required this.onDismiss,
+  });
+
+  final String message;
+  final List<ToastAction> actions;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.pal;
+    final lower = message.toLowerCase();
+    final isErr =
+        lower.contains('fail') ||
+        lower.contains('error') ||
+        lower.contains('couldn\'t') ||
+        lower.contains('not found');
+    final isWarn =
+        !isErr && (lower.contains('warning') || lower.contains('conflict'));
+    final isOk =
+        !isErr &&
+        !isWarn &&
+        (lower.contains('committed') ||
+            lower.contains('pushed') ||
+            lower.contains('pulled') ||
+            lower.contains('published') ||
+            lower.contains('applied') ||
+            lower.contains('popped') ||
+            lower.contains('dropped') ||
+            lower.contains('deleted') ||
+            lower.contains('copied') ||
+            lower.contains('saved') ||
+            lower.contains('detected') ||
+            lower.contains('switched') ||
+            lower.contains('undid') ||
+            lower.contains('resolved') ||
+            lower.contains('up to date') ||
+            lower.contains('initialized') ||
+            lower.contains('cloned') ||
+            lower.contains('stashed') ||
+            lower.contains('moved head'));
+
+    final (Color accent, IconData icon) = isErr
+        ? (p.err, Ic.error)
+        : isWarn
+        ? (p.warn, Ic.warning)
+        : isOk
+        ? (p.ok, Ic.checkCircle)
+        : (p.accent, Ic.info);
+
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 160),
+      curve: Curves.easeOutCubic,
+      builder: (ctx, t, child) => Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset((1 - t) * 18, 0),
+          child: child,
+        ),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 300, maxWidth: 420),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: p.panel,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: p.border, width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF000000)
+                    .withValues(alpha: p.dark ? 0.5 : 0.18),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: IntrinsicHeight(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(width: 3, color: accent),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(10, 9, 6, 9),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: 8,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(top: 1),
+                              child: Ico(icon, size: 15, tint: accent),
+                            ),
+                            Expanded(
+                              child: Text(
+                                message,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  height: 1.35,
+                                  fontWeight: FontWeight.w400,
+                                  color: p.text,
+                                  decoration: TextDecoration.none,
+                                ),
+                              ),
+                            ),
+                            IconBtn(
+                              icon: Ic.close,
+                              size: 13,
+                              color: p.muted,
+                              onClick: onDismiss,
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (actions.isNotEmpty)
+                        Container(
+                          padding: const EdgeInsets.fromLTRB(10, 6, 10, 8),
+                          decoration: BoxDecoration(
+                            border: Border(
+                              top: BorderSide(
+                                color: p.border.withValues(alpha: 0.6),
+                              ),
+                            ),
+                          ),
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 6,
+                            runSpacing: 6,
+                            children: [
+                              for (final a in actions)
+                                Btn(
+                                  label: a.label,
+                                  primary: a.primary,
+                                  onClick: () {
+                                    onDismiss();
+                                    a.onTap();
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -896,6 +1041,21 @@ class _Workspace extends StatelessWidget {
                           mutating: repo.mutating,
                           repoWorkdir: repo.snapshot?.info.workdir,
                           treeMode: state.settings.changesTreeMode,
+                          onUntrackAndIgnore: (path) => unawaited(
+                            repo.untrackAndIgnore(path).then((ok) {
+                              state.showToast(
+                                ok
+                                    ? 'Untracked & ignored "$path"'
+                                    : (repo.error ?? 'Failed to ignore'),
+                              );
+                            }),
+                          ),
+                          onPurgeFromHistory: (path) =>
+                              AppMenus.purgePathFromHistory(
+                                state,
+                                repo,
+                                initialPath: path,
+                              ),
                           onToggleTreeMode: (v) => state.updateSettings(
                             state.settings.copyWith(changesTreeMode: v),
                           ),
@@ -1049,13 +1209,12 @@ class _HistoryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final p = context.pal;
-    final showReflog = repo.centerTab == 'Reflog';
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Container(
-          height: 38,
+          height: 36,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
             color: p.panel,
@@ -1063,67 +1222,167 @@ class _HistoryTab extends StatelessWidget {
           ),
           child: Row(
             children: [
-              SectionLabel(
-                showReflog
-                    ? 'REFLOG (${repo.reflog.length})'
-                    : 'COMMITS (${repo.graph?.rows.length ?? 0})',
-              ),
+              SectionLabel('COMMITS (${repo.graph?.rows.length ?? 0})'),
               const Spacer(),
-              Segmented(
-                options: const ['Commits', 'Time Travel'],
-                selected: showReflog ? 'Time Travel' : 'Commits',
-                onSelect: (v) =>
-                    repo.setCenterTab(v == 'Time Travel' ? 'Reflog' : 'History'),
+              HoverBuilder(
+                cursor: SystemMouseCursors.click,
+                onTap: () => state.updateSettings(
+                  state.settings.copyWith(
+                    showCommitGraph: !state.settings.showCommitGraph,
+                  ),
+                ),
+                builder: (ctx, hov) {
+                  final on = state.settings.showCommitGraph;
+                  return Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: hov ? p.hover : const Color(0x00000000),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 5,
+                      children: [
+                        Container(
+                          width: 13,
+                          height: 13,
+                          decoration: BoxDecoration(
+                            color: on ? p.accent : const Color(0x00000000),
+                            borderRadius: BorderRadius.circular(3),
+                            border: Border.all(
+                              color: on ? p.accent : p.muted,
+                              width: 1.2,
+                            ),
+                          ),
+                          child: on
+                              ? Icon(
+                                  Ic.check,
+                                  size: 10,
+                                  color: p.dark
+                                      ? const Color(0xFF0A1410)
+                                      : const Color(0xFFFFFFFF),
+                                )
+                              : null,
+                        ),
+                        Text(
+                          'Graph',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            height: 1.0,
+                            fontWeight: FontWeight.w500,
+                            color: on ? p.text : p.muted,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ],
           ),
         ),
         Expanded(
-          child: showReflog
-              ? ReflogView(
-                  entries: repo.reflog,
-                  mutating: repo.mutating,
-                  onInspectCommit: (id) => unawaited(repo.selectCommit(id)),
-                  onTimeTravel: (entry, mode) {
-                    state.modal = ModalConfirm(
-                      title: 'Time-Travel ($mode)',
-                      message:
-                          'Move HEAD to ${entry.selector} (${entry.shortId}: ${entry.action}) using "$mode"?',
-                      confirm: 'Time-Travel',
-                      onOk: () {
-                        unawaited(
-                          repo.timeTravelTo(entry.commitId, mode).then((ok) {
-                            if (ok) {
-                              state.showToast(
-                                'Moved HEAD to ${entry.shortId} ($mode)',
-                              );
-                            }
-                          }),
-                        );
-                      },
+          child: CommitGraphView(
+            page: repo.graph,
+            selectedCommitId: repo.selectedCommitId,
+            showGraph: state.settings.showCommitGraph,
+            onSelectCommit: (id) => unawaited(repo.selectCommit(id)),
+            onLoadMore: () => unawaited(repo.loadMoreCommits()),
+            onCherryPick: (id) {
+              unawaited(
+                repo.cherryPickCommit(id).then((ok) {
+                  if (ok) state.showToast('Cherry-picked commit');
+                }),
+              );
+            },
+            onRevert: (id) {
+              unawaited(
+                repo.revertCommit(id).then((ok) {
+                  if (ok) state.showToast('Reverted commit');
+                }),
+              );
+            },
+            onCreateTag: (id) => AppMenus.createTag(state, repo, target: id),
+            onRebaseOnto: (id) =>
+                AppMenus.startRebase(state, repo, target: id),
+            onTimeTravel: (id, mode) {
+              final shortId = id.length > 7 ? id.substring(0, 7) : id;
+              final desc = mode == 'detach'
+                  ? 'Detach HEAD at $shortId to inspect this snapshot without moving your branch?'
+                  : 'Keep-reset HEAD to $shortId (aborts safely if local changes conflict)?';
+              state.modal = ModalConfirm(
+                title: 'Time Travel ($mode)',
+                message: desc,
+                confirm: 'Time Travel',
+                onOk: () => unawaited(
+                  repo.timeTravelTo(id, mode).then((ok) {
+                    state.showToast(
+                      ok
+                          ? 'Moved HEAD to $shortId ($mode)'
+                          : (repo.error ?? 'Time travel failed'),
                     );
-                  },
-                )
-              : CommitGraphView(
-                  page: repo.graph,
-                  selectedCommitId: repo.selectedCommitId,
-                  onSelectCommit: (id) => unawaited(repo.selectCommit(id)),
-                  onLoadMore: () => unawaited(repo.loadMoreCommits()),
-                  onCherryPick: (id) {
-                    unawaited(
-                      repo.cherryPickCommit(id).then((ok) {
-                        if (ok) state.showToast('Cherry-picked commit');
-                      }),
-                    );
-                  },
-                  onRevert: (id) {
-                    unawaited(
-                      repo.revertCommit(id).then((ok) {
-                        if (ok) state.showToast('Reverted commit');
-                      }),
-                    );
-                  },
+                  }),
                 ),
+              );
+            },
+            onBranchFromCommit: (id) {
+              final shortId = id.length > 7 ? id.substring(0, 7) : id;
+              state.modal = ModalPrompt(
+                title: 'Branch from Commit',
+                label: 'New branch name starting at $shortId',
+                initial: '',
+                confirm: 'Create & Switch',
+                onOk: (name) async {
+                  final trimmed = name.trim();
+                  if (trimmed.isEmpty) return;
+                  final ok = await repo.createBranch(
+                    trimmed,
+                    startPoint: id,
+                    checkout: true,
+                  );
+                  state.showToast(
+                    ok
+                        ? 'Switched to "$trimmed" at $shortId'
+                        : (repo.error ?? 'Failed to create branch'),
+                  );
+                },
+              );
+            },
+            onResetToCommit: (id, mode) {
+              final shortId = id.length > 7 ? id.substring(0, 7) : id;
+              if (mode == 'hard') {
+                state.modal = ModalConfirm(
+                  title: 'Hard Reset',
+                  message:
+                      'Hard reset current branch to $shortId? All uncommitted and staged changes will be permanently discarded.',
+                  confirm: 'Reset Hard',
+                  onOk: () => unawaited(
+                    repo.resetToCommit(id, mode).then((ok) {
+                      state.showToast(
+                        ok
+                            ? 'Hard reset to $shortId'
+                            : (repo.error ?? 'Reset failed'),
+                      );
+                    }),
+                  ),
+                );
+              } else {
+                unawaited(
+                  repo.resetToCommit(id, mode).then((ok) {
+                    state.showToast(
+                      ok
+                          ? 'Reset ($mode) to $shortId'
+                          : (repo.error ?? 'Reset failed'),
+                    );
+                  }),
+                );
+              }
+            },
+          ),
         ),
       ],
     );
@@ -1559,6 +1818,14 @@ class _StashesTab extends StatelessWidget {
                                   ).copyWith(decoration: TextDecoration.none),
                                 ),
                                 const Spacer(),
+                                Btn(
+                                  label: 'Branch',
+                                  onClick: () => AppMenus.stashToBranch(
+                                    state,
+                                    repo,
+                                    s.reference,
+                                  ),
+                                ),
                                 Btn(
                                   label: 'Apply',
                                   onClick: () => unawaited(

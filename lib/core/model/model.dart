@@ -35,6 +35,7 @@ class AppSettings {
     this.diffSideBySide = true,
     this.showLineNumbers = true,
     this.changesTreeMode = false,
+    this.showCommitGraph = true,
   });
 
   final ThemeMode theme;
@@ -43,6 +44,7 @@ class AppSettings {
   final bool diffSideBySide;
   final bool showLineNumbers;
   final bool changesTreeMode;
+  final bool showCommitGraph;
 
   static String get defaultUserAgent =>
       '${AppConfig.NAME}/${AppMetadata.version}';
@@ -54,6 +56,7 @@ class AppSettings {
     bool? diffSideBySide,
     bool? showLineNumbers,
     bool? changesTreeMode,
+    bool? showCommitGraph,
   }) => AppSettings(
     theme: theme ?? this.theme,
     fontSize: fontSize ?? this.fontSize,
@@ -61,6 +64,7 @@ class AppSettings {
     diffSideBySide: diffSideBySide ?? this.diffSideBySide,
     showLineNumbers: showLineNumbers ?? this.showLineNumbers,
     changesTreeMode: changesTreeMode ?? this.changesTreeMode,
+    showCommitGraph: showCommitGraph ?? this.showCommitGraph,
   );
 }
 

@@ -63,6 +63,23 @@ pub async fn delete_branch(workdir: &Path, name: &str, force: bool) -> Result<()
     Ok(())
 }
 
+/// Renames a local branch from `old_name` to `new_name`.
+pub async fn rename_branch(workdir: &Path, old_name: &str, new_name: &str) -> Result<()> {
+    let old_name = old_name.trim();
+    let new_name = new_name.trim();
+    if old_name.is_empty()
+        || new_name.is_empty()
+        || old_name.starts_with('-')
+        || new_name.starts_with('-')
+    {
+        return Err(AppError::InvalidArgument(
+            "Valid old and new branch names are required".to_string(),
+        ));
+    }
+    run_git(workdir, &["branch", "-m", "--", old_name, new_name]).await?;
+    Ok(())
+}
+
 /// Merges a branch into HEAD using `--no-edit`.
 pub async fn merge_branch(workdir: &Path, name: &str) -> Result<String> {
     let name = name.trim();
@@ -70,6 +87,16 @@ pub async fn merge_branch(workdir: &Path, name: &str) -> Result<String> {
         return Err(AppError::InvalidArgument("Invalid branch name".to_string()));
     }
     let out = run_git(workdir, &["merge", "--no-edit", "--", name]).await?;
+    Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
+}
+
+/// Squash-merges a branch into the staging area without creating a commit.
+pub async fn merge_squash(workdir: &Path, name: &str) -> Result<String> {
+    let name = name.trim();
+    if name.is_empty() || name.starts_with('-') {
+        return Err(AppError::InvalidArgument("Invalid branch name".to_string()));
+    }
+    let out = run_git(workdir, &["merge", "--squash", "--", name]).await?;
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 

@@ -242,13 +242,103 @@ class _PaletteState extends State<Palette> {
           badgeColor: p.warn,
         );
         act(
+          'Skip Rebase Commit',
+          () => unawaited(repo.skipRebase()),
+          group: 'Git',
+          badge: 'FIX',
+          badgeColor: p.warn,
+        );
+        act(
           'Abort Rebase',
           () => unawaited(repo.abortRebase()),
           group: 'Git',
           badge: 'FIX',
           badgeColor: p.err,
         );
+        act(
+          'Abort Cherry-pick',
+          () => unawaited(repo.abortCherryPick()),
+          group: 'Git',
+          badge: 'FIX',
+          badgeColor: p.err,
+        );
+        act(
+          'Abort Revert',
+          () => unawaited(repo.abortRevert()),
+          group: 'Git',
+          badge: 'FIX',
+          badgeColor: p.err,
+        );
       }
+      act(
+        'Rename Current Branch…',
+        () => AppMenus.renameBranch(state, repo),
+        group: 'Git',
+        badge: 'GIT',
+      );
+      act(
+        'Rebase Current Branch…',
+        () => AppMenus.startRebase(state, repo),
+        group: 'Git',
+        badge: 'GIT',
+      );
+      act(
+        'Create Tag…',
+        () => AppMenus.createTag(state, repo),
+        group: 'Git',
+        badge: 'TAG',
+      );
+      act(
+        'Delete Tag…',
+        () => AppMenus.deleteTag(state, repo),
+        group: 'Git',
+        badge: 'TAG',
+      );
+      act(
+        'Push Tag…',
+        () => AppMenus.pushTag(state, repo),
+        group: 'Git',
+        badge: 'TAG',
+      );
+      act(
+        'Force Push (with lease)…',
+        () => AppMenus.forcePushWithLease(state, repo),
+        group: 'Git',
+        badge: 'PUSH',
+        badgeColor: p.warn,
+      );
+      act(
+        'Purge Path from History…',
+        () => AppMenus.purgePathFromHistory(state, repo),
+        group: 'Maintenance',
+        badge: 'MAINT',
+        badgeColor: p.err,
+      );
+      act(
+        'Find Large Files in History…',
+        () => state.modal = const ModalLargeFiles(),
+        group: 'Maintenance',
+        badge: 'MAINT',
+      );
+      act(
+        'Optimize Repository (GC)',
+        () => AppMenus.optimizeRepository(state, repo),
+        group: 'Maintenance',
+        badge: 'MAINT',
+      );
+      act(
+        'Clean Untracked Files…',
+        () => AppMenus.cleanUntrackedWithPreview(state, repo),
+        group: 'Maintenance',
+        badge: 'MAINT',
+        badgeColor: p.warn,
+      );
+      act(
+        'Prune Stale Remote Branches',
+        () => AppMenus.pruneRemoteBranches(state, repo),
+        group: 'Maintenance',
+        badge: 'MAINT',
+      );
       act(
         'Add Worktree…',
         () => AppMenus.addWorktree(state, repo),

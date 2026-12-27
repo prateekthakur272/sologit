@@ -96,6 +96,19 @@ pub async fn pop_stash(workdir: &Path, reference: &str) -> Result<()> {
     Ok(())
 }
 
+/// Creates and checks out a new branch starting from the commit where a stash was created, then pops the stash.
+pub async fn stash_to_branch(workdir: &Path, branch_name: &str, reference: &str) -> Result<()> {
+    let b = branch_name.trim();
+    let r = reference.trim();
+    if b.is_empty() || b.starts_with('-') || r.is_empty() || r.starts_with('-') {
+        return Err(AppError::InvalidArgument(
+            "Valid branch name and stash reference are required".to_string(),
+        ));
+    }
+    run_git(workdir, &["stash", "branch", b, r]).await?;
+    Ok(())
+}
+
 /// Drops a stash entry permanently.
 pub async fn drop_stash(workdir: &Path, reference: &str) -> Result<()> {
     let r = reference.trim();

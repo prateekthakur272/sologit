@@ -112,6 +112,26 @@ pub async fn revert_commit(workdir: &Path, commit_id: &str) -> Result<()> {
     Ok(())
 }
 
+/// Resets the current branch HEAD to `commit_id` using `soft`, `mixed`, or `hard`.
+pub async fn reset_to_commit(workdir: &Path, commit_id: &str, mode: &str) -> Result<()> {
+    let id = commit_id.trim();
+    if id.is_empty() || id.starts_with('-') {
+        return Err(AppError::InvalidArgument("Invalid commit ID".to_string()));
+    }
+    let flag = match mode {
+        "soft" => "--soft",
+        "mixed" => "--mixed",
+        "hard" => "--hard",
+        _ => {
+            return Err(AppError::InvalidArgument(format!(
+                "Invalid reset mode: {mode}"
+            )));
+        }
+    };
+    run_git(workdir, &["reset", flag, id]).await?;
+    Ok(())
+}
+
 /// Creates a commit (or amends HEAD) using native `git commit` so hooks, signing, and config apply.
 pub async fn commit_changes(
     workdir: &Path,

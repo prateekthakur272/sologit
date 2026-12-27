@@ -109,3 +109,30 @@ pub async fn push_remote(workdir: &Path, set_upstream: bool, branch: Option<&str
         msg
     })
 }
+
+/// Force-pushes the current branch safely using `--force-with-lease`.
+pub async fn push_force_with_lease(workdir: &Path, branch: Option<&str>) -> Result<String> {
+    let mut args = vec!["push", "--force-with-lease"];
+    if let Some(b) = branch.map(str::trim).filter(|s| !s.is_empty()) {
+        if b.starts_with('-') {
+            return Err(crate::error::AppError::InvalidArgument(
+                "Invalid branch name".to_string(),
+            ));
+        }
+        args.push("origin");
+        args.push(b);
+    }
+    let out = run_git_raw(
+        Some(workdir),
+        &args,
+        Duration::from_secs(REMOTE_TIMEOUT_SECS),
+        None,
+    )
+    .await?;
+    let msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
+    Ok(if msg.is_empty() {
+        "Force-pushed with lease".to_string()
+    } else {
+        msg
+    })
+}

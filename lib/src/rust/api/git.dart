@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `map_diff`, `resolve_workdir`, `status_code`, `watchers`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 Future<String> checkGitAvailable() =>
     RustLib.instance.api.crateApiGitCheckGitAvailable();
@@ -389,6 +389,107 @@ Future<void> applyRepoIdentity({
   email: email,
   sshKeyPath: sshKeyPath,
 );
+
+Future<void> renameBranch({
+  required String repoPath,
+  required String oldName,
+  required String newName,
+}) => RustLib.instance.api.crateApiGitRenameBranch(
+  repoPath: repoPath,
+  oldName: oldName,
+  newName: newName,
+);
+
+Future<String> mergeSquash({required String repoPath, required String name}) =>
+    RustLib.instance.api.crateApiGitMergeSquash(repoPath: repoPath, name: name);
+
+Future<void> createTag({
+  required String repoPath,
+  required String name,
+  String? target,
+  String? message,
+}) => RustLib.instance.api.crateApiGitCreateTag(
+  repoPath: repoPath,
+  name: name,
+  target: target,
+  message: message,
+);
+
+Future<void> deleteTag({required String repoPath, required String name}) =>
+    RustLib.instance.api.crateApiGitDeleteTag(repoPath: repoPath, name: name);
+
+Future<String> pushTag({required String repoPath, required String name}) =>
+    RustLib.instance.api.crateApiGitPushTag(repoPath: repoPath, name: name);
+
+Future<void> resetToCommit({
+  required String repoPath,
+  required String commitId,
+  required String mode,
+}) => RustLib.instance.api.crateApiGitResetToCommit(
+  repoPath: repoPath,
+  commitId: commitId,
+  mode: mode,
+);
+
+Future<void> abortCherryPick({required String repoPath}) =>
+    RustLib.instance.api.crateApiGitAbortCherryPick(repoPath: repoPath);
+
+Future<void> abortRevert({required String repoPath}) =>
+    RustLib.instance.api.crateApiGitAbortRevert(repoPath: repoPath);
+
+Future<String> pushForceWithLease({required String repoPath, String? branch}) =>
+    RustLib.instance.api.crateApiGitPushForceWithLease(
+      repoPath: repoPath,
+      branch: branch,
+    );
+
+Future<void> stashToBranch({
+  required String repoPath,
+  required String branchName,
+  required String reference,
+}) => RustLib.instance.api.crateApiGitStashToBranch(
+  repoPath: repoPath,
+  branchName: branchName,
+  reference: reference,
+);
+
+Future<void> untrackAndIgnore({
+  required String repoPath,
+  required String path,
+}) => RustLib.instance.api.crateApiGitUntrackAndIgnore(
+  repoPath: repoPath,
+  path: path,
+);
+
+Future<String> purgePathFromHistory({
+  required String repoPath,
+  required String path,
+  required bool addToGitignore,
+}) => RustLib.instance.api.crateApiGitPurgePathFromHistory(
+  repoPath: repoPath,
+  path: path,
+  addToGitignore: addToGitignore,
+);
+
+Future<OptimizeReportDto> optimizeRepo({required String repoPath}) =>
+    RustLib.instance.api.crateApiGitOptimizeRepo(repoPath: repoPath);
+
+Future<List<LargeFileEntryDto>> findLargeFiles({
+  required String repoPath,
+  required int limit,
+}) => RustLib.instance.api.crateApiGitFindLargeFiles(
+  repoPath: repoPath,
+  limit: limit,
+);
+
+Future<List<String>> cleanUntrackedDryRun({required String repoPath}) =>
+    RustLib.instance.api.crateApiGitCleanUntrackedDryRun(repoPath: repoPath);
+
+Future<String> cleanUntracked({required String repoPath}) =>
+    RustLib.instance.api.crateApiGitCleanUntracked(repoPath: repoPath);
+
+Future<String> pruneRemoteBranches({required String repoPath}) =>
+    RustLib.instance.api.crateApiGitPruneRemoteBranches(repoPath: repoPath);
 
 class AutoResolveReportDto {
   final List<String> resolvedFiles;
@@ -890,6 +991,51 @@ class GraphRowDto {
           colorIndex == other.colorIndex &&
           activeLanes == other.activeLanes &&
           edges == other.edges;
+}
+
+class LargeFileEntryDto {
+  final String path;
+  final BigInt sizeBytes;
+  final String oid;
+
+  const LargeFileEntryDto({
+    required this.path,
+    required this.sizeBytes,
+    required this.oid,
+  });
+
+  @override
+  int get hashCode => path.hashCode ^ sizeBytes.hashCode ^ oid.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LargeFileEntryDto &&
+          runtimeType == other.runtimeType &&
+          path == other.path &&
+          sizeBytes == other.sizeBytes &&
+          oid == other.oid;
+}
+
+class OptimizeReportDto {
+  final String beforeSummary;
+  final String afterSummary;
+
+  const OptimizeReportDto({
+    required this.beforeSummary,
+    required this.afterSummary,
+  });
+
+  @override
+  int get hashCode => beforeSummary.hashCode ^ afterSummary.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OptimizeReportDto &&
+          runtimeType == other.runtimeType &&
+          beforeSummary == other.beforeSummary &&
+          afterSummary == other.afterSummary;
 }
 
 class RefInfoDto {
