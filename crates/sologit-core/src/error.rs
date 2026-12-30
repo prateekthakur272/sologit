@@ -1,6 +1,6 @@
 use thiserror::Error;
 
-/// Structured error kinds surfaced across `sologit-core`, `sologit-bridge`, and Flutter.
+/// Structured error kinds surfaced across `sologit-core` and the desktop app.
 #[derive(Debug, Clone, PartialEq, Eq, Error)]
 pub enum AppError {
     #[error("Git executable not found on PATH")]

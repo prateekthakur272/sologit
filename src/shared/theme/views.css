@@ -1,0 +1,16 @@
+/* Colours used only by the center and diff views. */
+:root, :root[data-theme="dark"] {
+  --lane-0: #6ee7b7; --lane-1: #60a5fa; --lane-2: #c084fc; --lane-3: #fbbf24; --lane-4: #f87171;
+  --lane-5: #22d3ee; --lane-6: #f472b6; --lane-7: #a3e635; --lane-8: #fb923c; --lane-9: #34d399;
+  --lane-badge-a: 18%;
+  --pill-on-accent: #0b1410;
+  --tooltip-bg: rgb(255 255 255 / 0.9); --tooltip-fg: #000000;
+}
+:root[data-theme="light"] {
+  --lane-0: #059669; --lane-1: #2563eb; --lane-2: #7c3aed; --lane-3: #d97706; --lane-4: #dc2626;
+  --lane-5: #0891b2; --lane-6: #db2777; --lane-7: #65a30d; --lane-8: #ea580c; --lane-9: #0d9488;
+  --lane-badge-a: 12%;
+  --pill-on-accent: #ffffff;
+  --tooltip-bg: rgb(97 97 97 / 0.9); --tooltip-fg: #ffffff;
+}
+.selectable, .selectable * { user-select: text; -webkit-user-select: text; }

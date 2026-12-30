@@ -7,7 +7,7 @@ tagline: A fast, focused, local-first desktop Git client.
 
 description: |
   SoloGit is an independent, local-first, distraction-free desktop Git client
-  built with Flutter and Rust. It pairs gitoxide (gix) for fast local reads
+  built with Tauri and Rust. It pairs gitoxide (gix) for fast local reads
   with your system git CLI for mutations, so your hooks, GPG/SSH signing,
   credential helpers, and includeIf rules keep working natively.
 
@@ -28,7 +28,7 @@ description: |
 
 category: Developer Tools
 
-# Desktop app built with Flutter + Rust (flutter_rust_bridge).
+# Desktop app built with Tauri + Rust.
 supported_os:
   - macos
   - windows
@@ -45,5 +45,5 @@ tags:
   - diff-viewer
   - worktrees
   - developer-tools
-  - flutter
+  - tauri
   - rust

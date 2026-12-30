@@ -1,0 +1,25 @@
+[package]
+name = "sologit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A fast, clean, desktop Git client."
+authors = ["Prateek Thakur"]
+
+[lib]
+name = "sologit_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+sologit-core = { path = "../crates/sologit-core" }
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-clipboard-manager = "2"
+serde = { workspace = true }
+serde_json = "1"
+tokio = { workspace = true }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }

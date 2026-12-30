@@ -2,22 +2,22 @@
 
 ## Prerequisites
 
-- **Flutter SDK** `3.50.0`+ (Dart `3.14.0`+)
+- **Node.js** `22.22.2`+ (or `24.15`+) with npm
 - **Rust** `1.100.1` (pinned in `rust-toolchain.toml` with `rustfmt` and `clippy`)
 - **System `git`** CLI
-- **`flutter_rust_bridge_codegen`** `2.13.0` (`cargo install flutter_rust_bridge_codegen --version 2.13.0`)
 - Platform build tools:
-  - **macOS:** Xcode + CocoaPods
-  - **Windows:** MSVC Build Tools + CMake
-  - **Linux:** CMake, Ninja, Clang, GTK 3 dev headers
+  - **macOS:** Xcode Command Line Tools
+  - **Windows:** MSVC Build Tools + WebView2 runtime
+  - **Linux:** `build-essential`, `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `librsvg2-dev` (see [Tauri prerequisites](https://tauri.app/start/prerequisites/))
 
-## Regenerate FRB bindings
-
-Run whenever `crates/sologit-bridge/src/api/` changes:
+## Run in development
 
 ```bash
-flutter_rust_bridge_codegen generate
+npm install
+npm run tauri dev
 ```
+
+Set `SOLOGIT_HOME` to use a data folder other than `~/.sologit`.
 
 ## Run tests and static analysis
 
@@ -26,28 +26,22 @@ flutter_rust_bridge_codegen generate
 cargo test
 cargo clippy --all-targets
 
-# Flutter app
-flutter pub get
-flutter analyze
-flutter test
+# Frontend
+npx tsc --noEmit
+npm test
 ```
 
 ## Build desktop binaries
 
 ```bash
-flutter build macos --debug     # or --release
-flutter build windows --release
-flutter build linux --release
+npm run tauri build              # release app + installers for the current OS
+npm run tauri build -- --debug
 ```
 
-On macOS, the debug app bundle is produced at:
-
-```text
-build/macos/Build/Products/Debug/SoloGit.app
-```
+Bundles are written to `target/release/bundle/` (on macOS, `macos/SoloGit.app` and a `.dmg`).
 
 ## Versioning & identity
 
-- **App version:** set once in `pubspec.yaml` (`version:`). `AppMetadata` reads it at runtime via `package_info_plus`.
+- **App version:** `version` in `src-tauri/tauri.conf.json`; keep `package.json` and the Cargo workspace version in step. `AppMetadata` reads it at runtime from Tauri.
 - **Bundle ID:** `io.github.prateekthakur272.sologit`.
 - **Update checker:** `UpdateChecker` checks GitHub Releases (`releases/latest` redirect first to avoid REST API rate limits, falling back to the GitHub API).

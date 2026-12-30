@@ -2,7 +2,7 @@
 
 ```text
 sologit/
-├── Cargo.toml                       # Rust workspace root (crates/*)
+├── Cargo.toml                       # Rust workspace root (crates/*, src-tauri)
 ├── rust-toolchain.toml              # Pinned Rust toolchain (1.100.1)
 ├── LICENSE                          # Apache-2.0
 ├── README.md                        # Overview, setup, trademark notice
@@ -33,26 +33,33 @@ sologit/
 │   │   │       ├── rebase.rs        # rebase start/continue/abort/skip, abort merge
 │   │   │       └── hunk.rs          # git apply --unidiff-zero hunk patching
 │   │   └── tests/core_tests.rs      # Real tempfile Git repo integration tests
-│   ├── sologit-bridge/              # Thin FRB wrapper crate (cdylib, staticlib)
-│   │   └── src/
-│   │       ├── lib.rs
-│   │       └── api/git.rs           # Flat async/Stream FRB API
 │   └── sologit-mcp/                 # Reserved empty crate
-├── pubspec.yaml
-├── flutter_rust_bridge.yaml
-├── rust_builder/                    # Generated CargoKit integration
-├── macos/  linux/  windows/         # Platform runners
-├── lib/
-│   ├── main.dart                    # Window init, RustLib.init, macOS menus
-│   ├── src/rust/                    # Generated FRB Dart bindings (do not edit)
-│   ├── app/                         # AppState, AppScope, Modal hierarchy
-│   ├── core/                        # AppSettings, RepoRef, AppStore, Log
-│   ├── state/                       # RepoController
-│   ├── theme/                       # DarkPal/LightPal (Obsidian Slate + Graphite Mint), Ic/Ico
-│   ├── components/                  # Reusable controls (Btn, Field, Tabs, ModalBox, SplitPane, etc.)
-│   ├── ui/                          # sidebar, working_tree, commit_graph, diff_viewer, commit_panel, conflict_resolver
-│   ├── features/                    # shell, preferences, developer
-│   ├── platform/                    # Native dialogs, reveal, URL launcher, clipboard
-│   └── utils/                       # AppConfig, AppMetadata, Paths, UpdateChecker, IssueReport
-└── test/widget_test.dart            # Persistence & widget tests
+├── src-tauri/                       # Tauri app (Rust)
+│   ├── tauri.conf.json              # Window, CSP, bundle identity
+│   ├── capabilities/default.json    # Plugin permissions
+│   ├── icons/
+│   └── src/
+│       ├── main.rs  lib.rs          # App setup & command registration
+│       ├── commands/                # One module per area
+│       │   ├── repository.rs  changes.rs  history.rs  branches.rs
+│       │   ├── stash.rs  remote.rs  conflicts.rs  maintenance.rs  watch.rs
+│       │   └── dto.rs  error.rs     # Types sent to the frontend
+│       ├── system.rs                # Data files, log, reveal, update check
+│       └── window.rs                # Window geometry
+├── index.html  package.json  vite.config.ts  tsconfig.json
+├── src/                             # Frontend; imported as "@/..."
+│   ├── main.tsx                     # Entry point
+│   ├── app/                         # Root, shell layout, modals, shortcuts, styles
+│   ├── features/                    # One folder per area of the UI
+│   │   ├── titlebar/  menu/  toolbar/  statusbar/  toast/  palette/
+│   │   ├── repository/  branches/  worktrees/  changes/  diff/
+│   │   ├── history/  stashes/  conflicts/
+│   │   └── dialogs/  preferences/  onboarding/  developer/
+│   ├── shared/
+│   │   ├── components/              # Reusable controls (Btn, Field, Tabs, ModalBox, SplitPane, etc.)
+│   │   ├── lib/                     # Settings model, storage, log, platform, updates
+│   │   └── theme/                   # Colour helpers and icons
+│   ├── state/                       # AppState, RepoController, Modal
+│   └── ipc/git.ts                   # Typed wrappers for the Rust commands
+└── test/app.test.tsx                # Persistence & component tests
 ```

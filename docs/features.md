@@ -1,6 +1,6 @@
 # Features
 
-Every panel in SoloGit reads real local repositories through Rust (`sologit-core` + `flutter_rust_bridge`)—no mocked data or cloud dashboards.
+Every panel in SoloGit reads real local repositories through Rust (`sologit-core`, behind Tauri commands)—no mocked data or cloud dashboards.
 
 ## Repositories & Navigation
 - **Recent repositories:** Persisted locally in `~/.sologit/state.json` for fast one-click switching.
@@ -45,6 +45,5 @@ Every panel in SoloGit reads real local repositories through Rust (`sologit-core
 - **Settings & Persistence:** All data lives in `~/.sologit/`.
 - **Developer & Update Checker:** Built-in About, Developer/GitHub info dialog, bug-report link builder, and GitHub Releases update checker.
 
-![Reflog and Time Travel view](screenshots/reflog.png)
 
 ![Preferences dialog](screenshots/preferences.png)

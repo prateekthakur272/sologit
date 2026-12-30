@@ -18,17 +18,9 @@ When pushing a new local branch that has no tracking branch, SoloGit prompts to 
 
 SoloGit sets `GIT_TERMINAL_PROMPT=0` so background subprocesses never hang waiting for interactive passwords. Configure your SSH agent or Git credential helper (for example macOS Keychain or Git Credential Manager) so `git fetch` / `git push` work non-interactively in your terminal.
 
-## CargoKit macOS build: "Unable to find bundle for dynamic library"
+## Linux build fails looking for `webkit2gtk`
 
-CargoKit searches for `lib<packageName>.a` literally without normalizing hyphens. The bridge crate package name in `crates/sologit-bridge/Cargo.toml` must remain `sologit_bridge` (underscore).
-
-## Regenerating `flutter_rust_bridge` bindings
-
-Whenever you change a `pub` function or DTO in `crates/sologit-bridge/src/api/`, regenerate the Dart bindings:
-
-```bash
-flutter_rust_bridge_codegen generate
-```
+Tauri needs the WebKitGTK 4.1 development package (`libwebkit2gtk-4.1-dev` on Debian and Ubuntu). See [building-and-releasing.md](building-and-releasing.md).
 
 ## Logs and local data
 

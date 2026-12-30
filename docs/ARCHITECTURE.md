@@ -1,15 +1,15 @@
 # SoloGit architecture
 
-SoloGit is a **Flutter (desktop)** + **Rust** application connected via **`flutter_rust_bridge` (`2.13.0`)** using **CargoKit**. For a folder-by-folder tour, see [project-structure.md](project-structure.md).
+SoloGit is a **Tauri 2** application: a **React** + **TypeScript** interface in the system webview, calling a **Rust** backend over Tauri commands. For a folder-by-folder tour, see [project-structure.md](project-structure.md).
 
 ## Layers
 
 | Layer | Responsibility | Key Dependencies |
 | --- | --- | --- |
 | `crates/sologit-core` | Pure UI-agnostic hybrid Git engine: discovery, commit graph + lane geometry, status parsing, diffs, conflict parser & auto-resolver, blame, signatures, mutations, debounced file watcher | `gix = 0.91.0`, `notify = 9.0.1`, `notify-debouncer-full = 0.8.0`, `tokio = 1.55.0`, `thiserror`, `chrono` |
-| `crates/sologit-bridge` | Thin FFI crate (`cdylib`, `staticlib`) exposing flat async & stream APIs with FRB-friendly DTOs (no `gix` types leaked to Dart) | `sologit-core`, `flutter_rust_bridge = 2.13.0`, `tokio` |
+| `src-tauri/` | Tauri shell: async commands over the core with camelCase DTOs (no `gix` types leaked to the frontend), watcher channel, data files, window geometry | `tauri 2`, dialog / opener / clipboard plugins, `reqwest` (update check) |
 | `crates/sologit-mcp` | Reserved empty crate for future MCP support | — |
-| `lib/` (repo root) | Flutter desktop shell (macOS, Windows, Linux): state controllers, virtualized commit graph & diff viewer, conflict resolver, custom title bar, preferences, dialogs | `flutter_rust_bridge: 2.13.0`, `window_manager`, `file_picker`, `url_launcher`, `package_info_plus`, `http` |
+| `src/` | Interface: state controllers, virtualized commit graph, diff viewer, conflict resolver, custom title bar, preferences, dialogs | `react`, `@tauri-apps/api`, `@material-design-icons/svg` |
 
 ## Hybrid Git engine
 
@@ -24,11 +24,16 @@ SoloGit is a **Flutter (desktop)** + **Rust** application connected via **`flutt
 3. **No hangs:** Sets `GIT_TERMINAL_PROMPT=0` and `LC_ALL=C`, enforces command timeouts, and supports cooperative cancellation tokens.
 4. **File watching safety:** Debounces events (~200 ms), ignores `.git/objects` and `.git/logs`, skips refreshes while `.git/index.lock` exists, and shuts down cleanly via explicit `stop_watch(watch_id)`.
 
-## State management in Flutter
+## State management in the frontend
 
-- **`AppState`** (`lib/app/app_state.dart`): owns persisted settings, recent repo list, sidebar/split geometry, toast notifications, title-bar menu state, and the active sealed `Modal`.
-- **`RepoController`** (`lib/state/repo_controller.dart`): owns live Rust snapshot data, working tree status, stashes, commit graph pages, selected diff/commit files, signature info, conflict files, and the watcher stream subscription.
-- **Rendering:** Keeps Impeller enabled on desktop. Commit graph lane geometry is precomputed in Rust and rendered via `ListView.builder` + `CustomPainter`; diffs are virtualized with `ListView.builder`.
+- **`AppState`** (`src/state/appState.ts`): owns persisted settings, recent repo list, sidebar/split geometry, toast notifications, title-bar menu state, and the active `Modal`.
+- **`RepoController`** (`src/state/repoController.ts`): owns live Rust snapshot data, working tree status, stashes, commit graph pages, selected diff/commit files, signature info, conflict files, and the watcher channel.
+- **Change notification:** both extend `Notifier` (`src/shared/lib/store.ts`), which React subscribes to with `useSyncExternalStore`.
+- **Rendering:** commit graph lane geometry is precomputed in Rust and drawn as SVG over a virtualized list; diff rows use `content-visibility` so off-screen lines are not laid out.
+
+## Frontend ↔ Rust
+
+Every Git operation is a `#[tauri::command]` in a module under `src-tauri/src/commands/`, wrapped by a typed function in `src/ipc/git.ts`. The frontend has no filesystem access of its own: data files are read and written by commands in `src-tauri/src/system.rs`, and plugin permissions are limited to those in `src-tauri/capabilities/default.json`.
 
 ## Data on disk
 
