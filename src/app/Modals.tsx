@@ -10,9 +10,9 @@ import { OnboardingDialog } from "@/features/onboarding/OnboardingDialog";
 import { Palette } from "@/features/palette/Palette";
 import { PreferencesDialog } from "@/features/preferences/PreferencesDialog";
 import { TITLE_BAR_HEIGHT } from "@/features/titlebar/TitleBar";
-import { useAppState } from "@/state/context";
-import type { Modal } from "@/state/modal";
 import { cssVars } from "@/shared/lib/css";
+import type { Modal } from "@/state/modal";
+import { useUiStore } from "@/state/uiStore";
 import styles from "./Modals.module.css";
 
 const modalIds = new WeakMap<Modal, number>();
@@ -51,7 +51,7 @@ function dialogFor(modal: Modal): ReactNode {
 
 /** The dialog currently open, drawn over everything below the title bar. */
 export function Modals() {
-  const modal = useAppState().modal;
+  const modal = useUiStore((s) => s.modal);
   if (!modal) return null;
   return (
     <div key={idOf(modal)} className={styles.overlay} style={cssVars({ "--top": `${TITLE_BAR_HEIGHT}px` })}>

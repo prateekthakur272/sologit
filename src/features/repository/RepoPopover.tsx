@@ -3,30 +3,33 @@ import { initRepository, openRepository, promptCloneRepository } from "@/feature
 import { Btn } from "@/shared/components/buttons";
 import { Empty, FilterField, GroupLabel, list } from "@/shared/components/dropdown";
 import { Divider } from "@/shared/components/surfaces";
+import { cx } from "@/shared/lib/css";
 import type { RepoRef } from "@/shared/lib/model";
 import { Ic } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
 import { RepoRow } from "./RepoRow";
-import { cx } from "@/shared/lib/css";
 import styles from "./RepoPopover.module.css";
 
 /** Repositories grouped by profile, with open / init / clone. */
 export function RepoPopover({ onClose }: { onClose: () => void }) {
-  const state = useAppState();
-  const repo = useRepo();
+  const repositories = useAppStore((s) => s.repositories);
+  const profiles = useAppStore((s) => s.profiles);
+  const repoProfiles = useAppStore((s) => s.repoProfiles);
+  const activePath = useRepoStore((s) => s.activePath);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const filtered = state.repositories.filter((r) => !q || r.name.toLowerCase().includes(q) || r.path.toLowerCase().includes(q));
+  const filtered = repositories.filter((r) => !q || r.name.toLowerCase().includes(q) || r.path.toLowerCase().includes(q));
 
   const byProfile = new Map<string, RepoRef[]>();
   const unassigned: RepoRef[] = [];
   for (const r of filtered) {
-    const pid = state.profileIdForRepo(r.path);
-    if (pid !== null && state.profiles.some((x) => x.id === pid)) byProfile.set(pid, [...(byProfile.get(pid) ?? []), r]);
+    const pid = repoProfiles[r.path] ?? null;
+    if (pid !== null && profiles.some((x) => x.id === pid)) byProfile.set(pid, [...(byProfile.get(pid) ?? []), r]);
     else unassigned.push(r);
   }
 
-  const row = (r: RepoRef) => <RepoRow key={r.path} r={r} active={r.path === repo.activePath} onClose={onClose} />;
+  const row = (r: RepoRef) => <RepoRow key={r.path} r={r} active={r.path === activePath} onClose={onClose} />;
 
   return (
     <>
@@ -37,11 +40,11 @@ export function RepoPopover({ onClose }: { onClose: () => void }) {
       <div className={cx("grow", list)}>
         {filtered.length === 0 ? (
           <Empty text="No matching repositories." />
-        ) : state.profiles.length === 0 ? (
+        ) : profiles.length === 0 ? (
           filtered.map(row)
         ) : (
           <>
-            {state.profiles.map((prof) => {
+            {profiles.map((prof) => {
               const repos = byProfile.get(prof.id);
               return repos?.length ? (
                 <div key={prof.id}>
@@ -61,9 +64,9 @@ export function RepoPopover({ onClose }: { onClose: () => void }) {
       </div>
       <Divider />
       <div className={cx("row shrink0", styles.footer)}>
-        <Btn label="Open…" icon={Ic.folderOpen} onClick={() => (onClose(), void openRepository(state))} />
-        <Btn label="Init" icon={Ic.newFolder} onClick={() => (onClose(), void initRepository(state, repo))} />
-        <Btn label="Clone…" icon={Ic.download} onClick={() => (onClose(), promptCloneRepository(state, repo))} />
+        <Btn label="Open…" icon={Ic.folderOpen} onClick={() => (onClose(), void openRepository())} />
+        <Btn label="Init" icon={Ic.newFolder} onClick={() => (onClose(), void initRepository())} />
+        <Btn label="Clone…" icon={Ic.download} onClick={() => (onClose(), promptCloneRepository())} />
       </div>
     </>
   );

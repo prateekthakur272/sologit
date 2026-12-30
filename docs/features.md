@@ -3,17 +3,17 @@
 Every panel in SoloGit reads real local repositories through Rust (`sologit-core`, behind Tauri commands)—no mocked data or cloud dashboards.
 
 ## Repositories & Navigation
-- **Recent repositories:** Persisted locally in `~/.sologit/state.json` for fast one-click switching.
+- **Recent repositories:** Persisted locally in `~/.sologit/state.json` and shown as hoverable cards on the Welcome screen and in the repository switcher for fast one-click switching.
 - **Open, Init & Clone:** Open existing repos, initialize new repos (`git init`), or clone from HTTPS/SSH URLs.
 - **Worktrees:** Lists the main worktree and linked worktrees with one-click switching, plus **Add Worktree** and **Remove Worktree** actions.
 - **Branches & Tags:** A searchable branch pane listing local and remote branches; tags are created, pushed and deleted from the menus and command palette.
 
 ## Working Tree & Diff Viewer
-- **List & Tree Modes:** Toggle between flat relative paths and compacted collapsible directories (`lib/ui`). Preference is persisted in `~/.sologit/settings.json`.
+- **List & Tree Modes:** Toggle between flat relative paths and compacted collapsible directories (`src/features/changes`). Preference is persisted in `~/.sologit/settings.json`.
 - **Expand / Collapse All:** Quickly expand or collapse nested directory trees.
 - **Stage / Unstage / Discard:** Whole-file toggles, folder-level stage/unstage in Tree mode, **Stage All**, **Unstage All**, per-file **Discard**, and **Discard All**.
 - **Context Menu:** Right-click any file to stage/unstage, discard, copy relative path, or reveal in Finder / Explorer / file manager.
-- **Unified & Side-by-Side Diff:** Virtualized `ListView.builder` monospace diff viewer with line numbers, selectable text (`SelectionArea`), and binary/oversized diff placeholders (>1 MB or >5,000 lines).
+- **Unified & Side-by-Side Diff:** Monospace diff viewer using `content-visibility` for off-screen lines, breadcrumb path header, pill `+N` / `−N` stats, line numbers, selectable text (`.selectable`), and binary/oversized diff placeholders (>1 MB or >5,000 lines).
 - **Non-UTF-8 Path Indicator:** Flags entries whose raw Git path bytes are not valid UTF-8.
 
 ![Working Tree in Tree mode with Unified Diff and Commit panel](screenshots/changes-unified.png)
@@ -40,8 +40,8 @@ Every panel in SoloGit reads real local repositories through Rust (`sologit-core
 ![3-Way Conflict Resolver with Auto-Resolve controls](screenshots/conflicts.png)
 
 ## Desktop Foundation
-- **Custom Title Bar & Menus:** Native macOS traffic-light inset and `PlatformMenuBar`; inline menus and caption buttons on Windows/Linux.
-- **Theme & Scaling:** Dark-first **Obsidian Slate** theme with **Graphite Mint** accent (`#6EE7B7` dark / `#059669` light), Light/Dark/System modes, and UI zoom (`⌘/Ctrl + / − / 0`).
+- **Custom Title Bar & Menus:** Accent-filled title bar with native macOS traffic-light inset and native macOS menu bar (`@tauri-apps/api/menu`); inline menus and caption buttons on Windows/Linux.
+- **Material 3 Desktop Theme & Scaling:** Role-based Material 3 tokens (`--primary`, `--primary-container`, `--surface*`, `--outline*`) built on SoloGit's emerald accent (`#6ee7b7` dark / `#059669` light), Light/Dark/System modes, floating worktree pill tray, tinted segmented view switcher, rounded cards/dialogs, and a connected UI zoom stepper (`⌘/Ctrl + / − / 0`).
 - **Settings & Persistence:** All data lives in `~/.sologit/`.
 - **Developer & Update Checker:** Built-in About, Developer/GitHub info dialog, bug-report link builder, and GitHub Releases update checker.
 

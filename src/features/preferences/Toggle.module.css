@@ -5,6 +5,7 @@
   justify-content: flex-start;
   border-radius: 11px;
   background: var(--border);
+  cursor: pointer;
 }
 .track.on {
   justify-content: flex-end;

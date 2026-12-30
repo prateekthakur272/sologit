@@ -48,6 +48,7 @@
   flex: 0 1 260px;
   padding: 0 14px;
   cursor: pointer;
+  text-align: left;
 }
 .dropButton:hover {
   background: var(--hover);

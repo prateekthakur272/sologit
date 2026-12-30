@@ -1,10 +1,11 @@
 import type { GitProfile } from "@/shared/lib/model";
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
 
 /** Writes a profile's identity to the open repository and remembers the pairing. */
-export async function applyProfile(state: AppState, repo: RepoController, profile: GitProfile): Promise<boolean> {
+export async function applyProfile(profile: GitProfile): Promise<boolean> {
+  const repo = useRepoStore.getState();
   const ok = await repo.applyIdentity({ name: profile.name, email: profile.email, sshKeyPath: profile.sshKeyPath });
-  if (ok) state.assignProfileToRepo(repo.activePath!, profile.id);
+  if (ok && repo.activePath) useAppStore.getState().assignProfileToRepo(repo.activePath, profile.id);
   return ok;
 }

@@ -3,17 +3,20 @@ import { Btn } from "@/shared/components/buttons";
 import { AppMetadata } from "@/shared/lib/config";
 import { DEFAULT_SETTINGS } from "@/shared/lib/model";
 import { Platform } from "@/shared/lib/platform";
-import type { AppState } from "@/state/appState";
+import { useAppStore } from "@/state/appStore";
+import { useUiStore } from "@/state/uiStore";
 import { ResetControl } from "../ResetControl";
 import type { Pref } from "../sections";
 
-export function useDataPrefs(state: AppState): Pref[] {
+export function useDataPrefs(): Pref[] {
+  const updateSettings = useAppStore((s) => s.updateSettings);
+  const showToast = useUiStore((s) => s.showToast);
   const [confirming, setConfirming] = useState(false);
   const dataDir = AppMetadata.host.dataDir;
   const reset = () => {
-    state.updateSettings({ ...DEFAULT_SETTINGS });
+    updateSettings({ ...DEFAULT_SETTINGS });
     setConfirming(false);
-    state.showToast("Preferences reset to defaults");
+    showToast("Preferences reset to defaults");
   };
   return [
     {

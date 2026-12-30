@@ -5,18 +5,20 @@ import { Btn } from "@/shared/components/buttons";
 import { Bar, Divider, Spacer } from "@/shared/components/surfaces";
 import { T } from "@/shared/components/text";
 import { AppConfig } from "@/shared/lib/config";
+import { cx } from "@/shared/lib/css";
 import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
+import { useRepoStore } from "@/state/repoStore";
 import { ConflictsBadge } from "./ConflictsBadge";
 import { SyncButton } from "./SyncButton";
-import { cx } from "@/shared/lib/css";
 import styles from "./TopBar.module.css";
 
 /** Repository, branch and sync controls. */
 export function TopBar() {
-  const state = useAppState();
-  const repo = useRepo();
-  const info = repo.snapshot?.info;
+  const hasInfo = useRepoStore((s) => s.snapshot?.info !== undefined);
+  const hasConflicts = useRepoStore((s) => s.conflictedFiles.length > 0);
+  const loading = useRepoStore((s) => s.loading);
+  const mutating = useRepoStore((s) => s.mutating);
+  const remoteStatus = useRepoStore((s) => s.remoteStatus);
   return (
     <Bar rule="shadow" className={styles.bar}>
       <Spacer width={12} />
@@ -26,7 +28,7 @@ export function TopBar() {
       <div className={cx("shrink0", styles.name)}>
         <T text={AppConfig.NAME} weight={700} size={14} softWrap={false} />
       </div>
-      {info ? (
+      {hasInfo ? (
         <>
           <Divider vertical length={48} />
           <div className="row grow">
@@ -36,24 +38,18 @@ export function TopBar() {
             <Divider vertical length={48} />
             <SyncButton />
             <Divider vertical length={48} />
-            {repo.conflictedFiles.length > 0 && <ConflictsBadge />}
+            {hasConflicts && <ConflictsBadge />}
           </div>
         </>
       ) : (
         <div className="grow" />
       )}
-      {(repo.loading || repo.mutating) && (
+      {(loading || mutating) && (
         <div className={cx("shrink0", styles.status)}>
-          <T
-            text={repo.remoteStatus ?? (repo.loading ? "refreshing…" : "working…")}
-            size={11}
-            color="var(--accent)"
-            maxLines={1}
-            ellipsis
-          />
+          <T text={remoteStatus ?? (loading ? "refreshing…" : "working…")} size={11} color="var(--accent)" maxLines={1} ellipsis />
         </div>
       )}
-      {!info && <Btn label="Open Repo" icon={Ic.folderOpen} onClick={() => void openRepository(state)} />}
+      {!hasInfo && <Btn label="Open Repo" icon={Ic.folderOpen} onClick={() => void openRepository()} />}
       <Spacer width={12} />
     </Bar>
   );

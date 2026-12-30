@@ -17,7 +17,9 @@ npm run check          # typecheck, lint, formatting and tests; `npm run format`
 
 ## Design & safety guidelines
 
-- **No inline styles:** style with a CSS Module beside the component, and pass values only known at run time with `cssVars()` (`src/shared/lib/css.ts`). Global rules live in `src/app/styles.css` and `src/shared/theme/views.css`.
+- **No inline styles:** style with a CSS Module beside the component, use Material 3 role tokens from `src/app/styles.css`, and pass values only known at run time with `cssVars()` (`src/shared/lib/css.ts`). Global rules live in `src/app/styles.css` and `src/shared/theme/views.css`.
+- **Native interactive controls:** use `<button type="button">` for clickable actions/toggles instead of `<div role="button">` so keyboard activation and `:focus-visible` rings work natively.
+- **State management:** put shared state in the Zustand domain stores (`src/state/appStore.ts`, `uiStore.ts`, `diffStore.ts`, `repoStore.ts`) and subscribe narrowly with selectors. Keep `src/shared/` free of imports from `src/state/`.
 - **Keep Git logic in Rust:** TypeScript handles state management, virtualized rendering, keyboard shortcuts, and dialogs.
 - **Machine-readable output only:** Never parse human-formatted Git output; prefer NUL-delimited (`-z` / `%x00`) formats.
 - **Argument safety:** Never interpolate user input into shell commands. Pass explicit argument arrays and `--` before user-controlled paths and refs.

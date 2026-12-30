@@ -1,18 +1,47 @@
 :root,
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #14161a;
-  --panel: #1b1e24;
-  --field: #111317;
-  --border: #2a2f38;
-  --text: #e6eaf0;
-  --muted: #86909e;
-  --accent: #6ee7b7;
+  /* Material 3 desktop roles on SoloGit's emerald accent (#6ee7b7 dark) */
+  --primary: #6ee7b7;
+  --on-primary: #003824;
+  --primary-container: #0f4f38;
+  --on-primary-container: #c6fae4;
+  --secondary-container: #1d352c;
+  --on-secondary-container: #cceee0;
+  --window: #0f1214;
+  --surface: #14181a;
+  --surface-low: #181d20;
+  --surface-container: #1d2326;
+  --surface-high: #252c30;
+  --surface-highest: #2f373c;
+  --on-surface: #e4e9e7;
+  --on-surface-variant: #a9b4b0;
+  --outline: #77847f;
+  --outline-variant: #2f383d;
+  --ok-container: #123c29;
+  --warn-container: #4a3600;
+  --error-container: #5c1d19;
+  --git-untracked-bg: #162d49;
+  --git-conflict-bg: #47220a;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+  --shadow2: 0 12px 32px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.42);
+  --hover-tint: rgb(228 233 231 / 0.07);
+  --press-tint: rgb(228 233 231 / 0.13);
+  --focus-ring: rgb(110 231 183 / 0.45);
+
+  /* Legacy aliases mapped to Material 3 roles */
+  --bg: var(--window);
+  --panel: var(--surface);
+  --field: var(--surface-container);
+  --border: var(--outline-variant);
+  --text: var(--on-surface);
+  --muted: var(--on-surface-variant);
+  --accent: var(--primary);
   --ok: #4cc38a;
-  --err: #ef5b5b;
-  --warn: #f0a04b;
-  --hover: #242830;
-  --selected: #2a2f3a;
+  --err: #ff8a80;
+  --warn: #f0b955;
+  --hover: var(--hover-tint);
+  --selected: var(--primary-container);
   --diff-add: #143222;
   --diff-del: #3b1b20;
   --syntax-key: #7cb7ff;
@@ -23,26 +52,55 @@
   --git-untracked: #5ea8ff;
   --git-renamed: #b392f0;
   --git-conflict: #f97316;
-  --on-accent: #000000;
-  --menu-shadow: 0 6px 18px rgb(0 0 0 / 0.38), 0 1px 4px rgb(0 0 0 / 0.12);
-  --toast-shadow: 0 4px 16px rgb(0 0 0 / 0.5);
+  --on-accent: var(--on-primary);
+  --menu-shadow: var(--shadow2);
+  --toast-shadow: var(--shadow2);
   --on-title: #0a1410;
   --title-line: inset 0 -1px 0 rgb(0 0 0 / 0.18);
 }
 :root[data-theme="light"] {
   color-scheme: light;
-  --bg: #f6f7f9;
-  --panel: #ffffff;
-  --field: #ffffff;
-  --border: #d9dde3;
-  --text: #1f2328;
-  --muted: #6b7280;
-  --accent: #059669;
+  /* Material 3 desktop roles on SoloGit's emerald accent (#059669 light) */
+  --primary: #059669;
+  --on-primary: #ffffff;
+  --primary-container: #d1fae5;
+  --on-primary-container: #024e37;
+  --secondary-container: #e3f1ec;
+  --on-secondary-container: #0c2f24;
+  --window: #ffffff;
+  --surface: #f5f8f7;
+  --surface-low: #eef3f1;
+  --surface-container: #e7eeeb;
+  --surface-high: #dfe7e4;
+  --surface-highest: #d6e0dc;
+  --on-surface: #161c1a;
+  --on-surface-variant: #46524e;
+  --outline: #74827d;
+  --outline-variant: #cdd6d2;
+  --ok-container: #d4f4e4;
+  --warn-container: #ffeec2;
+  --error-container: #ffdad6;
+  --git-untracked-bg: #dbeafe;
+  --git-conflict-bg: #ffedd5;
+  --shadow: 0 1px 2px rgb(10 24 18 / 0.12), 0 1px 1px rgb(10 24 18 / 0.08);
+  --shadow2: 0 10px 28px rgb(10 24 18 / 0.18), 0 2px 6px rgb(10 24 18 / 0.12);
+  --hover-tint: rgb(22 28 26 / 0.06);
+  --press-tint: rgb(22 28 26 / 0.11);
+  --focus-ring: rgb(5 150 105 / 0.42);
+
+  /* Legacy aliases mapped to Material 3 roles */
+  --bg: var(--window);
+  --panel: var(--surface);
+  --field: var(--surface-container);
+  --border: var(--outline-variant);
+  --text: var(--on-surface);
+  --muted: var(--on-surface-variant);
+  --accent: var(--primary);
   --ok: #15935b;
-  --err: #d13438;
-  --warn: #c2650a;
-  --hover: #eef0f3;
-  --selected: #e4e8ee;
+  --err: #c62828;
+  --warn: #a56a00;
+  --hover: var(--hover-tint);
+  --selected: var(--primary-container);
   --diff-add: #e6ffec;
   --diff-del: #ffebe9;
   --syntax-key: #0b63ce;
@@ -53,9 +111,9 @@
   --git-untracked: #2563eb;
   --git-renamed: #7c3aed;
   --git-conflict: #ea580c;
-  --on-accent: #ffffff;
-  --menu-shadow: 0 6px 18px rgb(0 0 0 / 0.14), 0 1px 4px rgb(0 0 0 / 0.06);
-  --toast-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+  --on-accent: var(--on-primary);
+  --menu-shadow: var(--shadow2);
+  --toast-shadow: var(--shadow2);
   --on-title: #ffffff;
   --title-line: inset 0 -1px 0 rgb(0 0 0 / 0.14);
 }
@@ -117,6 +175,10 @@ button {
   background: transparent;
   border: 0;
   outline: 0;
+}
+button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  outline-offset: 2px;
 }
 input,
 textarea {

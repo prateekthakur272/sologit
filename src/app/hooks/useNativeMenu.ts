@@ -2,20 +2,20 @@ import { useEffect } from "react";
 import { createNativeMenuSync } from "@/features/menu/nativeMenu";
 import { minimizeWindow } from "@/features/titlebar/WindowChrome";
 import { Platform } from "@/shared/lib/platform";
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
 
 /** Keeps the macOS menu bar in step with the app. */
-export function useNativeMenu(state: AppState, repo: RepoController, quit: () => Promise<void>) {
+export function useNativeMenu(quit: () => Promise<void>) {
   useEffect(() => {
     if (!Platform.isMac) return;
-    const sync = createNativeMenuSync(state, repo, () => void quit(), minimizeWindow);
+    const sync = createNativeMenuSync(() => void quit(), minimizeWindow);
     sync();
-    const unsubscribeState = state.subscribe(sync);
-    const unsubscribeRepo = repo.subscribe(sync);
+    const unsubApp = useAppStore.subscribe(sync);
+    const unsubRepo = useRepoStore.subscribe(sync);
     return () => {
-      unsubscribeState();
-      unsubscribeRepo();
+      unsubApp();
+      unsubRepo();
     };
-  }, [state, repo, quit]);
+  }, [quit]);
 }

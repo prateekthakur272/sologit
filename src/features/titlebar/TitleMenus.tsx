@@ -4,18 +4,18 @@ import { type MenuEntry, type MenuSpec, shortcutLabel } from "@/features/menu/ty
 import { Clickable } from "@/shared/components/modifiers";
 import { type MenuOverlay, rectOf } from "@/shared/components/popup";
 import { T } from "@/shared/components/text";
-import { useListen } from "@/shared/lib/store";
+import { cx } from "@/shared/lib/css";
 import { Ic, Ico } from "@/shared/theme/icons";
 import { alpha } from "@/shared/theme/theme";
-import type { TitleMenuState } from "@/state/appState";
-import { cx } from "@/shared/lib/css";
+import { titleMenuAnchors, useUiStore } from "@/state/uiStore";
 import styles from "./TitleMenus.module.css";
 
-function Item({ e, indent, tm }: { e: Extract<MenuEntry, { type: "item" }>; indent: boolean; tm: TitleMenuState }) {
+function Item({ e, indent }: { e: Extract<MenuEntry, { type: "item" }>; indent: boolean }) {
+  const closeTitleMenu = useUiStore((s) => s.closeTitleMenu);
   return (
     <Clickable
       onClick={() => {
-        tm.close();
+        closeTitleMenu();
         e.action();
       }}
       enabled={e.enabled}
@@ -33,7 +33,7 @@ function Item({ e, indent, tm }: { e: Extract<MenuEntry, { type: "item" }>; inde
   );
 }
 
-function entries(items: MenuEntry[], indent: boolean, tm: TitleMenuState): React.ReactNode[] {
+function entries(items: MenuEntry[], indent: boolean): React.ReactNode[] {
   return items.map((e, i) => {
     if (e.type === "separator") return <div key={i} className={styles.separator} />;
     if (e.type === "submenu") {
@@ -42,68 +42,70 @@ function entries(items: MenuEntry[], indent: boolean, tm: TitleMenuState): React
           <div className={styles.submenuLabel}>
             <T text={e.label.toUpperCase()} color="var(--muted)" size={10} weight={600} />
           </div>
-          {entries(e.items, true, tm)}
+          {entries(e.items, true)}
         </div>
       );
     }
-    return <Item key={i} e={e} indent={indent} tm={tm} />;
+    return <Item key={i} e={e} indent={indent} />;
   });
 }
 
-function MenuPanel({ menu, tm }: { menu: MenuSpec; tm: TitleMenuState }) {
+function MenuPanel({ menu }: { menu: MenuSpec }) {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    tm.panel = rectOf(ref.current!);
+    useUiStore.getState().setTitleMenuPanel(rectOf(ref.current!));
   });
   return (
     <div ref={ref} className={styles.panel}>
-      {entries(menu.items, false, tm)}
+      {entries(menu.items, false)}
     </div>
   );
 }
 
-export function TitleMenus({ menus, tm, overlay }: { menus: MenuSpec[]; tm: TitleMenuState; overlay: MenuOverlay }) {
-  useListen(tm);
+export function TitleMenus({ menus, overlay }: { menus: MenuSpec[]; overlay: MenuOverlay }) {
+  const open = useUiStore((s) => s.titleMenuOpen);
   const token = useRef({});
   const refs = useRef<Record<string, HTMLDivElement | null>>({});
 
   useLayoutEffect(() => {
     for (const m of menus) {
       const el = refs.current[m.label];
-      if (el) tm.anchors[m.label] = rectOf(el);
+      if (el) titleMenuAnchors[m.label] = rectOf(el);
     }
-    const menu = menus.find((m) => m.label === tm.open);
-    const a = menu && tm.anchors[menu.label];
+    const menu = menus.find((m) => m.label === open);
+    const a = menu && titleMenuAnchors[menu.label];
     if (menu && a) {
       const rows = menu.items.reduce((n, e) => n + (e.type === "submenu" ? e.items.length + 1 : 1), 0);
-      overlay.show(token.current, a.left, a.top, a.bottom, rows * 30 + 16, () => <MenuPanel menu={menu} tm={tm} />);
+      overlay.show(token.current, a.left, a.top, a.bottom, rows * 30 + 16, () => <MenuPanel menu={menu} />);
     } else overlay.hide(token.current);
   });
   useEffect(
     () => () => {
       overlay.hide(token.current);
-      tm.close();
+      useUiStore.getState().closeTitleMenu();
     },
-    [overlay, tm],
+    [overlay],
   );
 
   return (
     <div className="row">
       {menus.map((m) => (
-        <TitleButton key={m.label} label={m.label} tm={tm} setRef={(el) => (refs.current[m.label] = el)} />
+        <TitleButton key={m.label} label={m.label} setRef={(el) => (refs.current[m.label] = el)} />
       ))}
     </div>
   );
 }
 
-function TitleButton({ label, tm, setRef }: { label: string; tm: TitleMenuState; setRef: (el: HTMLDivElement | null) => void }) {
-  const on = tm.open === label;
+function TitleButton({ label, setRef }: { label: string; setRef: (el: HTMLDivElement | null) => void }) {
+  const open = useUiStore((s) => s.titleMenuOpen);
+  const setOpen = useUiStore((s) => s.setTitleMenuOpen);
+  const on = open === label;
   return (
-    <Clickable onClick={() => (tm.open = on ? null : label)} radius={4}>
+    <Clickable onClick={() => setOpen(on ? null : label)} radius={4}>
       <div
         ref={setRef}
         onMouseEnter={() => {
-          if (tm.open !== null && tm.open !== label) tm.open = label;
+          if (open !== null && open !== label) setOpen(label);
         }}
         className={cx(styles.title, on && styles.open)}
       >

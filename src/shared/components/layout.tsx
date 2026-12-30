@@ -19,7 +19,7 @@ export function PanelHeader({ title, trailing }: { title: string; trailing?: Rea
   );
 }
 
-/** Horizontal tab strip. */
+/** Horizontal view switcher rendered as a tinted segmented pill tray. */
 export function Tabs({
   items,
   selected,
@@ -38,23 +38,29 @@ export function Tabs({
           const sel = t === selected;
           const b = badge?.(t);
           return (
-            <Clickable key={t} onClick={() => onSelect(t)} pointer role="tab" aria-selected={sel}>
-              <div className={styles.tab}>
-                <div className={cx("row", styles.tabLabelRow)}>
-                  <div className={styles.tabLabel}>
-                    {/* Reserve the bold width so tabs never shift on selection. */}
-                    <T text={t} weight={600} softWrap={false} className={cx(styles.stacked, styles.ghost)} />
-                    <T
-                      text={t}
-                      color={sel ? "var(--text)" : "var(--muted)"}
-                      weight={sel ? 600 : undefined}
-                      softWrap={false}
-                      className={styles.stacked}
-                    />
-                  </div>
-                  {b != null && <T text={b} color="var(--accent)" size={11} weight={600} softWrap={false} />}
+            <Clickable
+              key={t}
+              onClick={() => onSelect(t)}
+              pointer
+              radius={8}
+              role="tab"
+              aria-selected={sel}
+              className={cx("grow", styles.tabItem)}
+            >
+              <div className={cx("row", styles.tab, sel && styles.tabActive)}>
+                <div className={styles.tabLabel}>
+                  {/* Reserve the bold width so tabs never shift on selection. */}
+                  <T text={t} weight={600} size={12} softWrap={false} className={cx(styles.stacked, styles.ghost)} />
+                  <T
+                    text={t}
+                    color={sel ? "var(--on-primary-container)" : "var(--on-surface-variant)"}
+                    weight={sel ? 600 : 500}
+                    size={12}
+                    softWrap={false}
+                    className={styles.stacked}
+                  />
                 </div>
-                <div className={cx(styles.indicator, sel && styles.indicatorActive)} />
+                {b != null && <span className={cx(styles.tabBadge, sel && styles.tabBadgeActive)}>{b}</span>}
               </div>
             </Clickable>
           );

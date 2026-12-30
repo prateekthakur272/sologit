@@ -17,13 +17,7 @@ export function ActionTile({
   onClick: () => void;
 }) {
   return (
-    <div
-      role="button"
-
-      onClick={onClick}
-      className={cx("row grow", styles.tile)}
-      style={cssVars({ "--tile": color })}
-    >
+    <button type="button" onClick={onClick} className={cx("row grow", styles.tile)} style={cssVars({ "--tile": color })}>
       <div className={cx("row shrink0", styles.icon)} style={cssVars({ "--tile": color })}>
         <Ico icon={icon} tint={color} size={16} />
       </div>
@@ -34,6 +28,6 @@ export function ActionTile({
         </div>
         <Tiny text={subtitle} size={10.5} color="var(--muted)" weight={400} />
       </div>
-    </div>
+    </button>
   );
 }

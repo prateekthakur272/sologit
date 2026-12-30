@@ -1,16 +1,15 @@
 import { useState } from "react";
 import { Caption, DropButton, SidePane } from "@/shared/components/dropdown";
-import { Ic } from "@/shared/theme/icons";
-import { useRepo } from "@/state/context";
-import { BranchPopover } from "./BranchPopover";
 import { cx } from "@/shared/lib/css";
+import { Ic } from "@/shared/theme/icons";
+import { useRepoStore } from "@/state/repoStore";
+import { BranchPopover } from "./BranchPopover";
 import styles from "./BranchDropdown.module.css";
 
 /** "Current Branch" button + searchable side pane. */
 export function BranchDropdown() {
-  const repo = useRepo();
+  const snap = useRepoStore((s) => s.snapshot);
   const [open, setOpen] = useState(false);
-  const snap = repo.snapshot;
   if (!snap) return null;
   const { info, ahead, behind } = snap;
   const close = () => setOpen(false);

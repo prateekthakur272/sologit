@@ -9,7 +9,7 @@ SoloGit is a **Tauri 2** application: a **React** + **TypeScript** interface in 
 | `crates/sologit-core` | Pure UI-agnostic hybrid Git engine: discovery, commit graph + lane geometry, status parsing, diffs, conflict parser & auto-resolver, blame, signatures, mutations, debounced file watcher | `gix = 0.91.0`, `notify = 9.0.1`, `notify-debouncer-full = 0.8.0`, `tokio = 1.55.0`, `thiserror`, `chrono` |
 | `src-tauri/` | Tauri shell: async commands over the core with camelCase DTOs (no `gix` types leaked to the frontend), watcher channel, data files, window geometry | `tauri 2`, dialog / opener / clipboard plugins, `reqwest` (update check) |
 | `crates/sologit-mcp` | Reserved empty crate for future MCP support | — |
-| `src/` | Interface: state controllers, virtualized commit graph, diff viewer, conflict resolver, custom title bar, preferences, dialogs | `react`, `@tauri-apps/api`, `@material-design-icons/svg` |
+| `src/` | Interface: Zustand domain stores, virtualized commit graph, diff viewer, conflict resolver, custom title bar, preferences, dialogs | `react`, `zustand`, `@tauri-apps/api`, `@material-design-icons/svg` |
 
 ## Hybrid Git engine
 
@@ -26,12 +26,13 @@ SoloGit is a **Tauri 2** application: a **React** + **TypeScript** interface in 
 
 ## State management in the frontend
 
-- **`AppState`** (`src/state/appState.ts`): owns persisted settings, recent repo list, sidebar/split geometry, toast notifications, title-bar menu state, and the active `Modal`.
-- **`RepoController`** (`src/state/repoController.ts`): owns live Rust snapshot data, working tree status, stashes, commit graph pages, selected diff/commit files, signature info, conflict files, and the watcher channel.
-- **Change notification:** both extend `Notifier` (`src/shared/lib/store.ts`), which React subscribes to with `useSyncExternalStore`.
-- **Access:** components call `useAppState()` / `useRepo()` (`src/state/context.tsx`), which also subscribe them to changes.
-- **Containers and views:** larger views (`WorkingTreeView`, `CommitGraphView`, `ConflictResolverView`, `DiffViewer`, `CommitPanel`, `WorktreeTabs`) take only props; a small container next to each connects it to the stores.
-- **Actions:** anything that prompts, confirms or reports a result lives in `src/features/actions/`, so menus, shortcuts, the palette and buttons behave the same way.
+- **Zustand domain stores** (`src/state/`): focused, immutable stores with selector-based subscriptions so changes in one domain do not re-render unrelated chrome:
+  - **`useAppStore`** (`src/state/appStore.ts`): persisted settings, layout fractions, repositories, and Git identity profiles.
+  - **`useUiStore`** (`src/state/uiStore.ts`): ephemeral modals, toast notifications, update banner, and title-bar menu state.
+  - **`useDiffStore`** (`src/state/diffStore.ts`): active file/commit/stash selection and diff loading, with request-generation guards against stale responses.
+  - **`useRepoStore`** (`src/state/repoStore.ts`): live Rust snapshot data, working tree status, stashes, commit graph pages, conflict files, parallelized `Promise.all` refreshes, Git mutations, and the watcher channel.
+- **Containers and views:** larger views (`WorkingTreeView`, `CommitGraphView`, `ConflictResolverView`, `DiffViewer`, `CommitPanel`, `WorktreeTabs`) take only props; a small container next to each connects it to the stores with selector hooks.
+- **Actions:** anything that prompts, confirms or reports a result lives in `src/features/actions/` and reads live store state via `.getState()`, so menus, shortcuts, the palette and buttons behave the same way without threading store arguments.
 - **Rendering:** commit graph lane geometry is precomputed in Rust and drawn as SVG over a virtualized list; diff rows use `content-visibility` so off-screen lines are not laid out.
 
 ## Frontend ↔ Rust

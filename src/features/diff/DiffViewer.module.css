@@ -1,4 +1,39 @@
+.header {
+  height: 40px;
+  padding: 0 10px 0 14px;
+  gap: 10px;
+  background: var(--window);
+}
+
+.crumbs {
+  gap: 3px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.crumb {
+  font-size: calc(12px * var(--ts));
+  color: var(--on-surface-variant);
+}
+
+.sep {
+  font-size: calc(12px * var(--ts));
+  color: var(--outline);
+}
+
+.crumbCurrent {
+  font-family: var(--mono);
+  font-size: calc(12px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trailing {
+  gap: 8px;
+}
+
 .stats {
-  margin-right: 10px;
   gap: 5px;
 }

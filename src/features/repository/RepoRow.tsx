@@ -6,18 +6,18 @@ import { HoverRow } from "@/shared/components/surfaces";
 import type { RepoRef } from "@/shared/lib/model";
 import { Platform } from "@/shared/lib/platform";
 import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
 import { cx } from "@/shared/lib/css";
 import styles from "./RepoRow.module.css";
 
 export function RepoRow({ r, active, onClose }: { r: RepoRef; active: boolean; onClose: () => void }) {
-  const state = useAppState();
+  const selectRepository = useAppStore((s) => s.selectRepository);
   return (
     <HoverRow
       selected={active}
       onClick={() => {
         onClose();
-        state.selectRepository(r.path);
+        selectRepository(r.path);
       }}
       className={cx("row", styles.row)}
     >
@@ -40,7 +40,7 @@ export function RepoRow({ r, active, onClose }: { r: RepoRef; active: boolean; o
                   color="var(--err)"
                   onClick={() => {
                     onClose();
-                    confirmRemoveRepository(state, r);
+                    confirmRemoveRepository(r);
                   }}
                 />
               </Tooltip>

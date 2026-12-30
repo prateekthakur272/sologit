@@ -3,36 +3,41 @@ import { cherryPick, confirmTimeTravel, promptBranchFromCommit, resetToCommit, r
 import { promptCreateTag } from "@/features/actions/tags";
 import { Bar } from "@/shared/components/surfaces";
 import { SectionLabel } from "@/shared/components/text";
-import { useAppState, useRepo } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
+import { useDiffStore } from "@/state/diffStore";
+import { useRepoStore } from "@/state/repoStore";
 import { CommitGraphView } from "./graph/CommitGraphView";
 import { GraphToggle } from "./GraphToggle";
 import styles from "./HistoryTab.module.css";
 
 export function HistoryTab() {
-  const state = useAppState();
-  const repo = useRepo();
-  const showGraph = state.settings.showCommitGraph;
+  const showGraph = useAppStore((s) => s.settings.showCommitGraph);
+  const updateSettings = useAppStore((s) => s.updateSettings);
+  const graph = useRepoStore((s) => s.graph);
+  const selectCommit = useRepoStore((s) => s.selectCommit);
+  const loadMoreCommits = useRepoStore((s) => s.loadMoreCommits);
+  const selectedCommitId = useDiffStore((s) => s.selectedCommitId);
   return (
     <>
       <Bar className={styles.header}>
-        <SectionLabel text={`COMMITS (${repo.graph?.rows.length ?? 0})`} />
+        <SectionLabel text={`COMMITS (${graph?.rows.length ?? 0})`} />
         <div className="grow" />
-        <GraphToggle checked={showGraph} onChange={(showCommitGraph) => state.updateSettings({ showCommitGraph })} />
+        <GraphToggle checked={showGraph} onChange={(showCommitGraph) => updateSettings({ showCommitGraph })} />
       </Bar>
       <div className="col grow">
         <CommitGraphView
-          page={repo.graph}
-          selectedCommitId={repo.selectedCommitId}
+          page={graph}
+          selectedCommitId={selectedCommitId}
           showGraph={showGraph}
-          onSelectCommit={(id) => void repo.selectCommit(id)}
-          onLoadMore={() => void repo.loadMoreCommits()}
-          onCherryPick={(id) => void cherryPick(state, repo, id)}
-          onRevert={(id) => void revertCommit(state, repo, id)}
-          onCreateTag={(id) => promptCreateTag(state, repo, id)}
-          onRebaseOnto={(id) => promptRebase(state, repo, id)}
-          onTimeTravel={(id, mode) => confirmTimeTravel(state, repo, id, mode)}
-          onBranchFromCommit={(id) => promptBranchFromCommit(state, repo, id)}
-          onResetToCommit={(id, mode) => resetToCommit(state, repo, id, mode)}
+          onSelectCommit={(id) => void selectCommit(id)}
+          onLoadMore={() => void loadMoreCommits()}
+          onCherryPick={(id) => void cherryPick(id)}
+          onRevert={(id) => void revertCommit(id)}
+          onCreateTag={(id) => promptCreateTag(id)}
+          onRebaseOnto={(id) => promptRebase(id)}
+          onTimeTravel={(id, mode) => confirmTimeTravel(id, mode)}
+          onBranchFromCommit={(id) => promptBranchFromCommit(id)}
+          onResetToCommit={(id, mode) => resetToCommit(id, mode)}
         />
       </div>
     </>

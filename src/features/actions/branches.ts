@@ -1,24 +1,24 @@
 /** Creating, renaming, merging, rebasing and deleting branches. */
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { hasRepo, report, reportError } from "./report";
 
-export function promptNewBranch(state: AppState, repo: RepoController) {
-  if (!hasRepo(repo)) return;
-  state.prompt({
+export function promptNewBranch() {
+  if (!hasRepo()) return;
+  useUiStore.getState().prompt({
     title: "New Branch",
     label: "Branch name",
     confirm: "Create & Switch",
     onOk: async (name) =>
-      report(state, repo, await repo.createBranch(name, { checkout: true }), `Switched to ${name}`, "Failed to create branch"),
+      report(await useRepoStore.getState().createBranch(name, { checkout: true }), `Switched to ${name}`, "Failed to create branch"),
   });
 }
 
-export function promptRenameBranch(state: AppState, repo: RepoController, branch?: string) {
-  if (!hasRepo(repo)) return;
-  const oldName = branch ?? repo.snapshot?.info.headName ?? "";
+export function promptRenameBranch(branch?: string) {
+  if (!hasRepo()) return;
+  const oldName = branch ?? useRepoStore.getState().snapshot?.info.headName ?? "";
   if (!oldName || oldName === "HEAD") return;
-  state.prompt({
+  useUiStore.getState().prompt({
     title: "Rename Branch",
     label: `New name for "${oldName}"`,
     initial: oldName,
@@ -26,95 +26,106 @@ export function promptRenameBranch(state: AppState, repo: RepoController, branch
     onOk: async (value) => {
       const name = value.trim();
       if (!name || name === oldName) return;
-      report(state, repo, await repo.renameBranch(oldName, name), `Renamed "${oldName}" → "${name}"`, "Rename failed");
+      report(await useRepoStore.getState().renameBranch(oldName, name), `Renamed "${oldName}" → "${name}"`, "Rename failed");
     },
   });
 }
 
-async function rebase(state: AppState, repo: RepoController, current: string, value: string) {
+async function rebase(current: string, value: string) {
   const target = value.trim();
   if (!target) return;
-  if ((await repo.startRebase(target)) !== null) state.showToast(`Rebased "${current}" onto "${target}"`);
-  else if (repo.conflictedFiles.length) {
-    state.showToast(`Rebase paused with ${repo.conflictedFiles.length} conflict(s)`, {
-      actions: [{ label: "Resolve Conflicts", onTap: () => repo.setCenterTab("Conflicts") }],
+  const repo = useRepoStore.getState();
+  const ui = useUiStore.getState();
+  if ((await repo.startRebase(target)) !== null) ui.showToast(`Rebased "${current}" onto "${target}"`);
+  else if (useRepoStore.getState().conflictedFiles.length) {
+    ui.showToast(`Rebase paused with ${useRepoStore.getState().conflictedFiles.length} conflict(s)`, {
+      actions: [{ label: "Resolve Conflicts", onTap: () => useRepoStore.getState().setCenterTab("Conflicts") }],
     });
-  } else reportError(state, repo);
+  } else reportError();
 }
 
 /** Asks before rebasing the current branch onto `target`, shown to the user as `shownAs`. */
 export function confirmRebaseOnto(
-  state: AppState,
-  repo: RepoController,
   target: string,
-  { current = repo.snapshot?.info.headName ?? "HEAD", shownAs = target } = {},
+  { current = useRepoStore.getState().snapshot?.info.headName ?? "HEAD", shownAs = target } = {},
 ) {
-  state.confirm({
+  useUiStore.getState().confirm({
     title: "Rebase Branch",
     confirm: "Rebase",
     message: `Rebase "${current}" onto "${shownAs}"? This rewrites commits on "${current}".`,
-    onOk: () => void rebase(state, repo, current, target),
+    onOk: () => void rebase(current, target),
   });
 }
 
 /** Rebases onto `target` after confirming, or asks which target when none is given. */
-export function promptRebase(state: AppState, repo: RepoController, target?: string) {
-  if (!hasRepo(repo)) return;
+export function promptRebase(target?: string) {
+  if (!hasRepo()) return;
   if (target !== undefined) {
-    confirmRebaseOnto(state, repo, target, { shownAs: target.length > 10 ? target.slice(0, 7) : target });
+    confirmRebaseOnto(target, { shownAs: target.length > 10 ? target.slice(0, 7) : target });
     return;
   }
-  const current = repo.snapshot?.info.headName ?? "HEAD";
-  state.prompt({
+  const current = useRepoStore.getState().snapshot?.info.headName ?? "HEAD";
+  useUiStore.getState().prompt({
     title: "Rebase Branch",
     label: `Target branch or commit to rebase "${current}" onto`,
     confirm: "Rebase",
-    onOk: (value) => void rebase(state, repo, current, value),
+    onOk: (value) => void rebase(current, value),
   });
 }
 
-export function confirmMergeBranch(state: AppState, repo: RepoController, name: string, into: string) {
-  state.confirm({
+export function confirmMergeBranch(name: string, into: string) {
+  useUiStore.getState().confirm({
     title: "Merge Branch",
     message: `Merge "${name}" into "${into}"?`,
     confirm: "Merge",
     onOk: () =>
-      void repo.mergeBranch(name).then((msg) => {
-        if (msg !== null) state.showToast(msg);
-        else if (repo.conflictedFiles.length) {
-          state.showToast(`Merge conflicts in ${repo.conflictedFiles.length} file(s)`, {
-            actions: [{ label: "Resolve Conflicts", primary: true, onTap: () => repo.setCenterTab("Conflicts") }],
-          });
-        }
-      }),
+      void useRepoStore
+        .getState()
+        .mergeBranch(name)
+        .then((msg) => {
+          const ui = useUiStore.getState();
+          const conflicts = useRepoStore.getState().conflictedFiles.length;
+          if (msg !== null) ui.showToast(msg);
+          else if (conflicts) {
+            ui.showToast(`Merge conflicts in ${conflicts} file(s)`, {
+              actions: [{ label: "Resolve Conflicts", primary: true, onTap: () => useRepoStore.getState().setCenterTab("Conflicts") }],
+            });
+          }
+        }),
   });
 }
 
-export async function squashMerge(state: AppState, repo: RepoController, name: string) {
-  if ((await repo.mergeSquash(name)) !== null) state.showToast(`Squash-merged "${name}" into staging`);
-  else reportError(state, repo);
+export async function squashMerge(name: string) {
+  if ((await useRepoStore.getState().mergeSquash(name)) !== null) useUiStore.getState().showToast(`Squash-merged "${name}" into staging`);
+  else reportError();
 }
 
 /** Deletes a branch, offering a forced delete when Git refuses. */
-export function confirmDeleteBranch(state: AppState, repo: RepoController, name: string) {
+export function confirmDeleteBranch(name: string) {
   const forceDelete = () =>
-    state.confirm({
+    useUiStore.getState().confirm({
       title: "Force Delete Branch",
       message: `Branch "${name}" may not be fully merged. Force delete it?`,
       confirm: "Force Delete",
       onOk: () =>
-        void repo.deleteBranch(name, true).then((ok) => {
-          if (ok) state.showToast(`Force-deleted ${name}`);
-        }),
+        void useRepoStore
+          .getState()
+          .deleteBranch(name, true)
+          .then((ok) => {
+            if (ok) useUiStore.getState().showToast(`Force-deleted ${name}`);
+          }),
     });
-  state.confirm({
+  useUiStore.getState().confirm({
     title: "Delete Branch",
     message: `Delete local branch "${name}"?`,
     confirm: "Delete",
     onOk: () =>
-      void repo.deleteBranch(name).then((ok) => {
-        if (ok) state.showToast(`Deleted branch ${name}`);
-        else if (repo.error !== null) forceDelete();
-      }),
+      void useRepoStore
+        .getState()
+        .deleteBranch(name)
+        .then((ok) => {
+          if (ok) useUiStore.getState().showToast(`Deleted branch ${name}`);
+          else if (useRepoStore.getState().error !== null) forceDelete();
+        }),
   });
 }

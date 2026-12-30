@@ -8,10 +8,10 @@ use sologit_core::read::conflicts::{
     apply_conflict_strategy, auto_resolve_conflicts, load_conflicted_files, parse_conflict_blocks,
 };
 use sologit_core::read::diff::{load_file_diff, parse_unified_diff};
-use sologit_core::read::signatures::load_commit_signature;
 use sologit_core::read::graph::{compute_lane_layout, load_commit_graph};
 use sologit_core::read::reflog::{load_reflog, time_travel_to};
 use sologit_core::read::repo::read_repo_snapshot;
+use sologit_core::read::signatures::load_commit_signature;
 use sologit_core::read::status::{load_status, parse_porcelain_v2_z};
 use sologit_core::write::branch::{create_branch, delete_branch, switch_branch};
 use sologit_core::write::identity::{apply_repo_identity, read_repo_identity};
@@ -130,7 +130,12 @@ fn commit_graph_lane_layout_linear_merge_octopus_multi_root() {
     ]);
     assert_eq!(merge[0].lane, 0);
     assert_eq!(merge[2].lane, 1);
-    assert!(merge[0].edges.iter().any(|e| e.is_outgoing && e.to_lane == 1));
+    assert!(
+        merge[0]
+            .edges
+            .iter()
+            .any(|e| e.is_outgoing && e.to_lane == 1)
+    );
 
     // Octopus merge: o -> [p1, p2, p3]
     let octopus = compute_lane_layout(&[
@@ -199,7 +204,9 @@ async fn hostile_filenames_stage_unstage_commit_amend_and_diff() {
     let staged = load_status(dir.path()).await.expect("status staged");
     assert!(staged.iter().all(|e| e.is_staged()));
 
-    let diff = load_file_diff(dir.path(), "-rf", true).await.expect("diff -rf");
+    let diff = load_file_diff(dir.path(), "-rf", true)
+        .await
+        .expect("diff -rf");
     assert_eq!(diff.additions, 1);
 
     unstage_file(dir.path(), "-rf").await.expect("unstage -rf");
@@ -224,7 +231,9 @@ async fn branch_stash_and_discard_roundtrip() {
     let dir = init_repo();
     fs::write(dir.path().join("app.txt"), "v1\n").unwrap();
     stage_file(dir.path(), "app.txt").await.unwrap();
-    commit_changes(dir.path(), "initial", "", false).await.unwrap();
+    commit_changes(dir.path(), "initial", "", false)
+        .await
+        .unwrap();
 
     // Branch create / switch / delete
     create_branch(dir.path(), "feature/ui", None, true)
@@ -233,7 +242,9 @@ async fn branch_stash_and_discard_roundtrip() {
     let snap = read_repo_snapshot(dir.path(), 0, 0, 0, 0).unwrap();
     assert_eq!(snap.info.head_name, "feature/ui");
 
-    switch_branch(dir.path(), "main").await.expect("switch main");
+    switch_branch(dir.path(), "main")
+        .await
+        .expect("switch main");
     delete_branch(dir.path(), "feature/ui", false)
         .await
         .expect("delete branch");
@@ -255,7 +266,10 @@ async fn branch_stash_and_discard_roundtrip() {
     apply_stash(dir.path(), &stashes[0].reference)
         .await
         .expect("apply stash");
-    assert_eq!(fs::read_to_string(dir.path().join("app.txt")).unwrap(), "v2-wip\n");
+    assert_eq!(
+        fs::read_to_string(dir.path().join("app.txt")).unwrap(),
+        "v2-wip\n"
+    );
 
     // Discard tracked + untracked changes
     discard_file(dir.path(), "app.txt", false)
@@ -269,11 +283,16 @@ async fn branch_stash_and_discard_roundtrip() {
     // Pop stash and verify stack is empty
     pop_stash(dir.path(), "stash@{0}").await.expect("pop stash");
     assert!(list_stashes(dir.path()).await.unwrap().is_empty());
-    assert_eq!(fs::read_to_string(dir.path().join("app.txt")).unwrap(), "v2-wip\n");
+    assert_eq!(
+        fs::read_to_string(dir.path().join("app.txt")).unwrap(),
+        "v2-wip\n"
+    );
 
     // Push & drop
     push_stash(dir.path(), Some("to drop"), true).await.unwrap();
-    drop_stash(dir.path(), "stash@{0}").await.expect("drop stash");
+    drop_stash(dir.path(), "stash@{0}")
+        .await
+        .expect("drop stash");
     assert!(list_stashes(dir.path()).await.unwrap().is_empty());
 }
 
@@ -321,12 +340,16 @@ async fn conflict_parser_auto_resolver_blame_and_signatures() {
     create_branch(dir.path(), "feat", None, true).await.unwrap();
     fs::write(dir.path().join("notes.txt"), "from feat\n").unwrap();
     stage_file(dir.path(), "notes.txt").await.unwrap();
-    commit_changes(dir.path(), "feat edit", "", false).await.unwrap();
+    commit_changes(dir.path(), "feat edit", "", false)
+        .await
+        .unwrap();
 
     switch_branch(dir.path(), "main").await.unwrap();
     fs::write(dir.path().join("notes.txt"), "from main\n").unwrap();
     stage_file(dir.path(), "notes.txt").await.unwrap();
-    let main_commit = commit_changes(dir.path(), "main edit", "", false).await.unwrap();
+    let main_commit = commit_changes(dir.path(), "main edit", "", false)
+        .await
+        .unwrap();
 
     // Trigger conflict
     let merge_out = Command::new("git")
@@ -362,11 +385,15 @@ async fn reflog_and_time_travel_roundtrip() {
     let dir = init_repo();
     fs::write(dir.path().join("f.txt"), "v1\n").unwrap();
     stage_file(dir.path(), "f.txt").await.unwrap();
-    let c1 = commit_changes(dir.path(), "commit 1", "", false).await.unwrap();
+    let c1 = commit_changes(dir.path(), "commit 1", "", false)
+        .await
+        .unwrap();
 
     fs::write(dir.path().join("f.txt"), "v2\n").unwrap();
     stage_file(dir.path(), "f.txt").await.unwrap();
-    let c2 = commit_changes(dir.path(), "commit 2", "", false).await.unwrap();
+    let c2 = commit_changes(dir.path(), "commit 2", "", false)
+        .await
+        .unwrap();
 
     let entries = load_reflog(dir.path(), 50).await.expect("reflog");
     assert!(entries.len() >= 2);
@@ -378,14 +405,20 @@ async fn reflog_and_time_travel_roundtrip() {
         .await
         .expect("soft reset");
     let snap = read_repo_snapshot(dir.path(), 0, 0, 0, 0).unwrap();
-    assert_eq!(snap.info.head_commit.as_deref(), Some(c1.commit_id.as_str()));
+    assert_eq!(
+        snap.info.head_commit.as_deref(),
+        Some(c1.commit_id.as_str())
+    );
 
     // Time-travel forward via reflog entry c2 using keep
     time_travel_to(dir.path(), &c2.commit_id, "keep")
         .await
         .expect("keep reset to c2");
     let snap2 = read_repo_snapshot(dir.path(), 0, 0, 0, 0).unwrap();
-    assert_eq!(snap2.info.head_commit.as_deref(), Some(c2.commit_id.as_str()));
+    assert_eq!(
+        snap2.info.head_commit.as_deref(),
+        Some(c2.commit_id.as_str())
+    );
 
     // Inspect detached at c1
     time_travel_to(dir.path(), &c1.commit_id, "detach")
@@ -416,7 +449,9 @@ async fn repo_identity_local_only_roundtrip() {
     apply_repo_identity(dir.path(), "Personal", "me@home.dev", None)
         .await
         .expect("apply personal identity");
-    let id2 = read_repo_identity(dir.path()).await.expect("read identity 2");
+    let id2 = read_repo_identity(dir.path())
+        .await
+        .expect("read identity 2");
     assert_eq!(id2.name, "Personal");
     assert_eq!(id2.email, "me@home.dev");
 }

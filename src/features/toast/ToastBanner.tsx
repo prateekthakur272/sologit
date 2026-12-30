@@ -1,6 +1,6 @@
 import { Btn, IconBtn } from "@/shared/components/buttons";
 import { Ic, Ico, type IconData } from "@/shared/theme/icons";
-import type { ToastAction } from "@/state/appState";
+import type { ToastAction } from "@/state/uiStore";
 import { cx, cssVars } from "@/shared/lib/css";
 import styles from "./ToastBanner.module.css";
 

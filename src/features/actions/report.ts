@@ -1,14 +1,15 @@
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 
-export const hasRepo = (repo: RepoController) => repo.activePath !== null;
+export const hasRepo = () => useRepoStore.getState().activePath !== null;
 
 /** Toasts the outcome of an operation, preferring Git's own message on failure. */
-export function report(state: AppState, repo: RepoController, ok: boolean, success: string, failure: string) {
-  state.showToast(ok ? success : (repo.error ?? failure));
+export function report(ok: boolean, success: string, failure: string) {
+  useUiStore.getState().showToast(ok ? success : (useRepoStore.getState().error ?? failure));
 }
 
 /** Toasts the last Git error, when there is one. */
-export function reportError(state: AppState, repo: RepoController) {
-  if (repo.error !== null) state.showToast(repo.error);
+export function reportError() {
+  const err = useRepoStore.getState().error;
+  if (err !== null) useUiStore.getState().showToast(err);
 }

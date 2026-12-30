@@ -1,24 +1,24 @@
 import { Btn } from "@/shared/components/buttons";
 import { ModalBox } from "@/shared/components/layout";
 import { T } from "@/shared/components/text";
-import { useAppState } from "@/state/context";
+import { useUiStore } from "@/state/uiStore";
 import type { Modal } from "@/state/modal";
 
 export function ConfirmDialog({ modal: m }: { modal: Extract<Modal, { kind: "confirm" }> }) {
-  const state = useAppState();
+  const closeModal = useUiStore((s) => s.closeModal);
   return (
     <ModalBox
       title={m.title}
-      onClose={() => state.closeModal()}
+      onClose={closeModal}
       width={420}
       actions={
         <>
-          <Btn label="Cancel" onClick={() => state.closeModal()} />
+          <Btn label="Cancel" onClick={closeModal} />
           <Btn
             label={m.confirm}
             primary
             onClick={() => {
-              state.closeModal();
+              closeModal();
               m.onOk();
             }}
           />

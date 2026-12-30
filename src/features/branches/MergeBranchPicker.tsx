@@ -2,17 +2,16 @@ import { useState } from "react";
 import { confirmMergeBranch } from "@/features/actions/branches";
 import { Empty, FilterField, GroupLabel, list } from "@/shared/components/dropdown";
 import { Divider } from "@/shared/components/surfaces";
-import { useAppState, useRepo } from "@/state/context";
-import { MergeRow } from "./MergeRow";
 import { cx } from "@/shared/lib/css";
+import { useRepoStore } from "@/state/repoStore";
+import { MergeRow } from "./MergeRow";
 import styles from "./MergeBranchPicker.module.css";
 
 export function MergeBranchPicker({ currentBranch, onClose }: { currentBranch: string; onClose: () => void }) {
-  const state = useAppState();
-  const repo = useRepo();
+  const snapshot = useRepoStore((s) => s.snapshot);
   const [query, setQuery] = useState("");
   const q = query.trim().toLowerCase();
-  const branches = (repo.snapshot?.branches ?? []).filter((b) => !b.isCurrent && (!q || b.name.toLowerCase().includes(q)));
+  const branches = (snapshot?.branches ?? []).filter((b) => !b.isCurrent && (!q || b.name.toLowerCase().includes(q)));
   const local = branches.filter((b) => !b.isRemote);
   const remote = branches.filter((b) => b.isRemote);
 
@@ -23,7 +22,7 @@ export function MergeBranchPicker({ currentBranch, onClose }: { currentBranch: s
       isRemote={isRemote}
       onTap={() => {
         onClose();
-        confirmMergeBranch(state, repo, name, currentBranch);
+        confirmMergeBranch(name, currentBranch);
       }}
     />
   );

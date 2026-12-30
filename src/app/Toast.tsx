@@ -1,8 +1,10 @@
 import { ToastBanner } from "@/features/toast/ToastBanner";
-import { useAppState } from "@/state/context";
+import { useUiStore } from "@/state/uiStore";
 
 export function Toast() {
-  const state = useAppState();
-  if (state.toast === null) return null;
-  return <ToastBanner key={state.toast} message={state.toast} actions={state.toastActions} onDismiss={() => state.showToast(null)} />;
+  const toast = useUiStore((s) => s.toast);
+  const toastActions = useUiStore((s) => s.toastActions);
+  const showToast = useUiStore((s) => s.showToast);
+  if (toast === null) return null;
+  return <ToastBanner key={toast} message={toast} actions={toastActions} onDismiss={() => showToast(null)} />;
 }

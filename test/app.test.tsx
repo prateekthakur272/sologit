@@ -2,31 +2,54 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SoloGitApp } from "@/app/SoloGitApp";
-import { desktopChrome } from "@/features/titlebar/WindowChrome";
-import { AppStore } from "@/shared/lib/storage";
-import { AppState } from "@/state/appState";
-import { AppProvider } from "@/state/context";
-import { RepoController } from "@/state/repoController";
-import { CommitGraphView } from "@/features/history/graph/CommitGraphView";
 import { CommitPanel } from "@/features/changes/CommitPanel";
+import { WorkingTreeView } from "@/features/changes/WorkingTree";
 import { ConflictResolverView } from "@/features/conflicts/ConflictResolver";
 import { DiffViewer } from "@/features/diff/DiffViewer";
-import { WorkingTreeView } from "@/features/changes/WorkingTree";
+import { CommitGraphView } from "@/features/history/graph/CommitGraphView";
+import { desktopChrome } from "@/features/titlebar/WindowChrome";
 import { WorktreeTabs } from "@/features/worktrees/WorktreeTabs";
+import { AppStore } from "@/shared/lib/storage";
+import { useAppStore } from "@/state/appStore";
+import { useDiffStore } from "@/state/diffStore";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 
-const disk = vi.hoisted(() => ({ files: {} as Record<string, string> }));
+const disk = vi.hoisted(() => ({
+  files: {} as Record<string, string>,
+  onLoadDiff: null as null | ((path: string) => Promise<unknown>),
+}));
 vi.mock("@tauri-apps/api/core", () => ({
   Channel: class {},
-  invoke: async (cmd: string, args?: { name: string; text: string }) => {
+  invoke: async (cmd: string, args?: { name?: string; text?: string; path?: string }) => {
     if (cmd === "load_data") return { ...disk.files };
-    if (cmd === "save_data") disk.files[args!.name] = args!.text;
+    if (cmd === "save_data") disk.files[args!.name!] = args!.text!;
+    if (cmd === "load_diff" && disk.onLoadDiff) return disk.onLoadDiff(args!.path!);
     return null;
   },
 }));
 
+function resetStores() {
+  useAppStore.getState().reloadFromStorage();
+  useUiStore.getState().dispose();
+  useUiStore.setState({
+    modal: null,
+    prefsSection: null,
+    availableUpdate: null,
+    toast: null,
+    toastActions: [],
+    titleMenuOpen: null,
+    titleMenuPanel: null,
+  });
+  useDiffStore.getState().resetSelection();
+  useRepoStore.getState().clearRepository();
+  useRepoStore.setState({ gitVersion: null, missingGit: false, loading: false, mutating: false, centerTab: "Changes" });
+}
+
 beforeEach(async () => {
   disk.files = {};
   await AppStore.load();
+  resetStores();
   Element.prototype.scrollIntoView = () => {};
   vi.stubGlobal(
     "ResizeObserver",
@@ -44,12 +67,7 @@ const noop = () => {};
 const click = (text: string) => act(async () => void fireEvent.click(screen.getByText(text)));
 const shown = (text: string) => screen.queryAllByText(text).length;
 
-const renderApp = (state: AppState, repo: RepoController) =>
-  render(
-    <AppProvider state={state} repo={repo}>
-      <SoloGitApp chrome={desktopChrome({ isMac: true, maximized: false, onClose: noop })} />
-    </AppProvider>,
-  );
+const renderApp = () => render(<SoloGitApp chrome={desktopChrome({ isMac: true, maximized: false, onClose: noop })} />);
 
 describe("storage", () => {
   it("persists settings, state and flags", async () => {
@@ -79,8 +97,7 @@ describe("storage", () => {
 
 describe("shell", () => {
   it("renders the shell and modals", async () => {
-    const state = new AppState();
-    renderApp(state, new RepoController());
+    renderApp();
     expect(shown("SoloGit")).toBeGreaterThan(0);
     expect(shown("commands")).toBe(1);
 
@@ -90,17 +107,15 @@ describe("shell", () => {
       ["about", "About SoloGit"],
       ["palette", "Open Repository…"],
     ] as const) {
-      await act(async () => void (state.modal = { kind }));
+      await act(async () => useUiStore.getState().setModal({ kind }));
       expect(shown(text)).toBeGreaterThan(0);
     }
   });
 
   it("walks through onboarding and persists the flag", async () => {
-    const state = new AppState();
-    const repo = new RepoController();
-    repo.gitVersion = "git version 2.54.0";
-    state.modal = { kind: "onboarding" };
-    renderApp(state, repo);
+    useRepoStore.setState({ gitVersion: "git version 2.54.0" });
+    useUiStore.getState().setModal({ kind: "onboarding" });
+    renderApp();
     expect(shown("Welcome to SoloGit")).toBe(1);
     expect(shown("Step 1 of 4")).toBe(1);
     expect(shown("Git detected (git version 2.54.0)")).toBe(1);
@@ -108,13 +123,13 @@ describe("shell", () => {
     await click("Next");
     expect(shown("Appearance & Layout")).toBe(1);
     await click("Tree (Compacted dirs)");
-    expect(state.settings.changesTreeMode).toBe(true);
+    expect(useAppStore.getState().settings.changesTreeMode).toBe(true);
     await click("Next");
     expect(shown("Add a Git Profile (Optional)")).toBe(1);
     await click("Next");
     expect(shown("Step 4 of 4")).toBe(1);
     await click("Get Started");
-    expect(state.modal).toBeNull();
+    expect(useUiStore.getState().modal).toBeNull();
     expect(AppStore.flagString("onboardingDone")).toBe("true");
   });
 });
@@ -271,5 +286,34 @@ describe("views", () => {
     );
     await click("feature/x");
     expect(select).toHaveBeenCalledWith("/repo-wt");
+  });
+});
+
+describe("zustand stores", () => {
+  it("manages repositories and guards against stale async diff responses", async () => {
+    useAppStore.getState().addRepository("/tmp/alpha");
+    useAppStore.getState().addRepository("/tmp/beta");
+    expect(useAppStore.getState().repositories.length).toBe(2);
+    useAppStore.getState().removeRepository("/tmp/beta");
+    expect(useAppStore.getState().activeRepoPath).toBe("/tmp/alpha");
+
+    const resolvers: Record<string, (v: unknown) => void> = {};
+    disk.onLoadDiff = (path) => new Promise((resolve) => (resolvers[path] = resolve));
+    const onError = vi.fn();
+
+    const first = useDiffStore.getState().selectFile("/tmp/alpha", "slow.ts", false, onError);
+    const second = useDiffStore.getState().selectFile("/tmp/alpha", "fast.ts", false, onError);
+
+    const makeDiff = (path: string) => ({ path, oldPath: null, isBinary: false, isTooLarge: false, additions: 0, deletions: 0, hunks: [] });
+    resolvers["fast.ts"](makeDiff("fast.ts"));
+    await second;
+    expect(useDiffStore.getState().currentDiff?.path).toBe("fast.ts");
+
+    // Resolving the older request afterward must not overwrite the newer selection.
+    resolvers["slow.ts"](makeDiff("slow.ts"));
+    await first;
+    expect(useDiffStore.getState().currentDiff?.path).toBe("fast.ts");
+    expect(onError).not.toHaveBeenCalled();
+    disk.onLoadDiff = null;
   });
 });

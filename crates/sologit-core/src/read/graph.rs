@@ -50,7 +50,10 @@ pub fn load_commit_graph(path: &Path, max_count: u32, skip: u32) -> Result<Commi
                 .map(|n| format!("HEAD -> {}", n.shorten()))
                 .unwrap_or_else(|| "HEAD".to_string())
         };
-        ref_labels.entry(oid.to_hex().to_string()).or_default().push(label);
+        ref_labels
+            .entry(oid.to_hex().to_string())
+            .or_default()
+            .push(label);
     }
 
     if let Ok(platform) = repo.references()
@@ -67,7 +70,10 @@ pub fn load_commit_graph(path: &Path, max_count: u32, skip: u32) -> Result<Commi
             tips.insert(id);
             let short = r.name().shorten().to_string();
             let entry = ref_labels.entry(id.to_hex().to_string()).or_default();
-            if !entry.iter().any(|x| x == &short || x == &format!("HEAD -> {short}")) {
+            if !entry
+                .iter()
+                .any(|x| x == &short || x == &format!("HEAD -> {short}"))
+            {
                 entry.push(short);
             }
         }
@@ -111,7 +117,9 @@ pub fn load_commit_graph(path: &Path, max_count: u32, skip: u32) -> Result<Commi
         }
     }
 
-    let target_len = (skip as usize).saturating_add(max_count as usize).saturating_add(1);
+    let target_len = (skip as usize)
+        .saturating_add(max_count as usize)
+        .saturating_add(1);
     let mut commits: Vec<CommitSummary> = Vec::new();
 
     while let Some(item) = heap.pop() {
@@ -123,7 +131,10 @@ pub fn load_commit_graph(path: &Path, max_count: u32, skip: u32) -> Result<Commi
         };
         let id_hex = item.id.to_hex().to_string();
         let short_id = id_hex[..id_hex.len().min(7)].to_string();
-        let message = commit.message_raw().map(|m| m.to_string()).unwrap_or_default();
+        let message = commit
+            .message_raw()
+            .map(|m| m.to_string())
+            .unwrap_or_default();
         let (subject, body) = match message.split_once('\n') {
             Some((s, b)) => (s.trim().to_string(), b.trim().to_string()),
             None => (message.trim().to_string(), String::new()),
@@ -224,10 +235,7 @@ pub fn compute_lane_layout(commits: &[CommitSummary]) -> Vec<GraphRow> {
             .collect();
 
         let (lane, color_index) = if let Some(&first) = matching_lanes.first() {
-            let color = active[first]
-                .as_ref()
-                .map(|l| l.color_index)
-                .unwrap_or(0);
+            let color = active[first].as_ref().map(|l| l.color_index).unwrap_or(0);
             (first, color)
         } else {
             let color = next_color;
@@ -238,7 +246,10 @@ pub fn compute_lane_layout(commits: &[CommitSummary]) -> Vec<GraphRow> {
 
         // Incoming edges for converging lanes (when multiple branches pointed to this commit).
         for &m in &matching_lanes {
-            let c = active[m].as_ref().map(|l| l.color_index).unwrap_or(color_index);
+            let c = active[m]
+                .as_ref()
+                .map(|l| l.color_index)
+                .unwrap_or(color_index);
             if m == lane {
                 edges.push(GraphEdge {
                     from_lane: m as u32,
@@ -295,10 +306,10 @@ pub fn compute_lane_layout(commits: &[CommitSummary]) -> Vec<GraphRow> {
 
             // Additional parents (standard merges & octopus merges).
             for extra_parent in commit.parent_ids.iter().skip(1) {
-                let target_lane = if let Some(existing) = active.iter().position(|slot| {
-                    slot.as_ref()
-                        .is_some_and(|l| l.commit_id == *extra_parent)
-                }) {
+                let target_lane = if let Some(existing) = active
+                    .iter()
+                    .position(|slot| slot.as_ref().is_some_and(|l| l.commit_id == *extra_parent))
+                {
                     let c = active[existing]
                         .as_ref()
                         .map(|l| l.color_index)

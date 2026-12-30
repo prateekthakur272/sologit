@@ -3,19 +3,27 @@ import { ChangesTab } from "@/features/changes/ChangesTab";
 import { HistoryTab } from "@/features/history/HistoryTab";
 import { StashesTab } from "@/features/stashes/StashesTab";
 import { Tabs } from "@/shared/components/layout";
-import { useRepo } from "@/state/context";
-import { isHistoryTab } from "./isHistoryTab";
 import { cx } from "@/shared/lib/css";
+import { useRepoStore } from "@/state/repoStore";
+import { isHistoryTab } from "./isHistoryTab";
 import styles from "./RepositoryPane.module.css";
 
 export function RepositoryPane() {
-  const repo = useRepo();
-  const selected = isHistoryTab(repo.centerTab) ? "History" : repo.centerTab === "Stashes" ? "Stashes" : "Changes";
-  const counts: Record<string, number> = {
-    Changes: repo.status.filter((e) => e.isStaged).length + repo.status.filter((e) => e.isUnstaged).length,
-    History: repo.graph?.rows.length ?? 0,
-    Stashes: repo.stashes.length,
-  };
+  const centerTab = useRepoStore((s) => s.centerTab);
+  const setCenterTab = useRepoStore((s) => s.setCenterTab);
+  const changesCount = useRepoStore((s) => {
+    let n = 0;
+    for (const e of s.status) {
+      if (e.isStaged) n++;
+      if (e.isUnstaged) n++;
+    }
+    return n;
+  });
+  const historyCount = useRepoStore((s) => s.graph?.rows.length ?? 0);
+  const stashesCount = useRepoStore((s) => s.stashes.length);
+  const selected = isHistoryTab(centerTab) ? "History" : centerTab === "Stashes" ? "Stashes" : "Changes";
+  const counts: Record<string, number> = { Changes: changesCount, History: historyCount, Stashes: stashesCount };
+
   return (
     <div className={cx("col fill", styles.pane)}>
       <div className={cx("shrink0", styles.tabBar)}>
@@ -23,7 +31,7 @@ export function RepositoryPane() {
           items={["Changes", "History", "Stashes"]}
           selected={selected}
           badge={(tab) => String(counts[tab])}
-          onSelect={(tab) => repo.setCenterTab(tab)}
+          onSelect={(tab) => setCenterTab(tab as "Changes" | "History" | "Stashes")}
         />
       </div>
       <div className="col grow">{selected === "Stashes" ? <StashesTab /> : selected === "History" ? <HistoryTab /> : <ChangesTab />}</div>

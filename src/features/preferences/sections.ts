@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 import { AppConfig } from "@/shared/lib/config";
+import { Ic, type IconData } from "@/shared/theme/icons";
 
 export const SECTIONS = [
-  { label: "General", blurb: `How ${AppConfig.NAME} behaves day to day.` },
-  { label: "Appearance", blurb: "Theme, interface size, and diff layout." },
-  { label: "Profiles", blurb: "Saved Git identities (Personal, Work, OSS). Assigned per repo via local .git/config." },
-  { label: "Shortcuts", blurb: "Keyboard shortcuts. Use Ctrl instead of ⌘ on Windows and Linux." },
-  { label: "Data", blurb: `Where ${AppConfig.NAME} keeps its files.` },
-] as const;
+  { label: "General", icon: Ic.settings, blurb: `How ${AppConfig.NAME} behaves day to day.` },
+  { label: "Appearance", icon: Ic.light, blurb: "Theme, interface size, and diff layout." },
+  { label: "Profiles", icon: Ic.tag, blurb: "Saved Git identities (Personal, Work, OSS). Assigned per repo via local .git/config." },
+  { label: "Shortcuts", icon: Ic.command, blurb: "Keyboard shortcuts. Use Ctrl instead of ⌘ on Windows and Linux." },
+  { label: "Data", icon: Ic.folder, blurb: `Where ${AppConfig.NAME} keeps its files.` },
+] as const satisfies readonly { label: string; icon: IconData; blurb: string }[];
 
 export type Section = (typeof SECTIONS)[number]["label"];
 

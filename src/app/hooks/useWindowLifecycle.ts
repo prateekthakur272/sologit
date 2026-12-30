@@ -1,19 +1,22 @@
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useState } from "react";
 import { AppStore } from "@/shared/lib/storage";
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 
 /** Shows the window once it has content, tracks maximizing, and saves before closing. */
-export function useWindowLifecycle(state: AppState, repo: RepoController) {
+export function useWindowLifecycle() {
   const [maximized, setMaximized] = useState(false);
 
   const quit = useCallback(async () => {
-    state.persist();
-    repo.dispose();
+    useAppStore.getState().persist();
+    useAppStore.getState().dispose();
+    useUiStore.getState().dispose();
+    useRepoStore.getState().dispose();
     await AppStore.flush();
     await getCurrentWindow().destroy();
-  }, [state, repo]);
+  }, []);
 
   useEffect(() => {
     const win = getCurrentWindow();

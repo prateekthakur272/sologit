@@ -3,14 +3,11 @@ import { Btn } from "@/shared/components/buttons";
 import { SectionLabel } from "@/shared/components/text";
 import { Platform } from "@/shared/lib/platform";
 import { Ic } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
 import { ShortcutRow } from "../ShortcutRow";
 import { StepHeading } from "../StepHeading";
 import styles from "./DoneStep.module.css";
 
 export function DoneStep({ onFinish }: { onFinish: () => void }) {
-  const state = useAppState();
-  const repo = useRepo();
   return (
     <div className={styles.step}>
       <StepHeading title="You're all set" subtitle="Open an existing repository, initialize a new one, or clone from a remote URL." />
@@ -21,7 +18,7 @@ export function DoneStep({ onFinish }: { onFinish: () => void }) {
           primary
           onClick={() => {
             onFinish();
-            void openRepository(state);
+            void openRepository();
           }}
         />
         <Btn
@@ -29,7 +26,7 @@ export function DoneStep({ onFinish }: { onFinish: () => void }) {
           icon={Ic.newFolder}
           onClick={() => {
             onFinish();
-            void initRepository(state, repo);
+            void initRepository();
           }}
         />
         <Btn
@@ -37,7 +34,7 @@ export function DoneStep({ onFinish }: { onFinish: () => void }) {
           icon={Ic.download}
           onClick={() => {
             onFinish();
-            promptCloneRepository(state, repo);
+            promptCloneRepository();
           }}
         />
       </div>

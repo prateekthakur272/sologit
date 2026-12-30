@@ -1,45 +1,50 @@
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { hasRepo, report } from "./report";
 
-export function promptStashChanges(state: AppState, repo: RepoController) {
-  if (!hasRepo(repo)) return;
-  state.prompt({
+export function promptStashChanges() {
+  if (!hasRepo()) return;
+  useUiStore.getState().prompt({
     title: "Stash Changes",
     label: "Stash message (optional)",
     confirm: "Stash",
-    onOk: async (message) => report(state, repo, await repo.pushStash({ message: message.trim() }), "Changes stashed", "Stash failed"),
+    onOk: async (message) =>
+      report(await useRepoStore.getState().pushStash({ message: message.trim() }), "Changes stashed", "Stash failed"),
   });
 }
 
-export function promptStashToBranch(state: AppState, repo: RepoController, reference: string) {
-  if (!hasRepo(repo)) return;
-  state.prompt({
+export function promptStashToBranch(reference: string) {
+  if (!hasRepo()) return;
+  useUiStore.getState().prompt({
     title: "Branch from Stash",
     label: `New branch name for ${reference}`,
     confirm: "Create Branch",
     onOk: async (value) => {
       const name = value.trim();
       if (!name) return;
-      const ok = await repo.stashToBranch(name, reference);
-      report(state, repo, ok, `Created branch "${name}" from ${reference}`, "Failed to create branch from stash");
+      const ok = await useRepoStore.getState().stashToBranch(name, reference);
+      report(ok, `Created branch "${name}" from ${reference}`, "Failed to create branch from stash");
     },
   });
 }
 
-export async function applyStash(state: AppState, repo: RepoController, reference: string) {
-  if (await repo.applyStash(reference)) state.showToast(`Applied ${reference}`);
+export async function applyStash(reference: string) {
+  if (await useRepoStore.getState().applyStash(reference)) useUiStore.getState().showToast(`Applied ${reference}`);
 }
 
-export async function popStash(state: AppState, repo: RepoController, reference: string) {
-  if (await repo.popStash(reference)) state.showToast(`Popped ${reference}`);
+export async function popStash(reference: string) {
+  if (await useRepoStore.getState().popStash(reference)) useUiStore.getState().showToast(`Popped ${reference}`);
 }
 
-export function confirmDropStash(state: AppState, repo: RepoController, reference: string) {
-  state.confirm({
+export function confirmDropStash(reference: string) {
+  useUiStore.getState().confirm({
     title: "Drop Stash",
     message: `Permanently drop ${reference}?`,
     confirm: "Drop",
-    onOk: () => void repo.dropStash(reference).then((ok) => ok && state.showToast(`Dropped ${reference}`)),
+    onOk: () =>
+      void useRepoStore
+        .getState()
+        .dropStash(reference)
+        .then((ok) => ok && useUiStore.getState().showToast(`Dropped ${reference}`)),
   });
 }

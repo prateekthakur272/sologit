@@ -19,10 +19,10 @@ export function MiniAction({
   const fg = accent ? "var(--accent)" : "var(--muted)";
   return (
     <Tooltip message={tooltip}>
-      <div role="button" onClick={onTap} className={cx("row", styles.action, accent && styles.accent)}>
+      <button type="button" onClick={onTap} className={cx("row", styles.action, accent && styles.accent)}>
         <Ico icon={icon} size={11.5} tint={fg} />
         <span className={cx(styles.label, accent && styles.accent)}>{label}</span>
-      </div>
+      </button>
     </Tooltip>
   );
 }

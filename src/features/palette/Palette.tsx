@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { Field } from "@/shared/components/field";
 import { Divider } from "@/shared/components/surfaces";
 import { SectionLabel, T } from "@/shared/components/text";
-import { useAppState, useRepo } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { buildCommands } from "./commands";
 import { fuzzy } from "./fuzzy";
 import { PaletteResult } from "./PaletteResult";
@@ -11,16 +13,22 @@ import styles from "./Palette.module.css";
 
 /** Command palette for jumping to repositories, branches, profiles, and Git actions. */
 export function Palette() {
-  const state = useAppState();
-  const repo = useRepo();
+  const close = useUiStore((s) => s.closeModal);
+  // Subscribe to store slices that change command availability or labels.
+  useAppStore((s) => s.repositories);
+  useAppStore((s) => s.profiles);
+  useAppStore((s) => s.settings);
+  useRepoStore((s) => s.activePath);
+  useRepoStore((s) => s.snapshot);
+  useRepoStore((s) => s.stashes);
+  useRepoStore((s) => s.conflictedFiles);
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const selected = useRef<HTMLDivElement>(null);
   useEffect(() => input.current?.focus(), []);
 
-  const close = () => state.closeModal();
-  const all = buildCommands(state, repo);
+  const all = buildCommands();
 
   const results = q.trim()
     ? all

@@ -39,7 +39,9 @@ pub fn parse_unified_diff(path: &str, raw: &[u8]) -> DiffResult {
     }
 
     let text = String::from_utf8_lossy(raw);
-    if text.contains("Binary files ") && text.contains(" differ") || text.contains("GIT binary patch") {
+    if text.contains("Binary files ") && text.contains(" differ")
+        || text.contains("GIT binary patch")
+    {
         return DiffResult {
             path: path.to_string(),
             old_path: None,
@@ -152,7 +154,14 @@ pub fn parse_unified_diff(path: &str, raw: &[u8]) -> DiffResult {
 /// Loads staged or unstaged diff for a single file (also handles untracked files).
 pub async fn load_file_diff(workdir: &Path, path: &str, staged: bool) -> Result<DiffResult> {
     let args: Vec<&str> = if staged {
-        vec!["diff", "--cached", "--no-color", "--no-ext-diff", "--", path]
+        vec![
+            "diff",
+            "--cached",
+            "--no-color",
+            "--no-ext-diff",
+            "--",
+            path,
+        ]
     } else {
         vec!["diff", "--no-color", "--no-ext-diff", "--", path]
     };
@@ -168,7 +177,15 @@ pub async fn load_file_diff(workdir: &Path, path: &str, staged: bool) -> Result<
         let null_dev = if cfg!(windows) { "NUL" } else { "/dev/null" };
         let out = run_git_allow_exit_1(
             workdir,
-            &["diff", "--no-index", "--no-color", "--no-ext-diff", "--", null_dev, path],
+            &[
+                "diff",
+                "--no-index",
+                "--no-color",
+                "--no-ext-diff",
+                "--",
+                null_dev,
+                path,
+            ],
         )
         .await?;
         return Ok(parse_unified_diff(path, &out.stdout));

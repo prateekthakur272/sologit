@@ -2,8 +2,9 @@
 import { Menu, MenuItem, PredefinedMenuItem, Submenu } from "@tauri-apps/api/menu";
 import { AppConfig } from "@/shared/lib/config";
 import { Log } from "@/shared/lib/log";
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { buildMenus } from "./menus";
 import type { MenuEntry, Shortcut } from "./types";
 
@@ -38,16 +39,20 @@ function signature(items: MenuEntry[]): unknown {
   );
 }
 
-export function createNativeMenuSync(state: AppState, repo: RepoController, quit: () => void, minimize: () => void) {
+export function createNativeMenuSync(quit: () => void, minimize: () => void) {
   let last = "";
   let queue: Promise<unknown> = Promise.resolve();
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Actions read live state when invoked, so only visible changes need a rebuild.
-  const specs = () => buildMenus(state, repo, { isMac: true, quit, minimize });
+  const specs = () => buildMenus({ isMac: true, quit, minimize });
 
   async function install() {
     const menus = specs();
-    const sig = JSON.stringify([menus.map((m) => [m.label, signature(m.items)]), repo.activePath, state.activeRepoPath]);
+    const sig = JSON.stringify([
+      menus.map((m) => [m.label, signature(m.items)]),
+      useRepoStore.getState().activePath,
+      useAppStore.getState().activeRepoPath,
+    ]);
     if (sig === last) return;
     last = sig;
     const predefined = (item: "Services" | "Hide" | "HideOthers" | "ShowAll" | "Undo" | "Redo" | "Cut" | "Copy" | "Paste" | "SelectAll") =>
@@ -55,9 +60,9 @@ export function createNativeMenuSync(state: AppState, repo: RepoController, quit
     const app = await Submenu.new({
       text: AppConfig.NAME,
       items: [
-        await MenuItem.new({ text: `About ${AppConfig.NAME}`, action: () => (state.modal = { kind: "about" }) }),
+        await MenuItem.new({ text: `About ${AppConfig.NAME}`, action: () => useUiStore.getState().setModal({ kind: "about" }) }),
         await separator(),
-        await MenuItem.new({ text: "Preferences…", accelerator: "CmdOrCtrl+,", action: () => state.openPreferences() }),
+        await MenuItem.new({ text: "Preferences…", accelerator: "CmdOrCtrl+,", action: () => useUiStore.getState().openPreferences() }),
         await separator(),
         await predefined("Services"),
         await separator(),

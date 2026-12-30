@@ -23,7 +23,7 @@ export function ConflictBlockCard({
         <div className={cx("row", styles.choices)}>
           <Btn label="Accept Ours" enabled={enabled} onClick={() => onResolve("ours")} />
           <Btn label="Accept Theirs" enabled={enabled} onClick={() => onResolve("theirs")} />
-          <Btn label="Keep Both" enabled={enabled} onClick={() => onResolve("both_ours_first")} />
+          <Btn label="Keep Both" primary enabled={enabled} onClick={() => onResolve("both_ours_first")} />
         </div>
       </div>
       <div className={cx("row", styles.sides)}>

@@ -61,7 +61,11 @@ fn append_gitignore(workdir: &Path, entry: &str) -> Result<()> {
 /// and appends it to `.gitignore`.
 pub async fn untrack_and_ignore(workdir: &Path, path: &str) -> Result<()> {
     let rel = validate_rel_path(path)?;
-    run_git(workdir, &["rm", "-r", "--cached", "--ignore-unmatch", "--", &rel]).await?;
+    run_git(
+        workdir,
+        &["rm", "-r", "--cached", "--ignore-unmatch", "--", &rel],
+    )
+    .await?;
     append_gitignore(workdir, &rel)?;
     Ok(())
 }
@@ -116,7 +120,11 @@ pub async fn purge_path_from_history(
     }
 
     // Remove the backup ref created by filter-branch so GC can reclaim space.
-    let _ = run_git(workdir, &["update-ref", "-d", "refs/original/refs/heads/main"]).await;
+    let _ = run_git(
+        workdir,
+        &["update-ref", "-d", "refs/original/refs/heads/main"],
+    )
+    .await;
     if let Ok(head_ref) = run_git(workdir, &["symbolic-ref", "--quiet", "HEAD"]).await {
         let r = String::from_utf8_lossy(&head_ref.stdout).trim().to_string();
         if !r.is_empty() {
@@ -192,7 +200,10 @@ pub async fn find_large_files(workdir: &Path, limit: u32) -> Result<Vec<LargeFil
         if path.is_empty() {
             continue;
         }
-        if path_by_oid.insert(oid.to_string(), path.to_string()).is_none() {
+        if path_by_oid
+            .insert(oid.to_string(), path.to_string())
+            .is_none()
+        {
             input_buf.push_str(oid);
             input_buf.push('\n');
         }
@@ -206,7 +217,10 @@ pub async fn find_large_files(workdir: &Path, limit: u32) -> Result<Vec<LargeFil
     cmd.current_dir(workdir)
         .env("GIT_TERMINAL_PROMPT", "0")
         .env("LC_ALL", "C")
-        .args(["cat-file", "--batch-check=%(objectname) %(objecttype) %(objectsize)"])
+        .args([
+            "cat-file",
+            "--batch-check=%(objectname) %(objecttype) %(objectsize)",
+        ])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());

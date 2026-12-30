@@ -10,11 +10,7 @@ use crate::read::graph::format_relative_time;
 pub async fn list_stashes(workdir: &Path) -> Result<Vec<StashEntry>> {
     let out = run_git(
         workdir,
-        &[
-            "stash",
-            "list",
-            "--format=%gd%x00%H%x00%gs%x00%ct%x00",
-        ],
+        &["stash", "list", "--format=%gd%x00%H%x00%gs%x00%ct%x00"],
     )
     .await?;
 

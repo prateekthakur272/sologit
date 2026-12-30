@@ -1,23 +1,102 @@
 .page {
   padding: 40px;
   overflow: auto;
+  background: var(--window);
 }
 
 .center {
   margin: auto;
   align-items: center;
   flex: none;
+  max-width: 720px;
+  width: 100%;
+}
+
+.logo {
+  width: 60px;
+  height: 60px;
+  justify-content: center;
+  border-radius: 16px;
+  background: var(--primary-container);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .title {
-  margin-top: 8px;
+  margin-top: 14px;
 }
 
 .tagline {
   margin-top: 4px;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
 }
 
 .actions {
   gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.recents {
+  width: 100%;
+  margin-top: 32px;
+  gap: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.repoCard {
+  gap: 4px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-low);
+  box-shadow: inset 0 0 0 1px var(--outline-variant);
+  cursor: pointer;
+  text-align: left;
+  transition:
+    box-shadow 120ms,
+    transform 120ms;
+}
+.repoCard:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--primary),
+    var(--shadow);
+  transform: translateY(-1px);
+}
+
+.repoTop {
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.repoTag {
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-size: calc(10px * var(--ts));
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.repoName {
+  font-size: calc(13.5px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.repoPath {
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--ts));
+  color: var(--on-surface-variant);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

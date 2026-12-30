@@ -12,7 +12,9 @@ pub async fn stage_file(workdir: &Path, path: &str) -> Result<()> {
 
 /// Unstages a single file safely (handles both unborn HEAD and normal repos).
 pub async fn unstage_file(workdir: &Path, path: &str) -> Result<()> {
-    let has_head = run_git(workdir, &["rev-parse", "--verify", "HEAD"]).await.is_ok();
+    let has_head = run_git(workdir, &["rev-parse", "--verify", "HEAD"])
+        .await
+        .is_ok();
     if has_head {
         run_git(workdir, &["reset", "HEAD", "--", path]).await?;
     } else {
@@ -29,7 +31,9 @@ pub async fn stage_all(workdir: &Path) -> Result<()> {
 
 /// Unstages all staged changes.
 pub async fn unstage_all(workdir: &Path) -> Result<()> {
-    let has_head = run_git(workdir, &["rev-parse", "--verify", "HEAD"]).await.is_ok();
+    let has_head = run_git(workdir, &["rev-parse", "--verify", "HEAD"])
+        .await
+        .is_ok();
     if has_head {
         run_git(workdir, &["reset", "HEAD"]).await?;
     } else {
@@ -56,7 +60,9 @@ pub async fn unstage_files(workdir: &Path, paths: &[String]) -> Result<()> {
     if paths.is_empty() {
         return Ok(());
     }
-    let has_head = run_git(workdir, &["rev-parse", "--verify", "HEAD"]).await.is_ok();
+    let has_head = run_git(workdir, &["rev-parse", "--verify", "HEAD"])
+        .await
+        .is_ok();
     let mut args = if has_head {
         vec!["reset", "HEAD", "--"]
     } else {

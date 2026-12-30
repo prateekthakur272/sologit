@@ -24,6 +24,7 @@ sologit/
 │   │   │   │   ├── diff.rs          # unified diff + commit files/diffs
 │   │   │   │   ├── conflicts.rs     # marker parser + auto-resolver
 │   │   │   │   ├── blame.rs         # line-porcelain blame parser
+│   │   │   │   ├── reflog.rs        # reflog / time-travel entries
 │   │   │   │   └── signatures.rs    # GPG/SSH %G? signature reader
 │   │   │   └── write/
 │   │   │       ├── index.rs         # stage/unstage/discard/commit/amend/undo/cherry-pick/revert
@@ -31,7 +32,10 @@ sologit/
 │   │   │       ├── stash.rs         # stash push/list/apply/pop/drop/diff
 │   │   │       ├── remote.rs        # fetch, pull, push, init, clone
 │   │   │       ├── rebase.rs        # rebase start/continue/abort/skip, abort merge
-│   │   │       └── hunk.rs          # git apply --unidiff-zero hunk patching
+│   │   │       ├── hunk.rs          # git apply --unidiff-zero hunk patching
+│   │   │       ├── tag.rs           # tag create/delete/push
+│   │   │       ├── identity.rs      # local .git/config user & SSH key writer
+│   │   │       └── maintenance.rs   # purge, large files, GC, clean, prune
 │   │   └── tests/core_tests.rs      # Real tempfile Git repo integration tests
 │   └── sologit-mcp/                 # Reserved empty crate
 ├── src-tauri/                       # Tauri app (Rust)
@@ -46,7 +50,7 @@ sologit/
 │       │   └── dto.rs  error.rs     # Types sent to the frontend
 │       ├── system.rs                # Data files, log, reveal, update check
 │       └── window.rs                # Window geometry
-├── index.html  package.json  vite.config.ts  tsconfig.json  eslint.config.js
+├── index.html  package.json  vite.config.ts  tsconfig.json  eslint.config.js  .prettierrc.json
 ├── src/                             # Frontend; imported as "@/..."
 │   ├── main.tsx                     # Entry point
 │   ├── app/                         # Global styles, shell layout, panes, modals, error boundary
@@ -61,7 +65,9 @@ sologit/
 │   │   ├── components/              # Reusable controls (Btn, Field, Tabs, ModalBox, Bar, Banner, etc.)
 │   │   ├── lib/                     # Settings model, storage, log, platform, updates
 │   │   └── theme/                   # Colour helpers and icons
-│   ├── state/                       # AppState, RepoController, Modal, React context
+│   ├── state/                       # Zustand stores: appStore, uiStore, diffStore, repoStore, modal
 │   └── ipc/git.ts                   # Typed wrappers for the Rust commands
-└── test/app.test.tsx                # Persistence & component tests
+└── test/                            # Frontend unit & component tests
+    ├── app.test.tsx                 # Persistence, shell, onboarding, views & stale-diff race test
+    └── helpers-and-stores.test.ts   # fileTree, diffRows, fuzzy & repoStore stale-repo tests
 ```

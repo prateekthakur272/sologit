@@ -15,9 +15,7 @@ pub async fn create_tag(
 ) -> Result<()> {
     let name = name.trim();
     if name.is_empty() || name.starts_with('-') {
-        return Err(AppError::InvalidArgument(
-            "Invalid tag name".to_string(),
-        ));
+        return Err(AppError::InvalidArgument("Invalid tag name".to_string()));
     }
     let mut args = vec!["tag"];
     let msg = message.map(str::trim).filter(|s| !s.is_empty());
@@ -41,9 +39,7 @@ pub async fn create_tag(
 pub async fn delete_tag(workdir: &Path, name: &str) -> Result<()> {
     let name = name.trim();
     if name.is_empty() || name.starts_with('-') {
-        return Err(AppError::InvalidArgument(
-            "Invalid tag name".to_string(),
-        ));
+        return Err(AppError::InvalidArgument("Invalid tag name".to_string()));
     }
     run_git(workdir, &["tag", "-d", "--", name]).await?;
     Ok(())
@@ -53,9 +49,7 @@ pub async fn delete_tag(workdir: &Path, name: &str) -> Result<()> {
 pub async fn push_tag(workdir: &Path, name: &str) -> Result<String> {
     let name = name.trim();
     if name.is_empty() || name.starts_with('-') {
-        return Err(AppError::InvalidArgument(
-            "Invalid tag name".to_string(),
-        ));
+        return Err(AppError::InvalidArgument("Invalid tag name".to_string()));
     }
     let out = run_git_raw(
         Some(workdir),

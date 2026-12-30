@@ -10,7 +10,7 @@
 
 - `crates/sologit-core`: Pure UI-agnostic hybrid Git engine (`gix >= 0.91.0` for local reads, system `git` CLI via `tokio::process::Command` for mutations, `notify 9.0.1` + `notify-debouncer-full 0.8.0` for debounced file watching).
 - `src-tauri/`: Tauri 2 shell exposing the engine as async commands, plus app data files and window geometry.
-- `src/`: React + TypeScript interface.
+- `src/`: React + TypeScript interface with Zustand domain stores, CSS Modules, and Material 3 desktop tokens.
 - `crates/sologit-mcp`: Reserved empty crate for future work.
 
 ## Development Workflow

@@ -1,11 +1,11 @@
 /** Transient layers: anchored popups (dropdowns) and the non-modal menu overlay. */
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Notifier, useListen } from "@/shared/lib/store";
+import { create } from "zustand";
+import { cssVars, cx } from "@/shared/lib/css";
+import type { Rect } from "@/shared/lib/model";
 import { Ic, Ico } from "@/shared/theme/icons";
-import type { Rect } from "@/state/appState";
 import { Clickable } from "./modifiers";
 import { T } from "./text";
-import { cssVars, cx } from "@/shared/lib/css";
 import styles from "./popup.module.css";
 
 export type { Rect };
@@ -17,33 +17,42 @@ export function rectOf(el: Element): Rect {
 
 /* ---- root layer stack ---- */
 
-class Layers extends Notifier {
-  items: { id: number; node: ReactNode }[] = [];
-  private seq = 0;
-  push(build: (id: number) => ReactNode): number {
-    const id = ++this.seq;
-    this.items = [...this.items, { id, node: build(id) }];
-    this.notify();
-    return id;
-  }
-  update(id: number, node: ReactNode) {
-    this.items = this.items.map((i) => (i.id === id ? { id, node } : i));
-    this.notify();
-  }
-  remove(id: number) {
-    if (!this.items.some((i) => i.id === id)) return;
-    this.items = this.items.filter((i) => i.id !== id);
-    this.notify();
-  }
+interface LayersState {
+  items: { id: number; node: ReactNode }[];
+  push: (build: (id: number) => ReactNode) => number;
+  update: (id: number, node: ReactNode) => void;
+  remove: (id: number) => void;
 }
 
-export const layers = new Layers();
+let layerSeq = 0;
+
+const useLayersStore = create<LayersState>()((set, get) => ({
+  items: [],
+  push: (build) => {
+    const id = ++layerSeq;
+    set({ items: [...get().items, { id, node: build(id) }] });
+    return id;
+  },
+  update: (id, node) => {
+    set({ items: get().items.map((i) => (i.id === id ? { id, node } : i)) });
+  },
+  remove: (id) => {
+    if (!get().items.some((i) => i.id === id)) return;
+    set({ items: get().items.filter((i) => i.id !== id) });
+  },
+}));
+
+export const layers = {
+  push: (build: (id: number) => ReactNode) => useLayersStore.getState().push(build),
+  update: (id: number, node: ReactNode) => useLayersStore.getState().update(id, node),
+  remove: (id: number) => useLayersStore.getState().remove(id),
+};
 
 export function LayerHost() {
-  useListen(layers);
+  const items = useLayersStore((s) => s.items);
   return (
     <>
-      {layers.items.map((i) => (
+      {items.map((i) => (
         <div key={i.id}>{i.node}</div>
       ))}
     </>
@@ -222,36 +231,44 @@ export function Dropdown({
 
 /* ---- menu overlay: never blocks input outside the menu ---- */
 
-export class MenuOverlay extends Notifier {
-  owner: unknown = null;
-  x = 0;
-  yTop = 0;
-  yBottom = 0;
-  estHeight = 0;
-  content: (() => ReactNode) | null = null;
+interface MenuOverlayState {
+  owner: unknown;
+  x: number;
+  yTop: number;
+  yBottom: number;
+  estHeight: number;
+  content: (() => ReactNode) | null;
+}
+
+export class MenuOverlay {
+  readonly store = create<MenuOverlayState>()(() => ({
+    owner: null,
+    x: 0,
+    yTop: 0,
+    yBottom: 0,
+    estHeight: 0,
+    content: null,
+  }));
 
   show(owner: unknown, x: number, yTop: number, yBottom: number, estHeight: number, content: () => ReactNode) {
-    Object.assign(this, { owner, x, yTop, yBottom, estHeight, content });
-    this.notify();
+    this.store.setState({ owner, x, yTop, yBottom, estHeight, content });
   }
   hide(owner: unknown) {
-    if (this.owner !== owner) return;
-    this.owner = null;
-    this.content = null;
-    this.notify();
+    if (this.store.getState().owner !== owner) return;
+    this.store.setState({ owner: null, content: null });
   }
 }
 
 export function MenuOverlayHost({ overlay }: { overlay: MenuOverlay }) {
-  useListen(overlay);
-  if (!overlay.content) return null;
+  const state = overlay.store();
+  if (!state.content) return null;
   const menuW = 380;
-  const flip = overlay.yBottom + overlay.estHeight > window.innerHeight && overlay.yTop - overlay.estHeight > 0;
-  const x = Math.min(Math.max(0, overlay.x), Math.max(0, window.innerWidth - menuW - 8));
-  const y = flip ? overlay.yTop - overlay.estHeight - 4 : overlay.yBottom + 4;
+  const flip = state.yBottom + state.estHeight > window.innerHeight && state.yTop - state.estHeight > 0;
+  const x = Math.min(Math.max(0, state.x), Math.max(0, window.innerWidth - menuW - 8));
+  const y = flip ? state.yTop - state.estHeight - 4 : state.yBottom + 4;
   return (
     <div className={styles.overlay} style={cssVars({ "--x": `${x}px`, "--y": `${y}px` })}>
-      {overlay.content()}
+      {state.content()}
     </div>
   );
 }

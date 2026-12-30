@@ -45,6 +45,16 @@ export interface RepoRef {
   name: string;
 }
 
+/** Element bounds in window coordinates. */
+export interface Rect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  right: number;
+  bottom: number;
+}
+
 export const basename = (path: string) =>
   path
     .replace(/[\\/]+$/, "")

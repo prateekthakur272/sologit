@@ -100,8 +100,8 @@ export function DropButton({
   onClick: () => void;
 }) {
   return (
-    <div
-      role="button"
+    <button
+      type="button"
       className={cx("row", styles.dropButton)}
       onClick={(e) => {
         e.stopPropagation();
@@ -118,7 +118,7 @@ export function DropButton({
       </div>
       <div className={styles.arrowGap} />
       <Ico icon={Ic.dropDown} size={16} />
-    </div>
+    </button>
   );
 }
 

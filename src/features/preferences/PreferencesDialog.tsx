@@ -1,38 +1,45 @@
 import { useEffect, useState } from "react";
-import { Btn } from "@/shared/components/buttons";
-import { Field } from "@/shared/components/field";
-import { ModalBox } from "@/shared/components/layout";
-import { Divider, Spacer } from "@/shared/components/surfaces";
+import { IconBtn } from "@/shared/components/buttons";
 import { SectionLabel, T } from "@/shared/components/text";
-import { useAppState } from "@/state/context";
+import { AppMetadata } from "@/shared/lib/config";
+import { cx } from "@/shared/lib/css";
+import { Ic, Ico } from "@/shared/theme/icons";
+import { useUiStore } from "@/state/uiStore";
 import { NavItem } from "./NavItem";
-import { appearancePrefs } from "./prefs/appearancePrefs";
-import { generalPrefs } from "./prefs/generalPrefs";
+import { useAppearancePrefs } from "./prefs/appearancePrefs";
+import { useGeneralPrefs } from "./prefs/generalPrefs";
 import { shortcutPrefs } from "./prefs/shortcutPrefs";
 import { useDataPrefs } from "./prefs/useDataPrefs";
 import { useProfilePrefs } from "./prefs/useProfilePrefs";
 import { type Pref, type Section, SECTIONS } from "./sections";
 import { SettingsCard } from "./SettingsCard";
-import { cx } from "@/shared/lib/css";
 import styles from "./PreferencesDialog.module.css";
 
-/** App-level preferences with left navigation rail and live search. */
+/** Two-pane desktop Preferences window with icon sidebar, live search, and hairline form rows. */
 export function PreferencesDialog() {
-  const state = useAppState();
-  const [section, setSection] = useState<Section>(() => SECTIONS.find((s) => s.label === state.prefsSection)?.label ?? "General");
+  const initialSection = useUiStore.getState().prefsSection;
+  const clearPrefsSection = useUiStore((s) => s.clearPrefsSection);
+  const closeModal = useUiStore((s) => s.closeModal);
+  const [section, setSection] = useState<Section>(() => SECTIONS.find((s) => s.label === initialSection)?.label ?? "General");
   const [query, setQuery] = useState("");
 
   useEffect(() => {
-    state.prefsSection = null;
-  }, [state]);
+    clearPrefsSection();
+  }, [clearPrefsSection]);
 
-  const prefs: Pref[] = [
-    ...generalPrefs(state),
-    ...appearancePrefs(state),
-    ...useProfilePrefs(state),
-    ...shortcutPrefs,
-    ...useDataPrefs(state),
-  ];
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [closeModal]);
+
+  const prefs: Pref[] = [...useGeneralPrefs(), ...useAppearancePrefs(), ...useProfilePrefs(), ...shortcutPrefs, ...useDataPrefs()];
 
   const q = query.trim();
   const searching = q !== "";
@@ -43,67 +50,83 @@ export function PreferencesDialog() {
   const groups = new Map<Section, Pref[]>();
   for (const x of shown) groups.set(x.section, [...(groups.get(x.section) ?? []), x]);
   const current = SECTIONS.find((x) => x.label === section)!;
-  const close = () => state.closeModal();
 
   return (
-    <ModalBox
-      title="Preferences"
-      onClose={close}
-      width={820}
-      height={540}
-      actions={
-        <>
-          <div className="grow">
-            <T text="Changes are saved as you make them." color="var(--muted)" size={12} />
+    <div className={cx("row", styles.scrim)} onMouseDown={(e) => e.target === e.currentTarget && closeModal()}>
+      <div role="dialog" aria-label="Preferences" className={styles.dialog}>
+        <aside className={cx("col shrink0", styles.sidebar)}>
+          <div className={styles.sidebarTitle}>
+            <SectionLabel text="PREFERENCES" />
           </div>
-          <Btn label="Done" onClick={close} primary />
-        </>
-      }
-    >
-      <div className={styles.layout}>
-        <div className={cx("col shrink0", styles.nav)}>
-          <Field value={query} onChange={setQuery} placeholder="Search settings" className={styles.search} />
-          <Spacer height={6} />
-          {SECTIONS.map((sec) => (
-            <NavItem
-              key={sec.label}
-              label={sec.label}
-              selected={!searching && sec.label === section}
-              onClick={() => {
-                setQuery("");
-                setSection(sec.label);
-              }}
+          <label className={cx("row", styles.search)}>
+            <Ico icon={Ic.search} size={14} tint="var(--on-surface-variant)" />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search settings"
+              className={styles.searchInput}
+              autoFocus
             />
-          ))}
-        </div>
-        <Divider vertical />
-        <div className={cx("grow", styles.content)}>
-          <div className={styles.sections}>
-            {!searching ? (
-              <div className={cx("col", styles.heading)}>
-                <T text={current.label} size={18} weight={700} />
-                <T text={current.blurb} color="var(--muted)" size={12} />
-              </div>
-            ) : (
+            {query && (
+              <button type="button" className={styles.clearBtn} onClick={() => setQuery("")} aria-label="Clear search">
+                <Ico icon={Ic.close} size={13} tint="var(--on-surface-variant)" />
+              </button>
+            )}
+          </label>
+          <nav className={cx("col grow", styles.nav)}>
+            {SECTIONS.map((sec) => (
+              <NavItem
+                key={sec.label}
+                label={sec.label}
+                icon={sec.icon}
+                selected={!searching && sec.label === section}
+                onClick={() => {
+                  setQuery("");
+                  setSection(sec.label);
+                }}
+              />
+            ))}
+          </nav>
+          <div className={cx("col", styles.sidebarFooter)}>
+            <span className={styles.footerNote}>Changes save automatically</span>
+            <span className={styles.version}>v{AppMetadata.version}</span>
+          </div>
+        </aside>
+
+        <main className={cx("col grow", styles.main)}>
+          <header className={cx("row shrink0", styles.header)}>
+            <div className={cx("col grow", styles.heading)}>
+              <T text={searching ? "Search results" : current.label} size={22} weight={700} />
               <T
                 text={
-                  shown.length === 0
-                    ? `No settings match “${q}”.`
-                    : `${shown.length} setting${shown.length === 1 ? "" : "s"} matching “${q}”`
+                  searching
+                    ? shown.length === 0
+                      ? `No settings match “${q}”.`
+                      : `${shown.length} setting${shown.length === 1 ? "" : "s"} matching “${q}”`
+                    : current.blurb
                 }
-                color="var(--muted)"
-                size={13}
+                color="var(--on-surface-variant)"
+                size={12.5}
               />
-            )}
+            </div>
+            <IconBtn icon={Ic.close} size={16} title="Close Preferences" onClick={closeModal} />
+          </header>
+
+          <div className={cx("grow", styles.body)}>
             {[...groups].map(([key, items]) => (
-              <div key={key} className={styles.group}>
-                {searching && <SectionLabel text={key.toUpperCase()} />}
+              <section key={key} className={styles.group}>
+                {searching && (
+                  <div className={styles.groupTitle}>
+                    <SectionLabel text={key.toUpperCase()} />
+                  </div>
+                )}
                 <SettingsCard items={items} />
-              </div>
+              </section>
             ))}
           </div>
-        </div>
+        </main>
+        <div className={styles.outline} />
       </div>
-    </ModalBox>
+    </div>
   );
 }

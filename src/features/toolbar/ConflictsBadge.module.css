@@ -3,15 +3,15 @@
 }
 
 .chip {
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--err) 16%, transparent);
-  border: 1px solid color-mix(in srgb, var(--err) 45%, transparent);
+  height: 26px;
+  gap: 5px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--error-container);
 }
 
 .label {
-  font-size: calc(11px * var(--ts));
+  font-size: calc(11.5px * var(--ts));
   font-weight: 600;
   line-height: 1;
   color: var(--err);

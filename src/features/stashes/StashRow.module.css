@@ -1,16 +1,18 @@
 .row {
-  gap: 6px;
-  padding: 8px 12px;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent);
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--surface-low);
+  border: 1px solid var(--outline-variant);
 }
 
 .titleRow {
-  gap: 6px;
+  gap: 7px;
 }
 
 .message {
   font-size: calc(12.5px * var(--ts));
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -24,5 +26,5 @@
   font-family: var(--mono);
   font-size: calc(10.5px * var(--ts));
   line-height: 1;
-  color: var(--muted);
+  color: var(--on-surface-variant);
 }

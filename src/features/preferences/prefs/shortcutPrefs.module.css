@@ -1,6 +1,21 @@
 .keys {
-  padding: 3px 8px;
-  border-radius: 5px;
-  background: var(--bg);
-  box-shadow: inset 0 0 0 1px var(--border);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.cap {
+  font-family: var(--mono);
+  font-size: calc(11px * var(--ts));
+  font-weight: 600;
+  line-height: 1;
+  padding: 5px 7px;
+  border-radius: 6px;
+  color: var(--on-surface-variant);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  border-bottom-width: 2px;
+  white-space: nowrap;
 }

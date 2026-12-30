@@ -5,26 +5,25 @@ import { Btn, IconBtn } from "@/shared/components/buttons";
 import { T } from "@/shared/components/text";
 import { Platform } from "@/shared/lib/platform";
 import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { FeatureBullet } from "../FeatureBullet";
 import { cx } from "@/shared/lib/css";
 import styles from "./WelcomeStep.module.css";
 
 /** Introduces the app and checks that Git is installed. */
 export function WelcomeStep() {
-  const state = useAppState();
-  const repo = useRepo();
+  const missingGit = useRepoStore((s) => s.missingGit);
+  const gitVer = useRepoStore((s) => s.gitVersion);
+  const showToast = useUiStore((s) => s.showToast);
   const [checkingGit, setCheckingGit] = useState(false);
 
   const recheckGit = async () => {
     setCheckingGit(true);
-    await repo.init();
+    await useRepoStore.getState().init();
     setCheckingGit(false);
-    state.showToast(repo.missingGit ? "Git is still not found on PATH" : "Git detected");
+    showToast(useRepoStore.getState().missingGit ? "Git is still not found on PATH" : "Git detected");
   };
-
-  const missingGit = repo.missingGit;
-  const gitVer = repo.gitVersion;
   const { command: cmd, url, osName } = gitInstallGuide();
   return (
     <div className={styles.step}>
@@ -60,7 +59,7 @@ export function WelcomeStep() {
               <div className={cx("grow", styles.command)}>
                 <T text={cmd} mono size={11.5} />
               </div>
-              <IconBtn icon={Ic.copy} size={14} onClick={() => copyWithToast(state, cmd, "Copied install command")} />
+              <IconBtn icon={Ic.copy} size={14} onClick={() => copyWithToast(cmd, "Copied install command")} />
               <Btn label="Download" onClick={() => void Platform.openUrl(url)} />
             </div>
           </>

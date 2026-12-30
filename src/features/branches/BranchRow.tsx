@@ -4,10 +4,10 @@ import { IconBtn } from "@/shared/components/buttons";
 import { showContextMenu } from "@/shared/components/contextMenu";
 import { clip } from "@/shared/components/dropdown";
 import { HoverRow } from "@/shared/components/surfaces";
-import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
-import { branchMenu } from "./branchMenu";
 import { cx } from "@/shared/lib/css";
+import { Ic, Ico } from "@/shared/theme/icons";
+import { useRepoStore } from "@/state/repoStore";
+import { branchMenu } from "./branchMenu";
 import styles from "./BranchRow.module.css";
 
 export function BranchRow({
@@ -23,15 +23,14 @@ export function BranchRow({
   currentName: string;
   onClose: () => void;
 }) {
-  const state = useAppState();
-  const repo = useRepo();
+  const switchBranch = useRepoStore((s) => s.switchBranch);
   const merge = () => {
     onClose();
-    confirmMergeBranch(state, repo, name, currentName);
+    confirmMergeBranch(name, currentName);
   };
   const remove = () => {
     onClose();
-    confirmDeleteBranch(state, repo, name);
+    confirmDeleteBranch(name);
   };
 
   return (
@@ -40,12 +39,12 @@ export function BranchRow({
       onContextMenu={(e) => {
         e.preventDefault();
         e.stopPropagation();
-        const items = branchMenu({ state, repo, name, isCurrent, isRemote, currentName, onClose, merge, remove });
+        const items = branchMenu({ name, isCurrent, isRemote, currentName, onClose, merge, remove });
         showContextMenu(items, { x: e.clientX, y: e.clientY });
       }}
       onClick={() => {
         onClose();
-        if (!isCurrent && !isRemote) void repo.switchBranch(name);
+        if (!isCurrent && !isRemote) void switchBranch(name);
       }}
       className={cx("row", styles.row)}
     >

@@ -1,8 +1,8 @@
 import { Platform } from "@/shared/lib/platform";
-import type { AppState } from "@/state/appState";
+import { useUiStore } from "@/state/uiStore";
 
 /** Copies `text` and says so. */
-export function copyWithToast(state: AppState, text: string, message = `Copied "${text}"`) {
+export function copyWithToast(text: string, message = `Copied "${text}"`) {
   void Platform.copy(text);
-  state.showToast(message);
+  useUiStore.getState().showToast(message);
 }

@@ -56,13 +56,7 @@ pub async fn pull_remote(workdir: &Path) -> Result<String> {
 /// Initializes a new Git repository at `path`.
 pub async fn init_repo(path: &Path) -> Result<()> {
     std::fs::create_dir_all(path)?;
-    run_git_raw(
-        Some(path),
-        &["init"],
-        Duration::from_secs(30),
-        None,
-    )
-    .await?;
+    run_git_raw(Some(path), &["init"], Duration::from_secs(30), None).await?;
     Ok(())
 }
 
@@ -86,7 +80,11 @@ pub async fn clone_repo(url: &str, destination: &Path) -> Result<()> {
 }
 
 /// Pushes current branch to its upstream remote (setting upstream automatically if requested).
-pub async fn push_remote(workdir: &Path, set_upstream: bool, branch: Option<&str>) -> Result<String> {
+pub async fn push_remote(
+    workdir: &Path,
+    set_upstream: bool,
+    branch: Option<&str>,
+) -> Result<String> {
     let mut args = vec!["push"];
     if set_upstream {
         args.push("--set-upstream");

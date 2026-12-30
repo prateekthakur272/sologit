@@ -1,39 +1,40 @@
-import type { AppState } from "@/state/appState";
-import type { RepoController } from "@/state/repoController";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { hasRepo, report } from "./report";
 
 /** Pushes, offering to publish a branch that has no upstream yet. */
-export async function pushWithPublishPrompt(state: AppState, repo: RepoController) {
-  if (!hasRepo(repo)) return;
-  if ((await repo.push()) !== null) return state.showToast("Pushed to remote");
-  const err = repo.error ?? "";
+export async function pushWithPublishPrompt() {
+  if (!hasRepo()) return;
+  if ((await useRepoStore.getState().push()) !== null) return useUiStore.getState().showToast("Pushed to remote");
+  const err = useRepoStore.getState().error ?? "";
   if (err.includes("no upstream")) {
-    const branch = repo.snapshot?.info.headName ?? "HEAD";
-    state.confirm({
+    const branch = useRepoStore.getState().snapshot?.info.headName ?? "HEAD";
+    useUiStore.getState().confirm({
       title: "Publish Branch",
       confirm: "Publish",
       message: `Branch "${branch}" has no upstream tracking branch. Publish it to origin?`,
-      onOk: async () => report(state, repo, (await repo.push(true)) !== null, `Published ${branch}`, "Push failed"),
+      onOk: async () => report((await useRepoStore.getState().push(true)) !== null, `Published ${branch}`, "Push failed"),
     });
-  } else if (err) state.showToast(err);
+  } else if (err) useUiStore.getState().showToast(err);
 }
 
-export function confirmForcePush(state: AppState, repo: RepoController) {
-  if (!hasRepo(repo)) return;
-  const current = repo.snapshot?.info.headName ?? "current branch";
-  state.confirm({
+export function confirmForcePush() {
+  if (!hasRepo()) return;
+  const current = useRepoStore.getState().snapshot?.info.headName ?? "current branch";
+  useUiStore.getState().confirm({
     title: "Force Push (with lease)",
     confirm: "Force Push",
     message: `Force-push "${current}" to origin using --force-with-lease? Safer than --force, but still rewrites remote history.`,
     onOk: () =>
-      void repo
+      void useRepoStore
+        .getState()
         .pushForceWithLease(current === "HEAD" ? null : current)
-        .then((msg) => state.showToast(msg ?? repo.error ?? "Force push failed")),
+        .then((msg) => useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Force push failed")),
   });
 }
 
-export async function pruneRemoteBranches(state: AppState, repo: RepoController) {
-  if (!hasRepo(repo)) return;
-  const msg = await repo.pruneRemoteBranches();
-  state.showToast(msg ?? repo.error ?? "Prune failed");
+export async function pruneRemoteBranches() {
+  if (!hasRepo()) return;
+  const msg = await useRepoStore.getState().pruneRemoteBranches();
+  useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Prune failed");
 }

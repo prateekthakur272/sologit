@@ -7,7 +7,9 @@ use crate::error::{AppError, Result};
 pub async fn start_rebase(workdir: &Path, target_ref: &str) -> Result<String> {
     let r = target_ref.trim();
     if r.is_empty() || r.starts_with('-') {
-        return Err(AppError::InvalidArgument("Invalid rebase target".to_string()));
+        return Err(AppError::InvalidArgument(
+            "Invalid rebase target".to_string(),
+        ));
     }
     let out = run_git(workdir, &["rebase", "--", r]).await?;
     Ok(String::from_utf8_lossy(&out.stdout).trim().to_string())

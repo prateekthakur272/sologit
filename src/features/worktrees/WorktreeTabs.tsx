@@ -1,17 +1,15 @@
-import { Fragment } from "react";
 import type { WorktreeInfoDto } from "@/ipc/git";
-import { Divider } from "@/shared/components/surfaces";
 import { T } from "@/shared/components/text";
+import { cx } from "@/shared/lib/css";
 import { Platform } from "@/shared/lib/platform";
 import { Ic } from "@/shared/theme/icons";
 import { MiniAction } from "./MiniAction";
 import { WorktreeTab } from "./WorktreeTab";
-import { cx } from "@/shared/lib/css";
 import styles from "./WorktreeTabs.module.css";
 
 const slashes = (p: string) => p.replace(/\\/g, "/");
 
-/** Bar for switching between the main and linked `git worktree` lanes, plus quick actions. */
+/** Floating-pill tray for switching between the main and linked `git worktree` lanes, plus quick actions. */
 export function WorktreeTabs({
   worktrees,
   activePath,
@@ -29,22 +27,19 @@ export function WorktreeTabs({
   return (
     <div className={cx("row shrink0", styles.bar)}>
       <div className={cx("shrink0", styles.heading)}>
-        <T text="WORKTREES" size={9.5} weight={700} color="var(--muted)" softWrap={false} />
+        <T text="WORKTREES" size={9.5} weight={700} color="var(--outline)" softWrap={false} />
       </div>
       <div className={cx("grow", styles.tabs)}>
-        {worktrees.map((w, i) => (
-          <Fragment key={w.path}>
-            {i > 0 && <Divider vertical />}
-            <WorktreeTab
-              worktree={w}
-              active={activePath !== null && slashes(w.path) === slashes(activePath)}
-              onSelect={() => onSelectWorktree(w.path)}
-              onRemove={() => onRemoveWorktree(w.path)}
-            />
-          </Fragment>
+        {worktrees.map((w) => (
+          <WorktreeTab
+            key={w.path}
+            worktree={w}
+            active={activePath !== null && slashes(w.path) === slashes(activePath)}
+            onSelect={() => onSelectWorktree(w.path)}
+            onRemove={() => onRemoveWorktree(w.path)}
+          />
         ))}
       </div>
-      <Divider vertical length={18} />
       <div className={cx("row shrink0", styles.actions)}>
         {activePath !== null && (
           <>
@@ -59,7 +54,6 @@ export function WorktreeTabs({
         )}
         <MiniAction icon={Ic.add} label="Worktree" tooltip="Add linked worktree" accent onTap={onAddWorktree} />
       </div>
-      {/* Drawn over the tabs, as the bar's bottom border. */}
       <div className={styles.rule} />
     </div>
   );

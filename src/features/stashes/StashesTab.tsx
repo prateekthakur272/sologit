@@ -3,27 +3,26 @@ import { Btn } from "@/shared/components/buttons";
 import { Bar, CenteredMessage } from "@/shared/components/surfaces";
 import { SectionLabel } from "@/shared/components/text";
 import { Ic } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
+import { useRepoStore } from "@/state/repoStore";
 import { StashRow } from "./StashRow";
 import { cx } from "@/shared/lib/css";
 import styles from "./StashesTab.module.css";
 
 export function StashesTab() {
-  const state = useAppState();
-  const repo = useRepo();
+  const stashes = useRepoStore((s) => s.stashes);
   return (
     <>
       <Bar className={styles.header}>
-        <SectionLabel text={`STASHES (${repo.stashes.length})`} />
+        <SectionLabel text={`STASHES (${stashes.length})`} />
         <div className="grow" />
-        <Btn label="New Stash" icon={Ic.add} primary onClick={() => promptStashChanges(state, repo)} />
+        <Btn label="New Stash" icon={Ic.add} primary onClick={() => promptStashChanges()} />
       </Bar>
       <div className={cx("grow", styles.scroll)}>
-        {!repo.stashes.length ? (
+        {!stashes.length ? (
           <CenteredMessage text="No stashes yet. Save work-in-progress changes anytime." padding={24} align="center" />
         ) : (
           <div className={styles.list}>
-            {repo.stashes.map((s) => (
+            {stashes.map((s) => (
               <StashRow key={s.reference} stash={s} />
             ))}
           </div>

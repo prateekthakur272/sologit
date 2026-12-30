@@ -1,7 +1,7 @@
 import { Ic, Ico, type IconData } from "@/shared/theme/icons";
+import { cx } from "@/shared/lib/css";
 import { Clickable } from "./modifiers";
 import { T } from "./text";
-import { cx } from "@/shared/lib/css";
 import styles from "./buttons.module.css";
 
 export interface BtnProps {
@@ -19,9 +19,10 @@ export function Btn({ label, onClick, primary = false, enabled = true, danger = 
   // Icons take an explicit tint, so it has to repeat the label colour.
   const fg = primary ? "var(--on-accent)" : danger ? "var(--err)" : "var(--text)";
   return (
-    <div
-      role="button"
+    <button
+      type="button"
       title={title}
+      disabled={!enabled}
       aria-disabled={!enabled}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
@@ -32,7 +33,7 @@ export function Btn({ label, onClick, primary = false, enabled = true, danger = 
     >
       {icon && <Ico icon={icon} tint={enabled ? fg : `color-mix(in srgb, ${fg} 50%, transparent)`} size={14} />}
       {label && <span className={styles.label}>{label}</span>}
-    </div>
+    </button>
   );
 }
 
@@ -51,11 +52,19 @@ export function IconBtn({
   title?: string;
 }) {
   return (
-    <Clickable onClick={onClick} pointer radius={5} className="shrink0" title={title} role="button">
-      <div className={cx("row", styles.iconBtn)}>
-        <Ico icon={icon} tint={color ?? "var(--muted)"} size={size} />
-      </div>
-    </Clickable>
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      className={cx("row shrink0", styles.iconBtn)}
+    >
+      <Ico icon={icon} tint={color ?? "var(--muted)"} size={size} />
+    </button>
   );
 }
 
@@ -63,18 +72,19 @@ export function IconBtn({
 export function Check({ checked, onChange, partial = false }: { checked: boolean; onChange: (v: boolean) => void; partial?: boolean }) {
   const on = checked || partial;
   return (
-    <Clickable
-      pointer
-      radius={3}
-      className="shrink0"
-      onClick={() => onChange(!checked)}
+    <button
+      type="button"
       role="checkbox"
       aria-checked={partial ? "mixed" : checked}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        onChange(!checked);
+      }}
+      className={cx("row shrink0", styles.box, on && styles.checked)}
     >
-      <div className={cx("row", styles.box, on && styles.checked)}>
-        {partial ? <Ico icon={Ic.dash} tint="#000000" size={13} /> : checked ? <Ico icon={Ic.check} tint="#000000" size={13} /> : null}
-      </div>
-    </Clickable>
+      {partial ? <Ico icon={Ic.dash} tint="#000000" size={13} /> : checked ? <Ico icon={Ic.check} tint="#000000" size={13} /> : null}
+    </button>
   );
 }
 

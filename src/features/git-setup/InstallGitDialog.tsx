@@ -5,31 +5,32 @@ import { Spacer } from "@/shared/components/surfaces";
 import { T } from "@/shared/components/text";
 import { Platform } from "@/shared/lib/platform";
 import { Ic } from "@/shared/theme/icons";
-import { useAppState, useRepo } from "@/state/context";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { gitInstallGuide } from "./installGuide";
 import { cx } from "@/shared/lib/css";
 import styles from "./InstallGitDialog.module.css";
 
 export function InstallGitDialog() {
-  const state = useAppState();
-  const repo = useRepo();
+  const closeModal = useUiStore((s) => s.closeModal);
+  const showToast = useUiStore((s) => s.showToast);
   const recheck = async () => {
-    await repo.init();
-    if (repo.missingGit) state.showToast("Git is still not found on PATH");
+    await useRepoStore.getState().init();
+    if (useRepoStore.getState().missingGit) showToast("Git is still not found on PATH");
     else {
-      state.closeModal();
-      state.showToast("Git detected");
+      closeModal();
+      showToast("Git detected");
     }
   };
   const { command: cmd, url, osName } = gitInstallGuide();
   return (
     <ModalBox
       title="Git Not Found"
-      onClose={() => state.closeModal()}
+      onClose={closeModal}
       width={480}
       actions={
         <>
-          <Btn label="Later" onClick={() => state.closeModal()} />
+          <Btn label="Later" onClick={closeModal} />
           <Btn label="Download Git" icon={Ic.open} onClick={() => void Platform.openUrl(url)} />
           <Btn label="Check Again" primary onClick={() => void recheck()} />
         </>
@@ -45,7 +46,7 @@ export function InstallGitDialog() {
         <div className="grow">
           <T text={cmd} mono size={12} />
         </div>
-        <IconBtn icon={Ic.copy} size={14} onClick={() => copyWithToast(state, cmd, "Copied install command")} />
+        <IconBtn icon={Ic.copy} size={14} onClick={() => copyWithToast(cmd, "Copied install command")} />
       </div>
     </ModalBox>
   );

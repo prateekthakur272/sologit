@@ -12,10 +12,10 @@ export function SyncButton() {
 
   return (
     <Tooltip message={tooltip}>
-      <div
-        role="button"
+      <button
+        type="button"
+        disabled={busy}
         aria-disabled={busy}
-
         onClick={busy ? undefined : start}
         className={cx("row", styles.button, busy && styles.busy, busy && !syncing && styles.dimmed)}
       >
@@ -33,7 +33,7 @@ export function SyncButton() {
           <span className={cx(styles.label, strong && styles.strong)}>{label}</span>
           <span className={styles.subtitle}>{subtitle}</span>
         </div>
-      </div>
+      </button>
     </Tooltip>
   );
 }

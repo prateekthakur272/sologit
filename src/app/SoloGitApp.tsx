@@ -7,22 +7,21 @@ import type { WindowChrome } from "@/features/titlebar/WindowChrome";
 import { TopBar } from "@/features/toolbar/TopBar";
 import { WorktreeBar } from "@/features/worktrees/WorktreeBar";
 import { LayerHost, MenuOverlay, MenuOverlayHost } from "@/shared/components/popup";
-import { useAppState, useRepo } from "@/state/context";
+import { cx } from "@/shared/lib/css";
+import { useAppStore } from "@/state/appStore";
 import { AppBanners } from "./AppBanners";
 import { useDismissTitleMenu } from "./hooks/useDismissTitleMenu";
 import { useRepositorySync } from "./hooks/useRepositorySync";
 import { Modals } from "./Modals";
 import { Toast } from "./Toast";
 import { Workspace } from "./Workspace";
-import { cx } from "@/shared/lib/css";
 import styles from "./SoloGitApp.module.css";
 
 export function SoloGitApp({ chrome }: { chrome: WindowChrome }) {
-  const state = useAppState();
-  const repo = useRepo();
+  const activeRepoPath = useAppStore((s) => s.activeRepoPath);
   const [menuOverlay] = useState(() => new MenuOverlay());
-  useRepositorySync(state, repo);
-  const dismissTitleMenu = useDismissTitleMenu(state);
+  useRepositorySync();
+  const dismissTitleMenu = useDismissTitleMenu();
 
   return (
     <div className={cx("col fill", styles.shell)} onPointerDownCapture={dismissTitleMenu}>
@@ -30,7 +29,7 @@ export function SoloGitApp({ chrome }: { chrome: WindowChrome }) {
       <TopBar />
       <WorktreeBar />
       <AppBanners />
-      <div className={cx("grow", styles.body)}>{state.activeRepoPath === null ? <Welcome /> : <Workspace />}</div>
+      <div className={cx("grow", styles.body)}>{activeRepoPath === null ? <Welcome /> : <Workspace />}</div>
       <StatusBar />
 
       <Modals />

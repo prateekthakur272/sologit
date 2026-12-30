@@ -4,7 +4,7 @@ import { T } from "@/shared/components/text";
 import { AppConfig } from "@/shared/lib/config";
 import { IssueReport, Platform } from "@/shared/lib/platform";
 import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState } from "@/state/context";
+import { useUiStore } from "@/state/uiStore";
 import { ActionTile } from "./ActionTile";
 import { Hero } from "./Hero";
 import { LinkCard } from "./LinkCard";
@@ -13,8 +13,7 @@ import styles from "./DeveloperDialog.module.css";
 
 /** Developer and GitHub dialog: author identity, quick actions, and the project's GitHub links. */
 export function DeveloperDialog() {
-  const state = useAppState();
-  const close = () => state.closeModal();
+  const close = useUiStore((s) => s.closeModal);
   return (
     <ModalBox title="Developer" onClose={close} width={620} actions={<Btn label="Close" onClick={close} primary />}>
       <div className={styles.body}>

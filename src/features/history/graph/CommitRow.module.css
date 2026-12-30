@@ -39,13 +39,14 @@
 }
 
 .merge {
-  padding: 1.5px 4px;
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: var(--surface-highest);
   font-size: calc(8.5px * var(--ts));
   line-height: 1;
-  color: var(--muted);
+  color: var(--on-surface-variant);
   font-weight: 700;
+  letter-spacing: 0.04em;
 }
 
 .body {
@@ -62,11 +63,11 @@
 }
 
 .ref {
-  max-width: 96px;
-  padding: 1.5px 5px;
-  border-radius: 3px;
+  max-width: 108px;
+  padding: 2px 6px;
+  border-radius: 5px;
   background: color-mix(in srgb, var(--lane) var(--lane-badge-a), transparent);
-  border: 0.8px solid color-mix(in srgb, var(--lane) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lane) 40%, transparent);
   font-size: calc(9.5px * var(--ts));
   line-height: 1;
   color: var(--lane);

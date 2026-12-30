@@ -99,7 +99,11 @@ pub async fn run_git_raw(
             } else {
                 stderr.lines().next().unwrap_or(&stderr).to_string()
             },
-            detail: if stderr.is_empty() { None } else { Some(stderr) },
+            detail: if stderr.is_empty() {
+                None
+            } else {
+                Some(stderr)
+            },
         });
     }
 
@@ -112,7 +116,13 @@ pub async fn run_git_raw(
 
 /// Convenience wrapper with default timeout and no cancel token.
 pub async fn run_git(cwd: &Path, args: &[&str]) -> Result<GitOutput> {
-    run_git_raw(Some(cwd), args, Duration::from_secs(DEFAULT_TIMEOUT_SECS), None).await
+    run_git_raw(
+        Some(cwd),
+        args,
+        Duration::from_secs(DEFAULT_TIMEOUT_SECS),
+        None,
+    )
+    .await
 }
 
 /// Same as `run_git`, but allows specific non-zero exit codes (e.g. `git diff --no-index` returns 1 when files differ).
@@ -158,6 +168,10 @@ pub async fn run_git_allow_exit_1(cwd: &Path, args: &[&str]) -> Result<GitOutput
         } else {
             stderr.lines().next().unwrap_or(&stderr).to_string()
         },
-        detail: if stderr.is_empty() { None } else { Some(stderr) },
+        detail: if stderr.is_empty() {
+            None
+        } else {
+            Some(stderr)
+        },
     })
 }

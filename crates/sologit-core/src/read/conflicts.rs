@@ -308,10 +308,7 @@ pub async fn resolve_conflict_block(
 }
 
 /// Auto-resolves all conflicted files in the repository with the chosen strategy.
-pub async fn auto_resolve_conflicts(
-    workdir: &Path,
-    strategy: &str,
-) -> Result<AutoResolveReport> {
+pub async fn auto_resolve_conflicts(workdir: &Path, strategy: &str) -> Result<AutoResolveReport> {
     let files = load_conflicted_files(workdir).await?;
     let mut resolved_files = Vec::new();
     let mut remaining_files = Vec::new();

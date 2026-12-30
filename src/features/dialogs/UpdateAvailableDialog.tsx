@@ -5,14 +5,15 @@ import { AppConfig, AppMetadata } from "@/shared/lib/config";
 import { Platform } from "@/shared/lib/platform";
 import { UpdateChecker } from "@/shared/lib/update";
 import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState } from "@/state/context";
+import { useUiStore } from "@/state/uiStore";
 import { cx } from "@/shared/lib/css";
 import styles from "./UpdateAvailableDialog.module.css";
 
 export function UpdateAvailableDialog({ version }: { version: string }) {
-  const state = useAppState();
+  const closeModal = useUiStore((s) => s.closeModal);
+  const setAvailableUpdate = useUiStore((s) => s.setAvailableUpdate);
   const dismiss = () => {
-    state.closeModal();
+    closeModal();
     UpdateChecker.dismissVersion(version);
   };
   return (
@@ -27,8 +28,8 @@ export function UpdateAvailableDialog({ version }: { version: string }) {
             label={`Download ${version}`}
             primary
             onClick={() => {
-              state.closeModal();
-              state.availableUpdate = null;
+              closeModal();
+              setAvailableUpdate(null);
               void Platform.openUrl(AppConfig.RELEASES_URL);
             }}
           />

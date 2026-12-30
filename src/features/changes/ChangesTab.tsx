@@ -1,45 +1,63 @@
 /** The Changes tab: the working tree list with the commit composer below it. */
 import { confirmDiscardAll, confirmDiscardFile, confirmUndoLastCommit, untrackAndIgnore } from "@/features/actions/changes";
 import { promptPurgePath } from "@/features/actions/maintenance";
-import { useAppState, useRepo } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
+import { useDiffStore } from "@/state/diffStore";
+import { useRepoStore } from "@/state/repoStore";
 import { CommitPanel } from "./CommitPanel";
 import { WorkingTreeView } from "./WorkingTree";
 
 export function ChangesTab() {
-  const state = useAppState();
-  const repo = useRepo();
-  const canUndo = !(repo.snapshot?.info.isEmpty ?? true);
+  const treeMode = useAppStore((s) => s.settings.changesTreeMode);
+  const updateSettings = useAppStore((s) => s.updateSettings);
+
+  const entries = useRepoStore((s) => s.status);
+  const mutating = useRepoStore((s) => s.mutating);
+  const commitError = useRepoStore((s) => s.commitError);
+  const repoWorkdir = useRepoStore((s) => s.snapshot?.info.workdir);
+  const canUndo = useRepoStore((s) => !(s.snapshot?.info.isEmpty ?? true));
+  const selectFile = useRepoStore((s) => s.selectFile);
+  const stageFile = useRepoStore((s) => s.stageFile);
+  const unstageFile = useRepoStore((s) => s.unstageFile);
+  const stageFolder = useRepoStore((s) => s.stageFolder);
+  const unstageFolder = useRepoStore((s) => s.unstageFolder);
+  const stageAll = useRepoStore((s) => s.stageAll);
+  const unstageAll = useRepoStore((s) => s.unstageAll);
+  const commit = useRepoStore((s) => s.commit);
+
+  const selectedPath = useDiffStore((s) => s.selectedFilePath);
+  const selectedStaged = useDiffStore((s) => s.selectedFileStaged);
 
   return (
     <>
       <div className="col grow">
         <WorkingTreeView
-          entries={repo.status}
-          selectedPath={repo.selectedFilePath}
-          selectedStaged={repo.selectedFileStaged}
-          mutating={repo.mutating}
-          repoWorkdir={repo.snapshot?.info.workdir}
-          treeMode={state.settings.changesTreeMode}
-          onToggleTreeMode={(changesTreeMode) => state.updateSettings({ changesTreeMode })}
-          onSelectFile={(path, staged) => void repo.selectFile(path, staged)}
-          onStageFile={(path) => void repo.stageFile(path)}
-          onUnstageFile={(path) => void repo.unstageFile(path)}
-          onStageFolder={(paths) => void repo.stageFolder(paths)}
-          onUnstageFolder={(paths) => void repo.unstageFolder(paths)}
-          onStageAll={() => void repo.stageAll()}
-          onUnstageAll={() => void repo.unstageAll()}
-          onDiscardAll={() => confirmDiscardAll(state, repo, "Discard all unstaged tracked changes and delete untracked files?")}
-          onDiscardFile={(path, isUntracked) => confirmDiscardFile(state, repo, path, isUntracked)}
-          onUntrackAndIgnore={(path) => void untrackAndIgnore(state, repo, path)}
-          onPurgeFromHistory={(path) => promptPurgePath(state, repo, path)}
+          entries={entries}
+          selectedPath={selectedPath}
+          selectedStaged={selectedStaged}
+          mutating={mutating}
+          repoWorkdir={repoWorkdir}
+          treeMode={treeMode}
+          onToggleTreeMode={(changesTreeMode) => updateSettings({ changesTreeMode })}
+          onSelectFile={(path, staged) => void selectFile(path, staged)}
+          onStageFile={(path) => void stageFile(path)}
+          onUnstageFile={(path) => void unstageFile(path)}
+          onStageFolder={(paths) => void stageFolder(paths)}
+          onUnstageFolder={(paths) => void unstageFolder(paths)}
+          onStageAll={() => void stageAll()}
+          onUnstageAll={() => void unstageAll()}
+          onDiscardAll={() => confirmDiscardAll("Discard all unstaged tracked changes and delete untracked files?")}
+          onDiscardFile={(path, isUntracked) => confirmDiscardFile(path, isUntracked)}
+          onUntrackAndIgnore={(path) => void untrackAndIgnore(path)}
+          onPurgeFromHistory={(path) => promptPurgePath(path)}
         />
       </div>
       <CommitPanel
-        stagedCount={repo.status.filter((e) => e.isStaged).length}
-        mutating={repo.mutating}
-        error={repo.commitError}
-        onCommit={(commit) => repo.commit(commit)}
-        onUndoLastCommit={canUndo ? () => confirmUndoLastCommit(state, repo) : null}
+        stagedCount={entries.filter((e) => e.isStaged).length}
+        mutating={mutating}
+        error={commitError}
+        onCommit={(c) => commit(c)}
+        onUndoLastCommit={canUndo ? () => confirmUndoLastCommit() : null}
       />
     </>
   );

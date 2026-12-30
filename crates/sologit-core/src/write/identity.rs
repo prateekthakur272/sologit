@@ -53,7 +53,11 @@ pub async fn apply_repo_identity(
         run_git(workdir, &["config", "--local", "core.sshCommand", &cmd]).await?;
     } else {
         // Best-effort unset local sshCommand if switching back to a profile without one.
-        let _ = run_git(workdir, &["config", "--local", "--unset", "core.sshCommand"]).await;
+        let _ = run_git(
+            workdir,
+            &["config", "--local", "--unset", "core.sshCommand"],
+        )
+        .await;
     }
 
     Ok(())

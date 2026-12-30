@@ -1,16 +1,16 @@
 .toast {
   position: absolute;
-  right: 14px;
-  bottom: 32px;
+  right: 16px;
+  bottom: 38px;
   z-index: 50;
   min-width: 300px;
   max-width: 420px;
   display: flex;
   overflow: hidden;
-  border-radius: 4px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  box-shadow: var(--toast-shadow);
+  border-radius: 12px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+  box-shadow: var(--shadow2);
   animation: toast-in 160ms cubic-bezier(0.33, 1, 0.68, 1);
 }
 
@@ -21,7 +21,7 @@
 
 .header {
   gap: 8px;
-  padding: 9px 6px 9px 10px;
+  padding: 10px 8px 10px 12px;
   align-items: flex-start;
 }
 
@@ -30,16 +30,16 @@
 }
 
 .message {
-  font-size: calc(12px * var(--ts));
+  font-size: calc(12.5px * var(--ts));
   line-height: 1.35;
   -webkit-line-clamp: 4;
-  letter-spacing: 0.25px;
+  letter-spacing: 0.1px;
 }
 
 .actions {
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 6px;
-  padding: 6px 10px 8px;
-  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  padding: 6px 12px 10px;
+  border-top: 1px solid var(--outline-variant);
 }

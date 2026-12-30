@@ -4,33 +4,29 @@ import type { LargeFileEntryDto } from "@/ipc/git";
 import { Btn } from "@/shared/components/buttons";
 import { ModalBox } from "@/shared/components/layout";
 import { T } from "@/shared/components/text";
-import { useAppState, useRepo } from "@/state/context";
+import { useRepoStore } from "@/state/repoStore";
+import { useUiStore } from "@/state/uiStore";
 import { LargeFileRow } from "./LargeFileRow";
 import styles from "./LargeFilesDialog.module.css";
 
 export function LargeFilesDialog() {
-  const state = useAppState();
-  const repo = useRepo();
+  const closeModal = useUiStore((s) => s.closeModal);
+  const findLargeFiles = useRepoStore((s) => s.findLargeFiles);
   const [entries, setEntries] = useState<LargeFileEntryDto[] | null>(null);
   useEffect(() => {
     let live = true;
-    void repo.findLargeFiles(25).then((l) => live && setEntries(l));
+    void findLargeFiles(25).then((l) => live && setEntries(l));
     return () => {
       live = false;
     };
-  }, [repo]);
+  }, [findLargeFiles]);
   const note = (text: string) => (
     <div className={styles.note}>
       <T text={text} color="var(--muted)" align="center" />
     </div>
   );
   return (
-    <ModalBox
-      title="Largest Files in History"
-      onClose={() => state.closeModal()}
-      width={560}
-      actions={<Btn label="Close" onClick={() => state.closeModal()} />}
-    >
+    <ModalBox title="Largest Files in History" onClose={closeModal} width={560} actions={<Btn label="Close" onClick={closeModal} />}>
       {entries === null ? (
         note("Scanning repository history…")
       ) : !entries.length ? (
@@ -42,8 +38,8 @@ export function LargeFilesDialog() {
               key={entry.oid + entry.path}
               entry={entry}
               onPurge={() => {
-                state.closeModal();
-                promptPurgePath(state, repo, entry.path);
+                closeModal();
+                promptPurgePath(entry.path);
               }}
             />
           ))}

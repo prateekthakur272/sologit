@@ -4,18 +4,18 @@ import { Spacer } from "@/shared/components/surfaces";
 import { T } from "@/shared/components/text";
 import { AppConfig, AppMetadata } from "@/shared/lib/config";
 import { Ic, Ico } from "@/shared/theme/icons";
-import { useAppState } from "@/state/context";
+import { useUiStore } from "@/state/uiStore";
 import { cx } from "@/shared/lib/css";
 import styles from "./AboutDialog.module.css";
 
 export function AboutDialog() {
-  const state = useAppState();
+  const closeModal = useUiStore((s) => s.closeModal);
   return (
     <ModalBox
       title={`About ${AppConfig.NAME}`}
-      onClose={() => state.closeModal()}
+      onClose={closeModal}
       width={440}
-      actions={<Btn label="Close" onClick={() => state.closeModal()} primary />}
+      actions={<Btn label="Close" onClick={closeModal} primary />}
     >
       <div className={cx("col", styles.body)}>
         <Ico icon={Ic.logo} tint="var(--accent)" size={56} />

@@ -2,20 +2,21 @@ import type { MouseEvent } from "react";
 import { applyProfile } from "@/features/actions/profiles";
 import { PopupRow, rectOf, showAnchoredPopup } from "@/shared/components/popup";
 import { T } from "@/shared/components/text";
-import { useAppState, useRepo } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
+import { useUiStore } from "@/state/uiStore";
 
 /** Opens the list of profiles beside the clicked element and applies the one picked. */
 export function useProfileSwitcher() {
-  const state = useAppState();
-  const repo = useRepo();
-  const manage = () => state.openPreferences("Profiles");
-  const switchProfile = async (e: MouseEvent) => {
-    if (!state.profiles.length) return manage();
+  return async (e: MouseEvent) => {
+    const profiles = useAppStore.getState().profiles;
+    const ui = useUiStore.getState();
+    const manage = () => ui.openPreferences("Profiles");
+    if (!profiles.length) return manage();
     const picked = await showAnchoredPopup<string>({
       anchor: rectOf(e.currentTarget),
       builder: (close) => (
         <>
-          {state.profiles.map((p) => (
+          {profiles.map((p) => (
             <PopupRow key={p.id} onClick={() => close(p.id)}>
               <div className="col">
                 <T text={p.label} size={12} weight={600} />
@@ -30,10 +31,8 @@ export function useProfileSwitcher() {
       ),
     });
     if (picked === "__manage__") return manage();
-    const prof = state.profiles.find((p) => p.id === picked);
+    const prof = profiles.find((p) => p.id === picked);
     if (!prof) return;
-    if (await applyProfile(state, repo, prof)) state.showToast(`Applied profile "${prof.label}" to repo`);
+    if (await applyProfile(prof)) ui.showToast(`Applied profile "${prof.label}" to repo`);
   };
-
-  return switchProfile;
 }

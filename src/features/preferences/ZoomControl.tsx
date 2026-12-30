@@ -1,24 +1,40 @@
-import { Btn } from "@/shared/components/buttons";
 import { Clickable } from "@/shared/components/modifiers";
 import { T } from "@/shared/components/text";
-import type { AppState } from "@/state/appState";
 import { cx } from "@/shared/lib/css";
+import { useAppStore } from "@/state/appStore";
 import styles from "./ZoomControl.module.css";
 
-/** Steps the interface size up and down, shown as a percentage of the default. */
-export function ZoomControl({ state }: { state: AppState }) {
-  const { fontSize } = state.settings;
+/** Connected stepper for the interface size, shown as a percentage of the default. */
+export function ZoomControl() {
+  const fontSize = useAppStore((s) => s.settings.fontSize);
+  const zoom = useAppStore((s) => s.zoom);
   return (
     <div className={cx("row shrink0", styles.controls)}>
-      <Btn label="−" onClick={() => state.zoom(-1)} enabled={fontSize > 10} />
-      <div className={styles.percent}>
-        <T text={`${Math.trunc((fontSize * 100) / 13)}%`} mono weight={600} softWrap={false} />
+      <div className={cx("row", styles.stepper)}>
+        <button
+          type="button"
+          className={styles.step}
+          disabled={fontSize <= 10}
+          onClick={() => zoom(-1)}
+          aria-label="Decrease interface size"
+        >
+          −
+        </button>
+        <span className={styles.percent}>{Math.trunc((fontSize * 100) / 13)}%</span>
+        <button
+          type="button"
+          className={styles.step}
+          disabled={fontSize >= 20}
+          onClick={() => zoom(1)}
+          aria-label="Increase interface size"
+        >
+          +
+        </button>
       </div>
-      <Btn label="+" onClick={() => state.zoom(1)} enabled={fontSize < 20} />
       {fontSize !== 13 && (
-        <Clickable onClick={() => state.zoom(0)} pointer>
+        <Clickable onClick={() => zoom(0)} pointer>
           <div className={styles.reset}>
-            <T text="Reset" color="var(--accent)" size={12} />
+            <T text="Reset" color="var(--primary)" size={12} />
           </div>
         </Clickable>
       )}

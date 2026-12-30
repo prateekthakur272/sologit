@@ -2,21 +2,29 @@ import { buildMenus } from "@/features/menu/menus";
 import { type MenuOverlay } from "@/shared/components/popup";
 import { T } from "@/shared/components/text";
 import { AppConfig } from "@/shared/lib/config";
+import { cssVars, cx } from "@/shared/lib/css";
 import { Ic, Ico } from "@/shared/theme/icons";
 import { alpha } from "@/shared/theme/theme";
-import { useAppState, useRepo } from "@/state/context";
+import { useAppStore } from "@/state/appStore";
+import { useRepoStore } from "@/state/repoStore";
 import { TitleMenus } from "./TitleMenus";
 import { TitleBarDrag, type WindowChrome, WindowControls } from "./WindowChrome";
-import { cx, cssVars } from "@/shared/lib/css";
 import styles from "./TitleBar.module.css";
 
 export const TITLE_BAR_HEIGHT = 30;
 
 export function TitleBar({ chrome, overlay }: { chrome: WindowChrome; overlay: MenuOverlay }) {
-  const state = useAppState();
-  const repo = useRepo();
-  const info = repo.snapshot?.info;
-  const title = info ? `${AppConfig.NAME} — ${info.name}` : `${AppConfig.NAME} — a desktop Git client`;
+  // Subscribe narrowly to values that affect the rendered title bar & menu labels.
+  const repoName = useRepoStore((s) => s.snapshot?.info.name ?? null);
+  useRepoStore((s) => s.centerTab);
+  useRepoStore((s) => s.mutating);
+  useRepoStore((s) => s.conflictedFiles.length);
+  useRepoStore((s) => s.stashes.length);
+  useAppStore((s) => s.activeRepoPath);
+  useAppStore((s) => s.sidebarVisible);
+  useAppStore((s) => s.settings);
+
+  const title = repoName ? `${AppConfig.NAME} — ${repoName}` : `${AppConfig.NAME} — a desktop Git client`;
   const onAccent = "var(--on-title)";
   return (
     <TitleBarDrag className={styles.bar} style={cssVars({ "--height": `${TITLE_BAR_HEIGHT}px` })}>
@@ -25,11 +33,7 @@ export function TitleBar({ chrome, overlay }: { chrome: WindowChrome; overlay: M
         {chrome.inlineMenus && (
           <>
             <Ico icon={Ic.logo} tint={onAccent} size={16} />
-            <TitleMenus
-              menus={buildMenus(state, repo, { isMac: false, quit: chrome.onQuit, minimize: chrome.onMinimize })}
-              tm={state.titleMenu}
-              overlay={overlay}
-            />
+            <TitleMenus menus={buildMenus({ isMac: false, quit: chrome.onQuit, minimize: chrome.onMinimize })} overlay={overlay} />
           </>
         )}
         <div className="grow" />
