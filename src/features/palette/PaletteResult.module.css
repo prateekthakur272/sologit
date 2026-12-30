@@ -1,0 +1,23 @@
+.row {
+  gap: 10px;
+  padding: 7px 14px;
+}
+.row.active {
+  background: var(--selected);
+}
+
+.badge {
+  width: 44px;
+}
+
+.title {
+  min-width: 0;
+}
+.title.shared {
+  max-width: calc((100% - 64px) / 2);
+}
+
+.sub {
+  min-width: 0;
+  max-width: calc((100% - 64px) / 2);
+}

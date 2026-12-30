@@ -1,0 +1,23 @@
+.row {
+  height: 32px;
+  flex: none;
+  padding: 0 12px;
+  gap: 7px;
+}
+
+.name {
+  font-family: var(--mono);
+  font-size: calc(12px * var(--ts));
+  font-weight: 400;
+  color: var(--text);
+}
+.name.current {
+  font-weight: 600;
+}
+.name.remote {
+  color: var(--muted);
+}
+
+.actions {
+  gap: 1px;
+}

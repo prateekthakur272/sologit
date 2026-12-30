@@ -1,0 +1,8 @@
+.command {
+  align-self: stretch;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}

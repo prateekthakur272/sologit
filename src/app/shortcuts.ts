@@ -1,39 +1,39 @@
-import { AppMenus } from "@/features/menu/menus";
+import { openRepository } from "@/features/actions/repository";
+import { hasRepo } from "@/features/actions/report";
 import type { AppState } from "@/state/appState";
 import type { RepoController } from "@/state/repoController";
 
+const TAB_KEYS: Record<string, string> = { "1": "Changes", "2": "History", "3": "Stashes", "4": "Conflicts", "5": "Reflog" };
+
 /** Handles the app-wide shortcuts. Returns true when the key was consumed. */
-export function handleKey(state: AppState, e: KeyboardEvent, repo?: RepoController): boolean {
+export function handleKey(state: AppState, e: KeyboardEvent, repo: RepoController): boolean {
   if (e.key === "Escape" && state.titleMenu.open !== null) {
     state.titleMenu.close();
     return true;
   }
   if (!e.metaKey && !e.ctrlKey) return false;
   const k = e.key.toLowerCase();
-  const open = !!repo && repo.activePath !== null;
+  const loaded = hasRepo(repo);
 
   // ⇧⌘P is Push (a menu shortcut), so only the unshifted P opens the palette.
   if (k === "k" || (k === "p" && !e.shiftKey)) {
-    state.modal = state.modal?.kind === "palette" ? null : { kind: "palette" };
+    state.togglePalette();
     return true;
   }
   if (k === "b") {
-    state.sidebarVisible = !state.sidebarVisible;
+    state.toggleSidebar();
     return true;
   }
-  if (k === "r" && open) {
+  if (k === "r" && loaded) {
     void repo.refresh();
     return true;
   }
-  if (open) {
-    const tab = ({ "1": "Changes", "2": "History", "3": "Stashes", "4": "Conflicts", "5": "Reflog" } as Record<string, string>)[k];
-    if (tab) {
-      repo.setCenterTab(tab);
-      return true;
-    }
+  if (loaded && TAB_KEYS[k]) {
+    repo.setCenterTab(TAB_KEYS[k]);
+    return true;
   }
   if (k === "o") {
-    void AppMenus.openRepo(state);
+    void openRepository(state);
     return true;
   }
   if (k === "w") {
@@ -43,7 +43,7 @@ export function handleKey(state: AppState, e: KeyboardEvent, repo?: RepoControll
     return true;
   }
   if (k === ",") {
-    state.modal = { kind: "settings" };
+    state.openPreferences();
     return true;
   }
   if (k === "=" || k === "+") return (state.zoom(1), true);

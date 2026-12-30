@@ -1,0 +1,19 @@
+.track {
+  width: 38px;
+  height: 22px;
+  padding: 3px;
+  justify-content: flex-start;
+  border-radius: 11px;
+  background: var(--border);
+}
+.track.on {
+  justify-content: flex-end;
+  background: var(--accent);
+}
+
+.knob {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+}

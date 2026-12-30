@@ -1,4 +1,14 @@
-import type { CommitFileEntryDto, CommitGraphPageDto, ConflictFileDto, DiffResultDto, ReflogEntryDto, RepoIdentityDto, RepoSnapshotDto, SignatureInfoDto, StashEntryDto, StatusEntryDto } from "@/ipc/git";
+import type {
+  CommitFileEntryDto,
+  CommitGraphPageDto,
+  ConflictFileDto,
+  DiffResultDto,
+  RepoIdentityDto,
+  RepoSnapshotDto,
+  SignatureInfoDto,
+  StashEntryDto,
+  StatusEntryDto,
+} from "@/ipc/git";
 import { Notifier } from "@/shared/lib/store";
 
 import * as git from "@/ipc/git";
@@ -18,7 +28,6 @@ export class RepoController extends Notifier {
   snapshot: RepoSnapshotDto | null = null;
   status: StatusEntryDto[] = [];
   stashes: StashEntryDto[] = [];
-  reflog: ReflogEntryDto[] = [];
   conflictedFiles: string[] = [];
   identity: RepoIdentityDto | null = null;
   selectedConflictFile: ConflictFileDto | null = null;
@@ -75,7 +84,6 @@ export class RepoController extends Notifier {
       const st = await git.loadStatus(path);
       this.status = st;
       this.stashes = await git.listStashes(path);
-      this.reflog = await git.loadReflog(path, 100);
       this.identity = await git.readRepoIdentity(path);
       const cf = await git.loadConflictedFiles(path);
       this.conflictedFiles = cf;
@@ -107,14 +115,12 @@ export class RepoController extends Notifier {
       const snap = await git.openRepo(path);
       const st = await git.loadStatus(path);
       const sh = await git.listStashes(path);
-      const rl = await git.loadReflog(path, 100);
       const id = await git.readRepoIdentity(path);
       const cf = await git.loadConflictedFiles(path);
       const gr = await git.loadCommitGraph(path, 250, 0);
       this.snapshot = snap;
       this.status = st;
       this.stashes = sh;
-      this.reflog = rl;
       this.identity = id;
       this.conflictedFiles = cf;
       if (cf.length) {
@@ -369,8 +375,7 @@ export class RepoController extends Notifier {
     return this.attempt((r) => git.undoLastCommit(r));
   };
 
-  mergeBranch = (name: string) =>
-    this.mutate(async (r) => (await git.mergeBranch(r, name)) || `Merged ${name}`, null);
+  mergeBranch = (name: string) => this.mutate(async (r) => (await git.mergeBranch(r, name)) || `Merged ${name}`, null);
   mergeSquash = (name: string) => this.mutate((r) => git.mergeSquash(r, name), null, { refreshOnError: true });
   cherryPickCommit = (id: string) => this.attempt((r) => git.cherryPickCommit(r, id));
   revertCommit = (id: string) => this.attempt((r) => git.revertCommit(r, id));
@@ -386,8 +391,7 @@ export class RepoController extends Notifier {
   applyStash = (ref: string) => this.attempt((r) => git.applyStash(r, ref));
   popStash = (ref: string) => this.attempt((r) => git.popStash(r, ref));
   dropStash = (ref: string) => this.attempt((r) => git.dropStash(r, ref));
-  stashToBranch = (branch: string, ref: string) =>
-    this.attempt((r) => git.stashToBranch(r, branch, ref), { refreshOnError: true });
+  stashToBranch = (branch: string, ref: string) => this.attempt((r) => git.stashToBranch(r, branch, ref), { refreshOnError: true });
 
   fetch = () => this.mutate((r) => git.fetchRemote(r, null), null, { status: "Fetching…" });
   pull = () => this.mutate((r) => git.pullRemote(r), null, { status: "Pulling…" });

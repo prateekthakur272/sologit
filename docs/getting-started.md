@@ -13,7 +13,7 @@ When no repository is open, the welcome screen offers three actions:
 
 ![SoloGit welcome screen](screenshots/welcome-dark.png)
 
-1. **Open Repository** (`⌘/Ctrl+O`): choose any existing Git repository folder on disk. SoloGit discovers the repository root safely using `gix` and remembers it in your **Repositories** sidebar list.
+1. **Open Repository** (`⌘/Ctrl+O`): choose any existing Git repository folder on disk. SoloGit discovers the repository root safely using `gix` and remembers it in the **Current Repository** list.
 2. **Init Repo**: pick a folder and run `git init` to start a new repository.
 3. **Clone Repo**: enter an HTTPS or SSH repository URL, pick a destination folder, and SoloGit clones it and opens it immediately.
 

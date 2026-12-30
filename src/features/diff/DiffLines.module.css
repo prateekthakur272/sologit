@@ -1,0 +1,17 @@
+.lines {
+  cursor: text;
+}
+
+.hunk {
+  padding: 3px 10px;
+  background: var(--panel);
+}
+
+.lazyPair {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 22px;
+}
+.lazyLine {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 19px;
+}

@@ -28,13 +28,13 @@ Step-by-step guide for day-to-day work in SoloGit.
 
 ## Working with branches
 
-- Click **`+`** next to **BRANCHES** in the left sidebar to create and switch to a new branch.
+- Open **Current Branch** in the top bar and click **New Branch** to create and switch to a new branch.
 - Click any local branch row to switch to it.
 - Hover a non-current local branch and click the **Merge** icon to merge it into your current branch (`--no-edit`), or the **Trash** icon to delete it.
 
 ## Working with stashes
 
-- Click **`+`** next to **STASHES** to save current tracked and untracked changes with a message.
+- In the **Stashes** tab, click **New Stash** to save current tracked and untracked changes with a message.
 - Click any stash row to preview its diff (`git stash show -p`) in the right pane.
 - Hover a stash row to **Apply** (keep on stack), **Pop** (apply and remove), or **Drop** (delete permanently).
 
@@ -46,16 +46,16 @@ Step-by-step guide for day-to-day work in SoloGit.
 
 ## Inspecting commit history
 
-- Switch to the **Graph** tab to browse the virtualized commit graph.
-- Click any commit to view its changed files in the **COMMIT FILES** strip above the diff viewer and its GPG/SSH signature status badge.
-- Click a file in **COMMIT FILES** to inspect that file's diff.
-- Use **Cherry-pick** or **Revert** links in the **COMMIT FILES** header.
+- Switch to the **History** tab to browse the virtualized commit graph.
+- Click any commit to view its changed files in the **FILES** strip above the diff viewer and its GPG/SSH signature status badge.
+- Click a file in **FILES** to inspect that file's diff.
+- Use the **Cherry-pick** or **Revert** buttons below the file list.
 - Scroll to the bottom and click **Load more commits** if additional history exists.
 
 ![SoloGit Commit Graph and Side-by-Side Diff](screenshots/commit-graph.png)
 
 ## Worktrees
 
-- Click any worktree under **WORKTREES** in the sidebar to open it.
-- Click **`+`** to attach a new linked worktree for an existing branch.
+- Click any tab in the **WORKTREES** bar to open that worktree.
+- Click **Worktree** at the end of the bar to attach a new linked worktree for an existing branch.
 - Hover a non-main worktree and click the **Trash** icon to remove it.

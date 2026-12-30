@@ -1,0 +1,19 @@
+.number {
+  width: var(--width);
+  margin-right: var(--gap);
+  text-align: right;
+  font-family: var(--mono);
+  font-size: calc(11px * var(--ts));
+  color: var(--muted);
+}
+.code {
+  font-family: var(--mono);
+  font-size: calc(12px * var(--ts));
+  tab-size: 4;
+}
+.added {
+  background: var(--diff-add);
+}
+.deleted {
+  background: var(--diff-del);
+}

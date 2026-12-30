@@ -1,16 +1,17 @@
 /** The menu bar drawn inside the title bar (Windows / Linux), from the same data the native macOS bar uses. */
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { type MenuEntry, type MenuSpec, shortcutLabel } from "@/features/menu/menus";
-import { Clickable, useHover } from "@/shared/components/modifiers";
+import { type MenuEntry, type MenuSpec, shortcutLabel } from "@/features/menu/types";
+import { Clickable } from "@/shared/components/modifiers";
 import { type MenuOverlay, rectOf } from "@/shared/components/popup";
 import { T } from "@/shared/components/text";
 import { useListen } from "@/shared/lib/store";
 import { Ic, Ico } from "@/shared/theme/icons";
 import { alpha } from "@/shared/theme/theme";
 import type { TitleMenuState } from "@/state/appState";
+import { cx } from "@/shared/lib/css";
+import styles from "./TitleMenus.module.css";
 
 function Item({ e, indent, tm }: { e: Extract<MenuEntry, { type: "item" }>; indent: boolean; tm: TitleMenuState }) {
-  const [hov, bind] = useHover();
   return (
     <Clickable
       onClick={() => {
@@ -19,8 +20,8 @@ function Item({ e, indent, tm }: { e: Extract<MenuEntry, { type: "item" }>; inde
       }}
       enabled={e.enabled}
     >
-      <div {...bind} className="row" style={{ height: 28, padding: "0 12px", gap: 8, background: hov && e.enabled ? alpha("var(--accent)", 0.14) : "transparent" }}>
-        <div className="row shrink0" style={{ width: indent ? 30 : 16, justifyContent: "flex-end" }}>
+      <div className={cx("row", styles.item, e.enabled && styles.enabled)}>
+        <div className={cx("row shrink0", styles.check, indent && styles.indent)}>
           {e.checked && <Ico icon={Ic.check} tint="var(--accent)" size={14} />}
         </div>
         <div className="grow">
@@ -34,11 +35,11 @@ function Item({ e, indent, tm }: { e: Extract<MenuEntry, { type: "item" }>; inde
 
 function entries(items: MenuEntry[], indent: boolean, tm: TitleMenuState): React.ReactNode[] {
   return items.map((e, i) => {
-    if (e.type === "separator") return <div key={i} style={{ height: 1, margin: "3px 0", background: "var(--border)" }} />;
+    if (e.type === "separator") return <div key={i} className={styles.separator} />;
     if (e.type === "submenu") {
       return (
         <div key={i}>
-          <div style={{ padding: "6px 0 2px 14px" }}>
+          <div className={styles.submenuLabel}>
             <T text={e.label.toUpperCase()} color="var(--muted)" size={10} weight={600} />
           </div>
           {entries(e.items, true, tm)}
@@ -55,7 +56,7 @@ function MenuPanel({ menu, tm }: { menu: MenuSpec; tm: TitleMenuState }) {
     tm.panel = rectOf(ref.current!);
   });
   return (
-    <div ref={ref} style={{ width: 300, maxHeight: "calc(100vh - 40px)", overflowY: "auto", padding: "4px 0", borderRadius: 8, background: "var(--panel)", border: "1px solid var(--border)", boxShadow: "0 8px 24px rgb(0 0 0 / 0.45)" }}>
+    <div ref={ref} className={styles.panel}>
       {entries(menu.items, false, tm)}
     </div>
   );
@@ -96,18 +97,15 @@ export function TitleMenus({ menus, tm, overlay }: { menus: MenuSpec[]; tm: Titl
 }
 
 function TitleButton({ label, tm, setRef }: { label: string; tm: TitleMenuState; setRef: (el: HTMLDivElement | null) => void }) {
-  const [hov, bind] = useHover();
   const on = tm.open === label;
   return (
     <Clickable onClick={() => (tm.open = on ? null : label)} radius={4}>
       <div
         ref={setRef}
-        {...bind}
         onMouseEnter={() => {
-          bind.onMouseEnter();
           if (tm.open !== null && tm.open !== label) tm.open = label;
         }}
-        style={{ padding: "4px 9px", borderRadius: 4, background: on || hov ? "var(--hover)" : "transparent" }}
+        className={cx(styles.title, on && styles.open)}
       >
         <T text={label} size={12} weight={on ? 600 : undefined} softWrap={false} />
       </div>

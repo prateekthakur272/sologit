@@ -1,0 +1,12 @@
+.header {
+  height: 40px;
+  padding: 0 12px;
+}
+
+.scroll {
+  overflow-y: auto;
+}
+
+.list {
+  padding: 6px 0;
+}

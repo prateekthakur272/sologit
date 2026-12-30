@@ -1,5 +1,3 @@
-
-
 import AccountTreeSvg from "@material-design-icons/svg/round/account_tree.svg?raw";
 import CloseSvg from "@material-design-icons/svg/round/close.svg?raw";
 import AddSvg from "@material-design-icons/svg/round/add.svg?raw";
@@ -63,6 +61,8 @@ import FavoriteSvg from "@material-design-icons/svg/round/favorite.svg?raw";
 import ArrowOutwardSvg from "@material-design-icons/svg/round/arrow_outward.svg?raw";
 import CropSquareSvg from "@material-design-icons/svg/round/crop_square.svg?raw";
 import FilterNoneSvg from "@material-design-icons/svg/round/filter_none.svg?raw";
+import { cx } from "@/shared/lib/css";
+import styles from "./icons.module.css";
 
 /** Path markup of an SVG file, without its <svg> wrapper. */
 const body = (svg: string) => svg.slice(svg.indexOf(">") + 1, svg.lastIndexOf("</svg>"));
@@ -145,7 +145,17 @@ export const Ic = {
 export type IconData = string;
 
 /** A tinted icon of fixed `size` (default tint: the palette's muted colour). */
-export function Ico({ icon, tint = "var(--muted)", size = 16 }: { icon: IconData; tint?: string; size?: number }) {
+export function Ico({
+  icon,
+  tint = "var(--muted)",
+  size = 16,
+  className,
+}: {
+  icon: IconData;
+  tint?: string;
+  size?: number;
+  className?: string;
+}) {
   return (
     <svg
       width={size}
@@ -153,7 +163,7 @@ export function Ico({ icon, tint = "var(--muted)", size = 16 }: { icon: IconData
       viewBox="0 0 24 24"
       fill={tint}
       aria-hidden="true"
-      style={{ flex: "none", display: "block" }}
+      className={cx(styles.icon, className)}
       dangerouslySetInnerHTML={{ __html: icon }}
     />
   );

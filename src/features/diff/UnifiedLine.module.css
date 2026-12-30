@@ -1,0 +1,21 @@
+.line {
+  align-items: flex-start;
+  padding: 1px 8px;
+}
+
+.prefix {
+  white-space: pre;
+  margin-right: 4px;
+  color: var(--text);
+}
+.prefix.added {
+  color: var(--ok);
+}
+.prefix.deleted {
+  color: var(--err);
+}
+
+.content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

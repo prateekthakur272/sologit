@@ -1,0 +1,22 @@
+.bar {
+  height: 48px;
+}
+
+.logo {
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.name {
+  margin-left: 8px;
+  margin-right: 12px;
+}
+
+.status {
+  margin-right: 10px;
+  max-width: 240px;
+}

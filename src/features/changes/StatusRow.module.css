@@ -1,0 +1,33 @@
+.row {
+  height: 32px;
+  gap: 8px;
+  padding: 0 8px 0 var(--indent);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 32px;
+}
+
+.badge {
+  width: 18px;
+  height: 18px;
+  justify-content: center;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--status) 18%, transparent);
+}
+
+.badgeText {
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--ts));
+  font-weight: 700;
+  color: var(--status);
+  line-height: 1;
+}
+
+.nonUtf8 {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+.actions {
+  gap: 2px;
+}

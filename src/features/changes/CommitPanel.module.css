@@ -1,0 +1,10 @@
+.panel {
+  gap: 8px;
+  padding: 10px;
+  background: var(--panel);
+  box-shadow: inset 0 1px 0 var(--border);
+}
+
+.actions {
+  gap: 8px;
+}

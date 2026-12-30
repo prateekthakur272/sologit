@@ -1,0 +1,55 @@
+.button {
+  height: 48px;
+  min-width: 175px;
+  padding: 0 14px;
+  gap: 10px;
+  cursor: pointer;
+}
+.button:hover {
+  background: var(--hover);
+}
+.button.busy {
+  cursor: default;
+}
+.button.dimmed {
+  opacity: 0.55;
+}
+
+.icon {
+  animation: none;
+}
+.icon.spin {
+  animation: spin 900ms linear infinite;
+}
+.icon.down {
+  animation: sync-down 900ms linear infinite;
+}
+.icon.up {
+  animation: sync-up 900ms linear infinite;
+}
+
+.text {
+  justify-content: center;
+}
+
+.label {
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-size: calc(12.5px * var(--ts));
+  color: var(--text);
+}
+.label.strong {
+  color: var(--accent);
+}
+
+.subtitle {
+  line-height: 1.2;
+  white-space: nowrap;
+  font-size: calc(10.5px * var(--ts));
+  font-weight: 400;
+  color: var(--muted);
+}
+.button:hover .glyph {
+  fill: var(--accent);
+}

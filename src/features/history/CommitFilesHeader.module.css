@@ -1,0 +1,44 @@
+.header {
+  padding: 8px 10px 7px;
+  gap: 4px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+
+.titleRow {
+  gap: 6px;
+}
+
+.commitId {
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--ts));
+  line-height: 1;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.signature {
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--ts));
+  line-height: 1;
+  color: var(--signature);
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--signature) 16%, transparent);
+}
+
+.subject {
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.filterRow {
+  gap: 6px;
+  margin-top: 2px;
+}

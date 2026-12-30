@@ -1,0 +1,59 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  align-self: stretch;
+  min-width: 0;
+}
+
+.intro {
+  gap: 12px;
+  align-self: stretch;
+}
+
+.logo {
+  width: 48px;
+  height: 48px;
+  justify-content: center;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+}
+
+.introText {
+  gap: 2px;
+}
+
+.git {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  align-self: stretch;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--field);
+  border: 1px solid color-mix(in srgb, var(--ok) 35%, transparent);
+}
+.git.missing {
+  border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+}
+
+.status {
+  gap: 8px;
+  align-self: stretch;
+}
+
+.commandRow {
+  gap: 6px;
+  align-self: stretch;
+}
+
+.command {
+  padding: 5px 8px;
+  border-radius: 5px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}

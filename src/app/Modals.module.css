@@ -1,0 +1,8 @@
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--top);
+  bottom: 0;
+  z-index: 20;
+}

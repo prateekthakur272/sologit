@@ -1,0 +1,18 @@
+/* Run-time values arrive as custom properties; see `T`. */
+.text {
+  color: var(--t-color);
+  font-size: calc(var(--t-size) * var(--ts));
+  line-height: calc(24px * var(--ts));
+}
+.weighted {
+  font-weight: var(--t-weight);
+}
+.mono {
+  font-family: var(--mono);
+}
+.aligned {
+  text-align: var(--t-align);
+}
+.clamped {
+  -webkit-line-clamp: var(--t-lines);
+}

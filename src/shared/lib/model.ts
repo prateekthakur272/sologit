@@ -1,5 +1,3 @@
-
-
 /** How the app chooses between the light and dark palettes. */
 export type ThemeMode = "system" | "light" | "dark";
 
@@ -47,7 +45,11 @@ export interface RepoRef {
   name: string;
 }
 
-export const basename = (path: string) => path.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || path;
+export const basename = (path: string) =>
+  path
+    .replace(/[\\/]+$/, "")
+    .split(/[\\/]/)
+    .pop() || path;
 
 export const dirname = (path: string) => {
   const i = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));

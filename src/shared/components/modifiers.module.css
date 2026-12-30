@@ -1,0 +1,6 @@
+.clickable {
+  border-radius: var(--radius, 0);
+}
+.pointer {
+  cursor: pointer;
+}

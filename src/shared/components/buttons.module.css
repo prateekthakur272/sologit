@@ -1,0 +1,89 @@
+.btn {
+  justify-content: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text);
+  background: var(--hover);
+  box-shadow: inset 0 0 0 1px var(--border);
+  transition:
+    transform 80ms,
+    background-color 100ms;
+}
+.btn:hover {
+  background: var(--selected);
+}
+.btn:not([aria-disabled="true"]):hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--muted) 60%, transparent);
+}
+.btn:not([aria-disabled="true"]):hover:active {
+  transform: scale(0.96);
+}
+.btn.danger {
+  color: var(--err);
+}
+.btn.primary,
+.btn.primary:not([aria-disabled="true"]):hover {
+  box-shadow: none;
+}
+.btn.primary {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+.btn.primary:hover {
+  background: color-mix(in srgb, var(--accent) 82%, #ffffff);
+}
+.btn[aria-disabled="true"] {
+  color: color-mix(in srgb, var(--text) 50%, transparent);
+  background: color-mix(in srgb, var(--hover) 40%, transparent);
+}
+.btn.danger[aria-disabled="true"] {
+  color: color-mix(in srgb, var(--err) 50%, transparent);
+}
+.btn.primary[aria-disabled="true"] {
+  color: color-mix(in srgb, var(--on-accent) 50%, transparent);
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.label {
+  font-size: calc(12px * var(--ts));
+  line-height: 1;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.primary .label {
+  font-weight: 600;
+}
+
+.iconBtn {
+  width: 26px;
+  height: 26px;
+  justify-content: center;
+  border-radius: 5px;
+}
+.iconBtn:hover {
+  background: var(--hover);
+}
+.iconBtn:hover svg {
+  fill: var(--text);
+}
+
+.box {
+  width: 16px;
+  height: 16px;
+  justify-content: center;
+  border-radius: 3px;
+  border: 1px solid var(--muted);
+}
+.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.labeledCheck {
+  align-self: flex-start;
+}
+.labeledCheckRow {
+  gap: 8px;
+  padding: 2px 0;
+}

@@ -1,5 +1,6 @@
-import type { CSSProperties, Ref } from "react";
-import { alpha, ts } from "@/shared/theme/theme";
+import type { Ref } from "react";
+import { cx } from "@/shared/lib/css";
+import styles from "./field.module.css";
 
 export interface FieldProps {
   value: string;
@@ -11,29 +12,27 @@ export interface FieldProps {
   onEnter?: () => void;
   inputRef?: Ref<HTMLInputElement>;
   autoFocus?: boolean;
-  style?: CSSProperties;
+  className?: string;
 }
 
 /** Single-line text field. */
-export function Field({ value, onChange, placeholder = "", mono, password, bordered = true, onEnter, inputRef, autoFocus, style }: FieldProps) {
+export function Field({
+  value,
+  onChange,
+  placeholder = "",
+  mono,
+  password,
+  bordered = true,
+  onEnter,
+  inputRef,
+  autoFocus,
+  className,
+}: FieldProps) {
   return (
-    <label
-      className="row"
-      style={{
-        minHeight: 28,
-        padding: "0 8px",
-        borderRadius: 5,
-        overflow: "hidden",
-        cursor: "text",
-        background: bordered ? "var(--field)" : "transparent",
-        boxShadow: bordered ? "inset 0 0 0 1px var(--border)" : undefined,
-        alignSelf: "stretch",
-        ...style,
-      }}
-    >
+    <label className={cx("row", styles.field, bordered && styles.bordered, className)}>
       <input
         ref={inputRef}
-        className="field-input"
+        className={cx("field-input", styles.input, mono && styles.mono)}
         type={password ? "password" : "text"}
         value={value}
         placeholder={placeholder}
@@ -49,16 +48,6 @@ export function Field({ value, onChange, placeholder = "", mono, password, borde
             e.stopPropagation();
             onEnter();
           }
-        }}
-        style={{
-          width: "100%",
-          minWidth: 0,
-          color: "var(--text)",
-          fontSize: ts(13),
-          lineHeight: ts(18),
-          letterSpacing: 0.5,
-          fontFamily: mono ? "var(--mono)" : undefined,
-          ["--placeholder" as string]: alpha("var(--muted)", 0.7),
         }}
       />
     </label>

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import { Ic, Ico, type IconData } from "@/shared/theme/icons";
-import { alpha, ts } from "@/shared/theme/theme";
+import { cx } from "@/shared/lib/css";
 import { Barrier, layers, Positioned } from "./popup";
+import styles from "./contextMenu.module.css";
 
 /** A menu entry; a missing `label` is a divider. A non-empty `submenu` cascades. */
 export interface MenuItem {
@@ -41,7 +42,13 @@ function placeMenu(at: Point, anchorWidth: number) {
   };
 }
 
-function Row({ item, gutter, forceHover, onHover, onClick }: {
+function Row({
+  item,
+  gutter,
+  forceHover,
+  onHover,
+  onClick,
+}: {
   item: MenuItem;
   gutter: boolean;
   forceHover: boolean;
@@ -50,48 +57,40 @@ function Row({ item, gutter, forceHover, onHover, onClick }: {
 }) {
   const [hov, setHov] = useState(false);
   const active = hov || forceHover;
-  const textColor = item.danger ? "var(--err)" : "var(--text)";
   return (
     <div
       role="menuitem"
-      className="row"
+      className={cx("row", styles.item, item.danger && styles.danger, active && styles.active)}
       onMouseEnter={(e) => {
         setHov(true);
         onHover(e.currentTarget.getBoundingClientRect());
       }}
       onMouseLeave={() => setHov(false)}
       onClick={(e) => onClick(e.currentTarget.getBoundingClientRect())}
-      style={{
-        height: 28,
-        margin: "1px 0",
-        padding: "0 8px",
-        borderRadius: 5,
-        cursor: "pointer",
-        background: active ? (item.danger ? alpha("var(--err)", 0.15) : "var(--hover)") : "transparent",
-      }}
     >
       {gutter && (
-        <div className="shrink0" style={{ width: 18, marginRight: 8 }}>
+        <div className={cx("shrink0", styles.gutter)}>
           {item.icon && <Ico icon={item.icon} size={13.5} tint={item.danger ? "var(--err)" : active ? "var(--accent)" : "var(--muted)"} />}
         </div>
       )}
-      <span className="grow" style={{ fontSize: ts(12.5), lineHeight: 1.25, color: textColor, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {item.label}
-      </span>
+      <span className={cx("grow", styles.label)}>{item.label}</span>
       {hasSubmenu(item) ? (
-        <div style={{ marginLeft: 14 }}>
+        <div className={styles.trailing}>
           <Ico icon={Ic.chevronRight} size={14} />
         </div>
       ) : item.shortcut ? (
-        <span style={{ marginLeft: 14, padding: "1.5px 4px", borderRadius: 3, background: "var(--field)", fontFamily: "var(--mono)", fontSize: ts(10), lineHeight: 1, color: "var(--muted)" }}>
-          {item.shortcut}
-        </span>
+        <span className={styles.shortcut}>{item.shortcut}</span>
       ) : null}
     </div>
   );
 }
 
-function Card({ items, activeSub, onHover, onPick }: {
+function Card({
+  items,
+  activeSub,
+  onHover,
+  onPick,
+}: {
   items: MenuItem[];
   activeSub?: number | null;
   onHover: (i: number, r: DOMRect) => void;
@@ -99,25 +98,19 @@ function Card({ items, activeSub, onHover, onPick }: {
 }) {
   const gutter = items.some((i) => i.icon);
   return (
-    <div
-      role="menu"
-      style={{
-        minWidth: 170,
-        maxWidth: 280,
-        maxHeight: window.innerHeight - 24,
-        overflowY: "auto",
-        padding: "5px 4px",
-        borderRadius: 8,
-        background: "var(--panel)",
-        border: `1px solid ${alpha("var(--border)", 0.9)}`,
-        boxShadow: "var(--menu-shadow)",
-      }}
-    >
+    <div role="menu" className={styles.card}>
       {items.map((item, i) =>
         item.label === null ? (
-          <div key={i} style={{ height: 1, margin: "4px 4px", background: alpha("var(--border)", 0.6) }} />
+          <div key={i} className={styles.divider} />
         ) : (
-          <Row key={i} item={item} gutter={gutter} forceHover={activeSub === i} onHover={(r) => onHover(i, r)} onClick={(r) => onPick(item, r, i)} />
+          <Row
+            key={i}
+            item={item}
+            gutter={gutter}
+            forceHover={activeSub === i}
+            onHover={(r) => onHover(i, r)}
+            onClick={(r) => onPick(item, r, i)}
+          />
         ),
       )}
     </div>
@@ -126,8 +119,9 @@ function Card({ items, activeSub, onHover, onPick }: {
 
 function Menu({ items, at, onDone }: { items: MenuItem[]; at: Point; onDone: (action?: () => void) => void }) {
   const [sub, setSub] = useState<{ index: number; at: Point; width: number } | null>(null);
-  const openSub = (index: number, r: DOMRect) => setSub((s) => (s?.index === index ? s : { index, at: { x: r.right - 2, y: r.top - 5 }, width: r.width }));
-  const place = useCallback(placeMenu(at, 0), [at.x, at.y]);
+  const openSub = (index: number, r: DOMRect) =>
+    setSub((s) => (s?.index === index ? s : { index, at: { x: r.right - 2, y: r.top - 5 }, width: r.width }));
+  const place = useMemo(() => placeMenu({ x: at.x, y: at.y }, 0), [at.x, at.y]);
   const subItems = sub ? items[sub.index]?.submenu : undefined;
   return (
     <Barrier onDismiss={() => onDone()}>
@@ -167,7 +161,17 @@ export function showContextMenu(items: MenuItem[], at: Point, onClose?: () => vo
  * Declarative popup menu. Opens at `position` (window coordinates) when given, otherwise at the
  * top-left corner of the parent element.
  */
-export function ContextMenu({ open, onDismiss, items, position }: { open: boolean; onDismiss: () => void; items: MenuItem[]; position?: Point | null }) {
+export function ContextMenu({
+  open,
+  onDismiss,
+  items,
+  position,
+}: {
+  open: boolean;
+  onDismiss: () => void;
+  items: MenuItem[];
+  position?: Point | null;
+}) {
   const marker = useRef<HTMLSpanElement>(null);
   const showing = useRef<number | null>(null);
   useEffect(() => {
@@ -185,5 +189,5 @@ export function ContextMenu({ open, onDismiss, items, position }: { open: boolea
     },
     [],
   );
-  return <span ref={marker} style={{ display: "none" }} />;
+  return <span ref={marker} hidden />;
 }

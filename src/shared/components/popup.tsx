@@ -5,6 +5,8 @@ import { Ic, Ico } from "@/shared/theme/icons";
 import type { Rect } from "@/state/appState";
 import { Clickable } from "./modifiers";
 import { T } from "./text";
+import { cssVars, cx } from "@/shared/lib/css";
+import styles from "./popup.module.css";
 
 export type { Rect };
 
@@ -65,7 +67,7 @@ export function Barrier({ onDismiss, children }: { onDismiss: () => void; childr
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   return (
     <div
-      style={{ position: "fixed", inset: 0, zIndex: 40, animation: "fade-in 90ms ease-out" }}
+      className={styles.barrier}
       onMouseDown={(e) => {
         stop(e);
         if (e.target === e.currentTarget) dismiss.current();
@@ -83,7 +85,15 @@ export function Barrier({ onDismiss, children }: { onDismiss: () => void; childr
 }
 
 /** Measures its content, then places it with `place(width, height)`. */
-export function Positioned({ place, children, measureKey }: { place: (w: number, h: number) => { x: number; y: number }; children: ReactNode; measureKey?: unknown }) {
+export function Positioned({
+  place,
+  children,
+  measureKey,
+}: {
+  place: (w: number, h: number) => { x: number; y: number };
+  children: ReactNode;
+  measureKey?: unknown;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
@@ -98,7 +108,11 @@ export function Positioned({ place, children, measureKey }: { place: (w: number,
     return () => ro.disconnect();
   }, [measureKey, place]);
   return (
-    <div ref={ref} style={{ position: "fixed", left: pos?.x ?? 0, top: pos?.y ?? 0, visibility: pos ? "visible" : "hidden", width: "max-content" }}>
+    <div
+      ref={ref}
+      className={cx(styles.positioned, !pos && styles.measuring)}
+      style={cssVars({ "--x": `${pos?.x ?? 0}px`, "--y": `${pos?.y ?? 0}px` })}
+    >
       {children}
     </div>
   );
@@ -107,7 +121,13 @@ export function Positioned({ place, children, measureKey }: { place: (w: number,
 export type PopupBuilder<R> = (close: (value?: R) => void) => ReactNode;
 
 /** Opens a menu panel just below `anchor`. Resolves with the value passed to `close`. */
-export function showAnchoredPopup<R>({ anchor, builder, width, offset = { x: 0, y: 0 }, radius = 4 }: {
+export function showAnchoredPopup<R>({
+  anchor,
+  builder,
+  width,
+  offset = { x: 0, y: 0 },
+  radius = 4,
+}: {
   anchor: Rect;
   builder: PopupBuilder<R>;
   width?: number;
@@ -137,17 +157,8 @@ export function showAnchoredPopup<R>({ anchor, builder, width, offset = { x: 0, 
         <Barrier onDismiss={() => close()}>
           <Positioned place={place}>
             <div
-              style={{
-                width,
-                minWidth: width ?? 112,
-                maxWidth: width ?? 280,
-                maxHeight: window.innerHeight - 16,
-                overflowY: "auto",
-                padding: "8px 0",
-                borderRadius: radius,
-                background: "var(--panel)",
-                boxShadow: "0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15)",
-              }}
+              className={styles.popup}
+              style={cssVars({ "--width": width === undefined ? undefined : `${width}px`, "--radius": `${radius}px` })}
             >
               {builder(close)}
             </div>
@@ -161,15 +172,21 @@ export function showAnchoredPopup<R>({ anchor, builder, width, offset = { x: 0, 
 export function PopupRow({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <Clickable onClick={onClick} pointer>
-      <div className="row" style={{ minHeight: 36, padding: "2px 14px" }}>
-        {children}
-      </div>
+      <div className={cx("row", styles.popupRow)}>{children}</div>
     </Clickable>
   );
 }
 
 /** Dropdown selector that opens a menu below the field. */
-export function Dropdown({ selected, options, onSelect, color, weight, optionColor, bordered = true }: {
+export function Dropdown({
+  selected,
+  options,
+  onSelect,
+  color,
+  weight,
+  optionColor,
+  bordered = true,
+}: {
   selected: string;
   options: string[];
   onSelect: (v: string) => void;
@@ -195,10 +212,7 @@ export function Dropdown({ selected, options, onSelect, color, weight, optionCol
         if (v !== undefined) onSelect(v);
       }}
     >
-      <div
-        className="row"
-        style={{ height: 28, padding: "0 10px", gap: 6, borderRadius: 5, background: bordered ? "var(--field)" : undefined, boxShadow: bordered ? "inset 0 0 0 1px var(--border)" : undefined }}
-      >
+      <div className={cx("row", styles.select, bordered && styles.bordered)}>
         <T text={selected} color={color} weight={weight} maxLines={1} ellipsis />
         <Ico icon={Ic.dropDown} size={16} />
       </div>
@@ -235,5 +249,9 @@ export function MenuOverlayHost({ overlay }: { overlay: MenuOverlay }) {
   const flip = overlay.yBottom + overlay.estHeight > window.innerHeight && overlay.yTop - overlay.estHeight > 0;
   const x = Math.min(Math.max(0, overlay.x), Math.max(0, window.innerWidth - menuW - 8));
   const y = flip ? overlay.yTop - overlay.estHeight - 4 : overlay.yBottom + 4;
-  return <div style={{ position: "fixed", left: x, top: y, zIndex: 30 }}>{overlay.content()}</div>;
+  return (
+    <div className={styles.overlay} style={cssVars({ "--x": `${x}px`, "--y": `${y}px` })}>
+      {overlay.content()}
+    </div>
+  );
 }

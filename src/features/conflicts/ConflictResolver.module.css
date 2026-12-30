@@ -1,0 +1,11 @@
+.clean {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+}
+
+.blocks {
+  gap: 10px;
+  padding: 10px;
+}

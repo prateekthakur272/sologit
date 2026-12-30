@@ -1,0 +1,41 @@
+.row {
+  height: 30px;
+  padding: 0 10px;
+  gap: 8px;
+}
+
+.badge {
+  width: 17px;
+  height: 17px;
+  justify-content: center;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--status) 16%, transparent);
+}
+
+.badgeText {
+  font-family: var(--mono);
+  font-size: calc(10px * var(--ts));
+  font-weight: 700;
+  line-height: 1;
+  color: var(--status);
+}
+
+.path {
+  font-family: var(--mono);
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name {
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 500;
+}
+.name.selected {
+  font-weight: 600;
+}
+
+.dir {
+  font-size: calc(10.5px * var(--ts));
+  color: var(--muted);
+}

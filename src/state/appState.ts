@@ -108,6 +108,28 @@ export class AppState extends Notifier {
     this.notify();
   }
 
+  /** Asks for a yes / no answer before running `onOk`. */
+  confirm(options: Omit<Extract<Modal, { kind: "confirm" }>, "kind">) {
+    this.modal = { kind: "confirm", ...options };
+  }
+  /** Asks for one line of text and passes it to `onOk`. */
+  prompt({ initial = "", ...options }: Omit<Extract<Modal, { kind: "prompt" }>, "kind" | "initial"> & { initial?: string }) {
+    this.modal = { kind: "prompt", initial, ...options };
+  }
+  closeModal() {
+    this.modal = null;
+  }
+  openPreferences(section: string | null = null) {
+    if (section !== null) this.prefsSection = section;
+    this.modal = { kind: "settings" };
+  }
+  togglePalette() {
+    this.modal = this.modal?.kind === "palette" ? null : { kind: "palette" };
+  }
+  toggleSidebar() {
+    this.sidebarVisible = !this.sidebarVisible;
+  }
+
   get availableUpdate() {
     return this._availableUpdate;
   }
@@ -257,7 +279,14 @@ export class AppState extends Notifier {
   }
 
   layoutSnapshot(): unknown[] {
-    return [this._sidebarVisible, this._sidebarWidth, this._splitFraction, this._sidebarTab, this._activeRepoPath, ...this._repositories.map((r) => r.path)];
+    return [
+      this._sidebarVisible,
+      this._sidebarWidth,
+      this._splitFraction,
+      this._sidebarTab,
+      this._activeRepoPath,
+      ...this._repositories.map((r) => r.path),
+    ];
   }
 
   persist() {

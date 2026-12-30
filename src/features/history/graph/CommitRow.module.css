@@ -1,0 +1,115 @@
+.row {
+  height: var(--row);
+  padding: 0 12px 0 0;
+  border-left: 2.5px solid transparent;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 35%, transparent);
+}
+.row.plain {
+  padding-left: 12px;
+}
+.row.selected {
+  border-left-color: var(--lane);
+}
+
+.graph {
+  width: var(--width);
+  margin-right: 6px;
+}
+
+.text {
+  gap: 3px;
+  justify-content: center;
+}
+
+.titleRow {
+  gap: 6px;
+}
+
+.subject {
+  font-size: calc(12.2px * var(--ts));
+  line-height: 1.2;
+  color: var(--text);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.subject.selected {
+  font-weight: 600;
+}
+
+.merge {
+  padding: 1.5px 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--muted) 16%, transparent);
+  font-size: calc(8.5px * var(--ts));
+  line-height: 1;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.body {
+  font-size: calc(10.5px * var(--ts));
+  line-height: 1.15;
+  color: color-mix(in srgb, var(--muted) 85%, transparent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.metaRow {
+  gap: 5px;
+}
+
+.ref {
+  max-width: 96px;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--lane) var(--lane-badge-a), transparent);
+  border: 0.8px solid color-mix(in srgb, var(--lane) 45%, transparent);
+  font-size: calc(9.5px * var(--ts));
+  line-height: 1;
+  color: var(--lane);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortId {
+  font-family: var(--mono);
+  font-size: calc(10px * var(--ts));
+  line-height: 1;
+  color: var(--muted);
+}
+
+.avatar {
+  width: 15px;
+  height: 15px;
+  justify-content: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lane) 20%, transparent);
+}
+
+.initials {
+  font-size: calc(7.5px * var(--ts));
+  line-height: 1;
+  color: var(--lane);
+  font-weight: 700;
+}
+
+.author {
+  font-size: calc(10.5px * var(--ts));
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.time {
+  font-size: calc(10px * var(--ts));
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}

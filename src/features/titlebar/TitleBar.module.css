@@ -1,0 +1,21 @@
+.bar {
+  height: var(--height);
+  position: relative;
+  background: var(--accent);
+  box-shadow: var(--title-line);
+  container-type: inline-size;
+}
+
+.content {
+  padding-left: 10px;
+  gap: 6px;
+}
+
+.inset {
+  width: var(--width);
+}
+
+.caption {
+  max-width: 420px;
+  min-width: 0;
+}

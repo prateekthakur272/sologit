@@ -1,0 +1,11 @@
+.svg {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+.edge {
+  stroke: var(--paint);
+}
+.node {
+  fill: var(--paint);
+}

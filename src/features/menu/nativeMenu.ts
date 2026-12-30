@@ -4,10 +4,13 @@ import { AppConfig } from "@/shared/lib/config";
 import { Log } from "@/shared/lib/log";
 import type { AppState } from "@/state/appState";
 import type { RepoController } from "@/state/repoController";
-import { AppMenus, type MenuEntry, type Shortcut } from "./menus";
+import { buildMenus } from "./menus";
+import type { MenuEntry, Shortcut } from "./types";
 
 const accelerator = (s?: Shortcut) =>
-  s ? [(s.primary ?? true) && "CmdOrCtrl", s.control && "Ctrl", s.shift && "Shift", s.key.toUpperCase()].filter(Boolean).join("+") : undefined;
+  s
+    ? [(s.primary ?? true) && "CmdOrCtrl", s.control && "Ctrl", s.shift && "Shift", s.key.toUpperCase()].filter(Boolean).join("+")
+    : undefined;
 
 const separator = () => PredefinedMenuItem.new({ item: "Separator" });
 
@@ -30,7 +33,9 @@ function build(items: MenuEntry[], enabled: boolean): Promise<Native[]> {
 
 /** Everything that changes what the menu shows. */
 function signature(items: MenuEntry[]): unknown {
-  return items.map((e) => (e.type === "separator" ? 0 : e.type === "submenu" ? [e.label, e.enabled, signature(e.items)] : [e.label, e.enabled, e.checked]));
+  return items.map((e) =>
+    e.type === "separator" ? 0 : e.type === "submenu" ? [e.label, e.enabled, signature(e.items)] : [e.label, e.enabled, e.checked],
+  );
 }
 
 export function createNativeMenuSync(state: AppState, repo: RepoController, quit: () => void, minimize: () => void) {
@@ -38,7 +43,7 @@ export function createNativeMenuSync(state: AppState, repo: RepoController, quit
   let queue: Promise<unknown> = Promise.resolve();
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Actions read live state when invoked, so only visible changes need a rebuild.
-  const specs = () => AppMenus.build(state, { repo, isMac: true, quit, minimize });
+  const specs = () => buildMenus(state, repo, { isMac: true, quit, minimize });
 
   async function install() {
     const menus = specs();
@@ -52,7 +57,7 @@ export function createNativeMenuSync(state: AppState, repo: RepoController, quit
       items: [
         await MenuItem.new({ text: `About ${AppConfig.NAME}`, action: () => (state.modal = { kind: "about" }) }),
         await separator(),
-        await MenuItem.new({ text: "Preferences…", accelerator: "CmdOrCtrl+,", action: () => (state.modal = { kind: "settings" }) }),
+        await MenuItem.new({ text: "Preferences…", accelerator: "CmdOrCtrl+,", action: () => state.openPreferences() }),
         await separator(),
         await predefined("Services"),
         await separator(),

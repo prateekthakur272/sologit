@@ -1,0 +1,15 @@
+.missing {
+  height: 22px;
+  padding: 0 6px;
+  background: color-mix(in srgb, var(--field) 40%, transparent);
+}
+
+.cell {
+  padding: 1px 6px;
+}
+
+.content {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

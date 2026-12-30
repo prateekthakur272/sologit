@@ -1,0 +1,12 @@
+.caption {
+  gap: 5px;
+  max-width: 100%;
+}
+
+.aheadBehind {
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--ts));
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}

@@ -1,0 +1,10 @@
+.body {
+  align-self: stretch;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.tagline {
+  padding: 0 12px;
+}

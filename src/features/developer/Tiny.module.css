@@ -1,0 +1,7 @@
+.tiny {
+  color: var(--color);
+  font-size: calc(var(--size) * var(--ts));
+  line-height: 1.2;
+  letter-spacing: 0.3px;
+  font-weight: var(--weight);
+}

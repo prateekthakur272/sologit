@@ -1,0 +1,89 @@
+.clip {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  overflow: hidden;
+}
+.closing {
+  pointer-events: none;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.42);
+}
+.pane {
+  position: absolute;
+  left: var(--left);
+  top: 0;
+  bottom: 0;
+  width: var(--width);
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  box-shadow: 4px 0 24px rgb(0 0 0 / 0.35);
+}
+.offset {
+  border-left: 1px solid var(--border);
+}
+.trafficLights {
+  height: 28px;
+}
+.header {
+  height: 44px;
+  padding: 0 8px 0 14px;
+  border-bottom: 1px solid var(--border);
+}
+.title {
+  font-size: calc(13.5px * var(--ts));
+  font-weight: 700;
+}
+.dropButton {
+  height: 48px;
+  min-width: 0;
+  flex: 0 1 260px;
+  padding: 0 14px;
+  cursor: pointer;
+}
+.dropButton:hover {
+  background: var(--hover);
+}
+.iconGap {
+  width: 10px;
+  flex: none;
+}
+.arrowGap {
+  width: 6px;
+  flex: none;
+}
+.lines {
+  justify-content: center;
+  align-items: flex-start;
+}
+.name {
+  max-width: 100%;
+  font-size: calc(12.5px * var(--ts));
+  font-weight: 600;
+  line-height: 1.25;
+}
+.caption {
+  max-width: 100%;
+  font-size: calc(10.5px * var(--ts));
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color, var(--muted));
+}
+.groupLabel {
+  padding: 8px 12px 2px;
+}
+.empty {
+  padding: 14px;
+}
+.list {
+  overflow-y: auto;
+  overflow-x: hidden;
+}

@@ -1,0 +1,31 @@
+.toggle {
+  gap: 5px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.toggle:hover {
+  background: var(--hover);
+}
+
+.box {
+  width: 13px;
+  height: 13px;
+  justify-content: center;
+  border-radius: 3px;
+  border: 1.2px solid var(--muted);
+}
+.box.checked {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.label {
+  font-size: calc(11.5px * var(--ts));
+  line-height: 1;
+  font-weight: 500;
+  color: var(--muted);
+}
+.label.checked {
+  color: var(--text);
+}

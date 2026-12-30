@@ -18,13 +18,13 @@ description: |
   Explore full history with a virtualized, Rust-precomputed commit graph
   supporting parallel lanes, merge curves, ref badges, pagination, and
   commit signature status. Switch seamlessly across linked git worktrees
-  with dedicated worktree tabs, and travel back in time safely through the
-  reflog.
+  with dedicated worktree tabs, and travel back to any commit safely from the
+  history.
 
   Resolve merge and rebase conflicts with a built-in 3-way conflict resolver
   featuring Smart, All Ours, All Theirs, and Keep Both auto-resolve
   strategies. Manage multiple Git accounts and SSH keys with per-repository
-  profiles grouped right in your sidebar.
+  profiles that group your repositories.
 
 category: Developer Tools
 

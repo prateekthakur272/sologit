@@ -1,0 +1,33 @@
+.action {
+  height: 22px;
+  gap: 4px;
+  padding: 0 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.action:hover {
+  background: var(--hover);
+}
+.action.accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.label {
+  font-size: calc(10.5px * var(--ts));
+  line-height: 1;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.label.accent {
+  font-weight: 600;
+  color: var(--accent);
+}
+.action:hover .label {
+  color: var(--text);
+}
+.action:hover svg {
+  fill: var(--text);
+}

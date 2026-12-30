@@ -1,0 +1,14 @@
+.toolbar {
+  padding: 10px 12px;
+  gap: 6px;
+}
+
+.footer {
+  padding: 10px;
+  gap: 6px;
+}
+
+.footerRow {
+  gap: 6px;
+  flex-wrap: wrap;
+}

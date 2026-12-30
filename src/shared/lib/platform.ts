@@ -46,9 +46,17 @@ export const IssueReport = {
   body(): string {
     const os = `${AppMetadata.host.os} ${AppMetadata.host.osVersion}`.replace(/\s+/g, " ").trim();
     return [
-      "**What happened?**", "", "",
-      "**What did you expect?**", "", "",
-      "**Steps to reproduce**", "1. ", "2. ", "3. ", "",
+      "**What happened?**",
+      "",
+      "",
+      "**What did you expect?**",
+      "",
+      "",
+      "**Steps to reproduce**",
+      "1. ",
+      "2. ",
+      "3. ",
+      "",
       "---",
       "**Environment**",
       `- ${AppConfig.NAME} ${AppMetadata.full}`,

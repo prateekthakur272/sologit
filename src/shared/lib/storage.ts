@@ -37,9 +37,7 @@ function read(name: string): unknown {
 function write(name: string, value: unknown) {
   const text = JSON.stringify(value, null, 2);
   files[name] = text;
-  writes = writes
-    .then(() => invoke("save_data", { name, text }))
-    .catch((e) => Log.error("storage", `Cannot write ${name}`, e));
+  writes = writes.then(() => invoke("save_data", { name, text })).catch((e) => Log.error("storage", `Cannot write ${name}`, e));
 }
 
 export const AppStore = {

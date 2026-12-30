@@ -1,15 +1,15 @@
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { createPortal } from "react-dom";
-import { ts } from "@/shared/theme/theme";
+import { cssVars, cx } from "@/shared/lib/css";
 import "@/shared/theme/views.css";
+import styles from "./Tooltip.module.css";
 
 /** Hover bubble below the wrapped control, as the Material tooltip drew it. */
-export function Tooltip({ message, children, className, style }: { message: string; children: ReactNode; className?: string; style?: CSSProperties }) {
+export function Tooltip({ message, children, className }: { message: string; children: ReactNode; className?: string }) {
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   return (
     <div
-      className={className}
-      style={{ display: "flex", flexDirection: "column", minWidth: 0, ...style }}
+      className={cx(styles.anchor, className)}
       onMouseEnter={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         const below = r.top + r.height / 2 + 24;
@@ -29,7 +29,8 @@ export function Tooltip({ message, children, className, style }: { message: stri
               const half = el.offsetWidth / 2;
               el.style.left = `${Math.max(10, Math.min(window.innerWidth - 10 - half * 2, at.x - half))}px`;
             }}
-            style={{ position: "fixed", left: at.x, top: at.y, zIndex: 60, minHeight: 24, padding: "4px 8px", borderRadius: 4, background: "var(--tooltip-bg)", color: "var(--tooltip-fg)", fontSize: ts(12), lineHeight: 1.33, whiteSpace: "nowrap", pointerEvents: "none" }}
+            className={styles.bubble}
+            style={cssVars({ "--x": `${at.x}px`, "--y": `${at.y}px` })}
           >
             {message}
           </div>,

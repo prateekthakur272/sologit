@@ -1,0 +1,10 @@
+.item {
+  padding: 8px 12px;
+  border-radius: 7px;
+}
+.item:hover {
+  background: var(--hover);
+}
+.item.selected {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}

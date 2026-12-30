@@ -1,0 +1,7 @@
+.pane {
+  background: var(--bg);
+}
+
+.tabBar {
+  background: var(--panel);
+}

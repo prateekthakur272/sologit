@@ -1,0 +1,10 @@
+.chip {
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.chip.selected {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: var(--accent);
+}

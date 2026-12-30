@@ -1,0 +1,31 @@
+.bar {
+  position: relative;
+  height: 32px;
+  background: var(--panel);
+}
+
+.heading {
+  padding: 0 6px 0 10px;
+}
+
+.tabs {
+  display: flex;
+  align-self: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.actions {
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--border);
+  pointer-events: none;
+}

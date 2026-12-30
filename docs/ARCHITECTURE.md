@@ -29,6 +29,9 @@ SoloGit is a **Tauri 2** application: a **React** + **TypeScript** interface in 
 - **`AppState`** (`src/state/appState.ts`): owns persisted settings, recent repo list, sidebar/split geometry, toast notifications, title-bar menu state, and the active `Modal`.
 - **`RepoController`** (`src/state/repoController.ts`): owns live Rust snapshot data, working tree status, stashes, commit graph pages, selected diff/commit files, signature info, conflict files, and the watcher channel.
 - **Change notification:** both extend `Notifier` (`src/shared/lib/store.ts`), which React subscribes to with `useSyncExternalStore`.
+- **Access:** components call `useAppState()` / `useRepo()` (`src/state/context.tsx`), which also subscribe them to changes.
+- **Containers and views:** larger views (`WorkingTreeView`, `CommitGraphView`, `ConflictResolverView`, `DiffViewer`, `CommitPanel`, `WorktreeTabs`) take only props; a small container next to each connects it to the stores.
+- **Actions:** anything that prompts, confirms or reports a result lives in `src/features/actions/`, so menus, shortcuts, the palette and buttons behave the same way.
 - **Rendering:** commit graph lane geometry is precomputed in Rust and drawn as SVG over a virtualized list; diff rows use `content-visibility` so off-screen lines are not laid out.
 
 ## Frontend ↔ Rust

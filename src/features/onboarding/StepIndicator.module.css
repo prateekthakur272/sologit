@@ -1,0 +1,21 @@
+.dots {
+  gap: 6px;
+  align-self: stretch;
+}
+
+.dot {
+  width: 8px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  transition:
+    width 180ms linear,
+    background-color 180ms linear;
+}
+.dot.done {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.dot.current {
+  width: 24px;
+  background: var(--accent);
+}

@@ -31,7 +31,7 @@ npm run tauri dev
 ```bash
 cargo test
 cargo clippy --all-targets
-npm test
+npm run check      # typecheck, lint, formatting and tests
 npm run tauri build
 ```
 

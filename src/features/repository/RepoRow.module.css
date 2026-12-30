@@ -1,0 +1,21 @@
+.row {
+  padding: 7px 12px;
+  gap: 8px;
+}
+
+.name {
+  font-size: calc(12.5px * var(--ts));
+  font-weight: 500;
+}
+.name.active {
+  font-weight: 600;
+}
+
+.path {
+  font-size: calc(10.5px * var(--ts));
+  color: var(--muted);
+}
+
+.actions {
+  gap: 1px;
+}

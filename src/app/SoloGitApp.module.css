@@ -1,0 +1,9 @@
+.shell {
+  position: relative;
+  background: var(--bg);
+}
+
+.body {
+  position: relative;
+  overflow: hidden;
+}

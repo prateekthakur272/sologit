@@ -1,0 +1,9 @@
+.panel {
+  background: var(--bg);
+}
+
+.header {
+  height: 36px;
+  padding: 0 12px;
+  gap: 8px;
+}

@@ -46,20 +46,22 @@ sologit/
 │       │   └── dto.rs  error.rs     # Types sent to the frontend
 │       ├── system.rs                # Data files, log, reveal, update check
 │       └── window.rs                # Window geometry
-├── index.html  package.json  vite.config.ts  tsconfig.json
+├── index.html  package.json  vite.config.ts  tsconfig.json  eslint.config.js
 ├── src/                             # Frontend; imported as "@/..."
 │   ├── main.tsx                     # Entry point
-│   ├── app/                         # Root, shell layout, modals, shortcuts, styles
-│   ├── features/                    # One folder per area of the UI
+│   ├── app/                         # Global styles, shell layout, panes, modals, error boundary
+│   │   └── hooks/                   # Window, theme, shortcuts, menu and startup wiring
+│   ├── features/                    # One folder per area; each component has its own .module.css
+│   │   ├── actions/                 # Git operations with their prompts, confirmations and toasts
 │   │   ├── titlebar/  menu/  toolbar/  statusbar/  toast/  palette/
 │   │   ├── repository/  branches/  worktrees/  changes/  diff/
-│   │   ├── history/  stashes/  conflicts/
+│   │   ├── history/ (graph/)  stashes/  conflicts/  profiles/  git-setup/
 │   │   └── dialogs/  preferences/  onboarding/  developer/
 │   ├── shared/
-│   │   ├── components/              # Reusable controls (Btn, Field, Tabs, ModalBox, SplitPane, etc.)
+│   │   ├── components/              # Reusable controls (Btn, Field, Tabs, ModalBox, Bar, Banner, etc.)
 │   │   ├── lib/                     # Settings model, storage, log, platform, updates
 │   │   └── theme/                   # Colour helpers and icons
-│   ├── state/                       # AppState, RepoController, Modal
+│   ├── state/                       # AppState, RepoController, Modal, React context
 │   └── ipc/git.ts                   # Typed wrappers for the Rust commands
 └── test/app.test.tsx                # Persistence & component tests
 ```

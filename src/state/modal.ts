@@ -1,5 +1,3 @@
-
-
 /** The dialog currently shown. */
 export type Modal =
   | { kind: "prompt"; title: string; initial: string; label: string; confirm: string; onOk: (value: string) => void }

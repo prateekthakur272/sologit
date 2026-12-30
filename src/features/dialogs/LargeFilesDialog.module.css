@@ -1,0 +1,10 @@
+.note {
+  align-self: stretch;
+  padding: 20px;
+}
+
+.list {
+  align-self: stretch;
+  max-height: 340px;
+  overflow-y: auto;
+}

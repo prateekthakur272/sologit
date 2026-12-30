@@ -1,0 +1,23 @@
+.page {
+  padding: 40px;
+  overflow: auto;
+}
+
+.center {
+  margin: auto;
+  align-items: center;
+  flex: none;
+}
+
+.title {
+  margin-top: 8px;
+}
+
+.tagline {
+  margin-top: 4px;
+  margin-bottom: 22px;
+}
+
+.actions {
+  gap: 10px;
+}

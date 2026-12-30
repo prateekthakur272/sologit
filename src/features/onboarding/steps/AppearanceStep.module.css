@@ -1,0 +1,8 @@
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  align-self: stretch;
+  min-width: 0;
+}

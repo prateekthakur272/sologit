@@ -1,0 +1,77 @@
+.captionSlot {
+  align-self: stretch;
+  display: flex;
+}
+
+.caption {
+  width: 46px;
+  justify-content: center;
+}
+.caption:hover {
+  background: var(--hover);
+}
+.caption.danger:hover {
+  background: #e81123;
+}
+
+.controls {
+  align-self: stretch;
+}
+
+/* Resize handles: 5px along each side, 10px squares in the corners. */
+.edge {
+  position: fixed;
+  z-index: 90;
+}
+.north,
+.south {
+  left: 0;
+  right: 0;
+  height: 5px;
+  cursor: ns-resize;
+}
+.west,
+.east {
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  cursor: ew-resize;
+}
+.northWest,
+.northEast,
+.southWest,
+.southEast {
+  width: 10px;
+  height: 10px;
+}
+.northWest,
+.southEast {
+  cursor: nwse-resize;
+}
+.northEast,
+.southWest {
+  cursor: nesw-resize;
+}
+.north,
+.northWest,
+.northEast {
+  top: 0;
+}
+.south,
+.southWest,
+.southEast {
+  bottom: 0;
+}
+.west,
+.northWest,
+.southWest {
+  left: 0;
+}
+.east,
+.northEast,
+.southEast {
+  right: 0;
+}
+.caption.danger:hover svg {
+  fill: #ffffff;
+}

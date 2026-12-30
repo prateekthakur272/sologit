@@ -2,12 +2,15 @@ import { type ReactNode, useState } from "react";
 import type { StatusEntryDto } from "@/ipc/git";
 import { Tooltip } from "@/shared/components/Tooltip";
 import { IconBtn } from "@/shared/components/buttons";
-import { Field } from "@/shared/components/field";
 import { Segmented } from "@/shared/components/segmented";
-import { T } from "@/shared/components/text";
+import { CenteredMessage, SearchBar, Spacer } from "@/shared/components/surfaces";
 import { Ic } from "@/shared/theme/icons";
 import { allPaths, buildTree, collectDirKeys, compact, type TreeNode } from "./fileTree";
-import { DirRow, SectionHeader, StatusRow } from "./rows";
+import { DirRow } from "./DirRow";
+import { SectionHeader } from "./SectionHeader";
+import { StatusRow } from "./StatusRow";
+import { cx } from "@/shared/lib/css";
+import styles from "./WorkingTree.module.css";
 
 export interface WorkingTreeViewProps {
   entries: StatusEntryDto[];
@@ -30,12 +33,6 @@ export interface WorkingTreeViewProps {
   onPurgeFromHistory?: ((path: string) => void) | null;
 }
 
-const centered = (child: ReactNode, pad: number) => (
-  <div className="row fill" style={{ justifyContent: "center", padding: pad }}>
-    {child}
-  </div>
-);
-
 /** Working tree file list in Staged and Unstaged sections, as a flat list or a compacted tree. */
 export function WorkingTreeView(props: WorkingTreeViewProps) {
   const { entries, treeMode, mutating } = props;
@@ -46,7 +43,8 @@ export function WorkingTreeView(props: WorkingTreeViewProps) {
   const filtered = !q
     ? entries
     : entries.filter(
-        (e) => e.path.toLowerCase().includes(q) || !!e.stagedStatus?.toLowerCase().includes(q) || !!e.unstagedStatus?.toLowerCase().includes(q),
+        (e) =>
+          e.path.toLowerCase().includes(q) || !!e.stagedStatus?.toLowerCase().includes(q) || !!e.unstagedStatus?.toLowerCase().includes(q),
       );
   const staged = filtered.filter((e) => e.isStaged);
   const unstaged = filtered.filter((e) => e.isUnstaged);
@@ -120,11 +118,7 @@ export function WorkingTreeView(props: WorkingTreeViewProps) {
 
   return (
     <div className="col fill">
-      <div className="row shrink0" style={{ gap: 6, padding: "6px 10px", background: "var(--panel)", boxShadow: "inset 0 -1px 0 var(--border)" }}>
-        <div className="grow">
-          <Field value={query} onChange={setQuery} placeholder="Filter changes…" />
-        </div>
-        {query && <IconBtn icon={Ic.close} size={13} onClick={() => setQuery("")} />}
+      <SearchBar value={query} onChange={setQuery} placeholder="Filter changes…" rule="shadow">
         {treeMode && entries.length > 0 && (
           <>
             <Tooltip message="Expand all folders">
@@ -135,15 +129,19 @@ export function WorkingTreeView(props: WorkingTreeViewProps) {
             </Tooltip>
           </>
         )}
-        <Segmented options={["List", "Tree"]} selected={treeMode ? "Tree" : "List"} onSelect={(v) => props.onToggleTreeMode(v === "Tree")} />
-      </div>
+        <Segmented
+          options={["List", "Tree"]}
+          selected={treeMode ? "Tree" : "List"}
+          onSelect={(v) => props.onToggleTreeMode(v === "Tree")}
+        />
+      </SearchBar>
       <div className="grow">
         {entries.length === 0 ? (
-          centered(<T text="Working tree is clean." color="var(--muted)" size={12.5} />, 24)
+          <CenteredMessage text="Working tree is clean." padding={24} />
         ) : q && !staged.length && !unstaged.length ? (
-          centered(<T text={`No changes match "${query}".`} color="var(--muted)" size={12} />, 20)
+          <CenteredMessage text={`No changes match "${query}".`} size={12} padding={20} />
         ) : (
-          <div className="scroll fill" style={{ padding: "6px 0" }}>
+          <div className={cx("scroll fill", styles.list)}>
             <SectionHeader
               label="STAGED"
               count={staged.length}
@@ -151,7 +149,7 @@ export function WorkingTreeView(props: WorkingTreeViewProps) {
               onAction={mutating ? null : props.onUnstageAll}
             />
             {sectionRows(staged, true)}
-            <div style={{ height: 10 }} />
+            <Spacer height={10} />
             <SectionHeader
               label="UNSTAGED"
               count={unstaged.length}

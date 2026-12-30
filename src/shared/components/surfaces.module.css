@@ -1,0 +1,52 @@
+.bar {
+  background: var(--panel);
+}
+.border {
+  border-bottom: 1px solid var(--border);
+}
+.shadow {
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+.shadowTop {
+  box-shadow: inset 0 1px 0 var(--border);
+}
+.searchBar {
+  gap: 6px;
+  padding: 6px 10px;
+}
+.rule {
+  height: 1px;
+  background: var(--border);
+}
+.verticalRule {
+  width: 1px;
+  height: var(--length, auto);
+  background: var(--border);
+}
+.spacer {
+  width: var(--width, auto);
+  height: var(--height, auto);
+}
+.centered {
+  justify-content: center;
+  padding: var(--padding, 0);
+}
+.banner {
+  gap: 8px;
+  padding: 6px 12px;
+}
+.warn {
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+.err {
+  background: color-mix(in srgb, var(--err) 14%, transparent);
+}
+.hoverRow {
+  cursor: pointer;
+}
+.hoverRow:hover {
+  background: var(--hover);
+}
+.hoverRow.selected {
+  background: var(--selected);
+}

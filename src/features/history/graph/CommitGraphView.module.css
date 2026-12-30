@@ -1,0 +1,16 @@
+.loadMore {
+  height: var(--row);
+  justify-content: center;
+}
+
+.canvas {
+  height: var(--height);
+  position: relative;
+}
+
+.window {
+  position: absolute;
+  top: var(--top);
+  left: 0;
+  right: 0;
+}

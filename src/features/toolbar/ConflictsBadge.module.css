@@ -1,0 +1,19 @@
+.badge {
+  margin-left: 10px;
+}
+
+.chip {
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--err) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--err) 45%, transparent);
+}
+
+.label {
+  font-size: calc(11px * var(--ts));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--err);
+  white-space: nowrap;
+}

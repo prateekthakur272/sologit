@@ -1,0 +1,6 @@
+.keys {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--border);
+}

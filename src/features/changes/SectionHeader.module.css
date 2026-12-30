@@ -1,0 +1,29 @@
+.link {
+  padding: 2px;
+}
+
+.header {
+  gap: 6px;
+  padding: 4px 12px;
+}
+
+.count {
+  padding: 1.5px 5px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--border) 50%, transparent);
+}
+.count.filled {
+  background: color-mix(in srgb, var(--badge) 16%, transparent);
+}
+
+.countText {
+  display: block;
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--ts));
+  line-height: 1;
+  font-weight: 700;
+  color: var(--muted);
+}
+.countText.filled {
+  color: var(--badge);
+}

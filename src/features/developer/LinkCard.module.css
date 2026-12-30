@@ -1,0 +1,23 @@
+.card {
+  gap: 4px;
+  padding: 10px;
+  border-radius: 8px;
+  align-items: stretch;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.card:hover {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.heading {
+  gap: 5px;
+}
+
+.url {
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--border);
+}

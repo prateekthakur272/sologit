@@ -27,8 +27,7 @@ cargo test
 cargo clippy --all-targets
 
 # Frontend
-npx tsc --noEmit
-npm test
+npm run check      # typecheck, lint, formatting and tests
 ```
 
 ## Build desktop binaries

@@ -1,0 +1,27 @@
+.panel {
+  background: var(--panel);
+}
+
+.files {
+  overflow-y: auto;
+}
+
+.empty {
+  padding: 16px;
+}
+
+.list {
+  padding: 4px 0;
+}
+
+.tooltipTarget {
+  width: 100%;
+  min-width: 0;
+}
+
+.actions {
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  padding: 6px 10px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+}

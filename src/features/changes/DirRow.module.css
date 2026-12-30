@@ -1,0 +1,12 @@
+.row {
+  height: 32px;
+  gap: 5px;
+  padding: 0 8px 0 var(--indent);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 32px;
+}
+
+.action {
+  width: 26px;
+  height: 26px;
+}

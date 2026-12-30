@@ -1,0 +1,11 @@
+.controls {
+  gap: 8px;
+}
+
+.percent {
+  width: 48px;
+}
+
+.reset {
+  padding: 4px;
+}

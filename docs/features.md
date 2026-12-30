@@ -6,7 +6,7 @@ Every panel in SoloGit reads real local repositories through Rust (`sologit-core
 - **Recent repositories:** Persisted locally in `~/.sologit/state.json` for fast one-click switching.
 - **Open, Init & Clone:** Open existing repos, initialize new repos (`git init`), or clone from HTTPS/SSH URLs.
 - **Worktrees:** Lists the main worktree and linked worktrees with one-click switching, plus **Add Worktree** and **Remove Worktree** actions.
-- **Branches, Tags & Refs:** Collapsible sidebar sections showing local/remote branches, tags, and raw refs.
+- **Branches & Tags:** A searchable branch pane listing local and remote branches; tags are created, pushed and deleted from the menus and command palette.
 
 ## Working Tree & Diff Viewer
 - **List & Tree Modes:** Toggle between flat relative paths and compacted collapsible directories (`lib/ui`). Preference is persisted in `~/.sologit/settings.json`.
