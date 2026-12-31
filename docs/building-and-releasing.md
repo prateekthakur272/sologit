@@ -39,6 +39,19 @@ npm run tauri build -- --debug
 
 Bundles are written to `target/release/bundle/` (on macOS, `macos/SoloGit.app` and a `.dmg`).
 
+## Publish a release
+
+Push a tag matching the app version (`v1.0.0`), or run **Actions → Release** by hand to build without publishing. The release holds:
+
+| Platform | Files |
+| --- | --- |
+| macOS (universal: Apple Silicon and Intel) | `.dmg`, `.pkg` |
+| Windows x64 | `-setup.exe`, `.msix` |
+| Linux x64 | `.AppImage`, `.deb`, `.rpm` |
+| All | `SHA256SUMS.txt` |
+
+Files are named `sologit-<version>+<buildNumber>-<platform>`; `buildNumber` is in `package.json`. The builds carry no publisher certificate (macOS is ad-hoc signed), so systems warn on first launch, and Windows will not install the unsigned `.msix` by double-click.
+
 ## Versioning & identity
 
 - **App version:** `version` in `src-tauri/tauri.conf.json`; keep `package.json` and the Cargo workspace version in step. `AppMetadata` reads it at runtime from Tauri.

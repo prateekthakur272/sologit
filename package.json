@@ -2,6 +2,7 @@
   "name": "sologit",
   "private": true,
   "version": "1.0.0",
+  "buildNumber": 1,
   "type": "module",
   "scripts": {
     "dev": "vite",
