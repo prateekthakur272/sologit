@@ -19,6 +19,7 @@ sologit/
 │   │   │   ├── read/
 │   │   │   │   ├── repo.rs          # gix discovery & RepoSnapshot
 │   │   │   │   ├── refs.rs          # branches, tags, worktrees, refs
+│   │   │   │   ├── remote_info.rs   # GitHub remote URL parser & detector
 │   │   │   │   ├── graph.rs         # commit walk + lane/edge layout
 │   │   │   │   ├── status.rs        # porcelain=v2 -z parser + ahead/behind
 │   │   │   │   ├── diff.rs          # unified diff + commit files/diffs
@@ -47,7 +48,9 @@ sologit/
 │       ├── commands/                # One module per area
 │       │   ├── repository.rs  changes.rs  history.rs  branches.rs
 │       │   ├── stash.rs  remote.rs  conflicts.rs  maintenance.rs  watch.rs
+│       │   ├── github.rs            # GitHub auth, repos, PRs, checks & workflows
 │       │   └── dto.rs  error.rs     # Types sent to the frontend
+│       ├── github/                  # OS keychain auth (keyring) & GitHub REST client
 │       ├── system.rs                # Data files, log, reveal, update check
 │       └── window.rs                # Window geometry
 ├── index.html  package.json  vite.config.ts  tsconfig.json  eslint.config.js  .prettierrc.json
@@ -59,17 +62,18 @@ sologit/
 │   │   ├── actions/                 # Git operations with their prompts, confirmations and toasts
 │   │   ├── titlebar/  menu/  toolbar/  statusbar/  toast/  palette/
 │   │   ├── repository/  branches/  worktrees/  changes/  diff/
-│   │   ├── history/ (graph/)  stashes/  conflicts/  profiles/  git-setup/
+│   │   ├── history/ (graph/)  stashes/  conflicts/  profiles/  github/  git-setup/
 │   │   └── dialogs/  preferences/  onboarding/  developer/
 │   ├── shared/
 │   │   ├── components/              # Reusable controls (Btn, Field, Tabs, ModalBox, Bar, Banner, etc.)
 │   │   ├── lib/                     # Settings model, storage, log, platform, updates
 │   │   └── theme/                   # Colour helpers and icons
-│   ├── state/                       # Zustand stores: appStore, uiStore, diffStore, repoStore, modal
-│   └── ipc/git.ts                   # Typed wrappers for the Rust commands
+│   ├── state/                       # Zustand stores: appStore, uiStore, diffStore, repoStore, githubStore, modal
+│   └── ipc/                         # Typed wrappers for Rust commands (git.ts, github.ts)
 └── test/                            # Frontend unit & component tests
     ├── app.test.tsx                 # Persistence, shell, onboarding, views & stale-diff race test
     ├── helpers-and-stores.test.ts   # fileTree, diffRows, fuzzy & repoStore stale-repo tests
     ├── profiles.test.ts             # Profile validation, drift detection, storage & store tests
+    ├── github.test.ts               # Account resolution, token-stripping & stale-remote tests
     └── toast.test.tsx               # Toast tone inference, stacking, dedupe & hover pause tests
 ```

@@ -31,6 +31,7 @@ SoloGit is a **Tauri 2** application: a **React** + **TypeScript** interface in 
   - **`useUiStore`** (`src/state/uiStore.ts`): ephemeral modals, stacked toast notifications (deduplication, explicit tones, hover pause/resume), update banner, and title-bar menu state.
   - **`useDiffStore`** (`src/state/diffStore.ts`): active file/commit/stash selection and diff loading, with request-generation guards against stale responses.
   - **`useRepoStore`** (`src/state/repoStore.ts`): live Rust snapshot data, working tree status, stashes, commit graph pages, conflict files, parallelized `Promise.all` refreshes, Git mutations, and the watcher channel.
+  - **`useGitHubStore`** (`src/state/githubStore.ts`): connected GitHub account metadata (linked to Git profiles), active GitHub remote detection, Pull Requests, workflow runs/jobs, and request-generation stale guards.
 - **Containers and views:** larger views (`WorkingTreeView`, `CommitGraphView`, `ConflictResolverView`, `DiffViewer`, `CommitPanel`, `WorktreeTabs`) take only props; a small container next to each connects it to the stores with selector hooks.
 - **Actions:** anything that prompts, confirms or reports a result lives in `src/features/actions/` and reads live store state via `.getState()`, so menus, shortcuts, the palette and buttons behave the same way without threading store arguments.
 - **Rendering:** commit graph lane geometry is precomputed in Rust and drawn as SVG over a virtualized list; diff rows use `content-visibility` so off-screen lines are not laid out.
@@ -45,6 +46,7 @@ Every Git operation is a `#[tauri::command]` in a module under `src-tauri/src/co
 | --- | --- |
 | Settings | `~/.sologit/settings.json` |
 | Saved Git profiles | `~/.sologit/profiles.json` |
+| GitHub account metadata (no tokens; tokens in OS keychain) | `~/.sologit/github.json` |
 | Recent repos & layout state | `~/.sologit/state.json` |
 | App flags (e.g. dismissed update version) | `~/.sologit/prefs.json` |
 | Window geometry | `~/.sologit/window.json` |

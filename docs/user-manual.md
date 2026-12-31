@@ -32,11 +32,15 @@ Step-by-step guide for day-to-day work in SoloGit.
 - Click any local branch row to switch to it.
 - Hover a non-current local branch and click the **Merge** icon to merge it into your current branch (`--no-edit`), or the **Trash** icon to delete it.
 
+![Branch panel with filter, New Branch, and merge actions](screenshots/branches.png)
+
 ## Working with stashes
 
 - In the **Stashes** tab, click **New Stash** to save current tracked and untracked changes with a message.
 - Click any stash row to preview its diff (`git stash show -p`) in the right pane.
 - Hover a stash row to **Apply** (keep on stack), **Pop** (apply and remove), or **Drop** (delete permanently).
+
+![Stashes tab with Branch, Apply, Pop, and delete actions](screenshots/stashes.png)
 
 ## Syncing with remotes
 
