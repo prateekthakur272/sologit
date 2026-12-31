@@ -1,17 +1,20 @@
 import { confirmRemoveRepository } from "@/features/actions/repository";
+import type { RepoSummaryDto } from "@/ipc/git";
 import { Tooltip } from "@/shared/components/Tooltip";
 import { IconBtn } from "@/shared/components/buttons";
 import { clip } from "@/shared/components/dropdown";
 import { HoverRow } from "@/shared/components/surfaces";
+import { cx } from "@/shared/lib/css";
 import type { RepoRef } from "@/shared/lib/model";
 import { Platform } from "@/shared/lib/platform";
 import { Ic, Ico } from "@/shared/theme/icons";
 import { useAppStore } from "@/state/appStore";
-import { cx } from "@/shared/lib/css";
 import styles from "./RepoRow.module.css";
 
-export function RepoRow({ r, active, onClose }: { r: RepoRef; active: boolean; onClose: () => void }) {
+export function RepoRow({ r, active, summary, onClose }: { r: RepoRef; active: boolean; summary?: RepoSummaryDto; onClose: () => void }) {
   const selectRepository = useAppStore((s) => s.selectRepository);
+  const changed = summary ? summary.staged + summary.unstaged : 0;
+
   return (
     <HoverRow
       selected={active}
@@ -23,9 +26,31 @@ export function RepoRow({ r, active, onClose }: { r: RepoRef; active: boolean; o
     >
       {(hov) => (
         <>
-          <Ico icon={Ic.folder} size={14} tint={active ? "var(--accent)" : "var(--muted)"} />
-          <div className="col grow">
-            <span className={cx(clip, styles.name, active && styles.active)}>{r.name}</span>
+          <Ico icon={Ic.folder} size={14} tint={summary?.missing ? "var(--warn)" : active ? "var(--primary)" : "var(--muted)"} />
+          <div className={cx("col grow", styles.body)}>
+            <div className={cx("row", styles.titleRow)}>
+              <span className={cx(clip, styles.name, active && styles.active)}>{r.name}</span>
+              {summary?.missing ? (
+                <span className={styles.warnBadge}>Missing</span>
+              ) : (
+                summary && (
+                  <div className={cx("row shrink0", styles.stats)}>
+                    {summary.branch && (
+                      <span className={styles.branch}>{summary.branch === "(detached)" ? "detached" : summary.branch}</span>
+                    )}
+                    {summary.ahead > 0 && <span className={styles.ahead}>↑{summary.ahead}</span>}
+                    {summary.behind > 0 && <span className={styles.behind}>↓{summary.behind}</span>}
+                    {changed > 0 ? (
+                      <span className={styles.dirty} title={`${summary.staged} staged · ${summary.unstaged} unstaged`}>
+                        ● {changed}
+                      </span>
+                    ) : (
+                      <span className={styles.clean}>Clean</span>
+                    )}
+                  </div>
+                )
+              )}
+            </div>
             <span className={cx(clip, styles.path)}>{r.path}</span>
           </div>
           {hov ? (
@@ -46,7 +71,7 @@ export function RepoRow({ r, active, onClose }: { r: RepoRef; active: boolean; o
               </Tooltip>
             </div>
           ) : (
-            active && <Ico icon={Ic.check} size={14} tint="var(--accent)" />
+            active && <Ico icon={Ic.check} size={14} tint="var(--primary)" />
           )}
         </>
       )}

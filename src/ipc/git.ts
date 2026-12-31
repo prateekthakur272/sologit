@@ -211,6 +211,16 @@ export interface RepoIdentityDto {
   isLocal: boolean;
 }
 
+export interface RepoSummaryDto {
+  path: string;
+  branch: string;
+  staged: number;
+  unstaged: number;
+  ahead: number;
+  behind: number;
+  missing: boolean;
+}
+
 export interface LargeFileEntryDto {
   path: string;
   sizeBytes: number;
@@ -364,6 +374,8 @@ export const applyRepoIdentity = (
 export const clearRepoIdentity = (repoPath: string) => invoke<void>("clear_repo_identity", { repoPath });
 
 export const checkKeyFile = (path: string) => invoke<boolean>("check_key_file", { path });
+
+export const readReposSummary = (paths: string[]) => invoke<RepoSummaryDto[]>("read_repos_summary", { paths });
 
 export const renameBranch = (repoPath: string, oldName: string, newName: string) =>
   invoke<void>("rename_branch", { repoPath, oldName, newName });

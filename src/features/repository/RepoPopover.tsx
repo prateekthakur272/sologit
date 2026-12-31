@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { initRepository, openRepository, promptCloneRepository } from "@/features/actions/repository";
+import * as git from "@/ipc/git";
+import type { RepoSummaryDto } from "@/ipc/git";
 import { Btn } from "@/shared/components/buttons";
 import { Empty, FilterField, GroupLabel, list } from "@/shared/components/dropdown";
 import { Divider } from "@/shared/components/surfaces";
@@ -18,6 +20,26 @@ export function RepoPopover({ onClose }: { onClose: () => void }) {
   const repoProfiles = useAppStore((s) => s.repoProfiles);
   const activePath = useRepoStore((s) => s.activePath);
   const [query, setQuery] = useState("");
+  const [summaries, setSummaries] = useState<Record<string, RepoSummaryDto>>({});
+
+  useEffect(() => {
+    const paths = repositories.map((r) => r.path);
+    if (paths.length === 0) return;
+    let cancelled = false;
+    git
+      .readReposSummary(paths)
+      .then((list) => {
+        if (cancelled) return;
+        const map: Record<string, RepoSummaryDto> = {};
+        for (const item of list) map[item.path] = item;
+        setSummaries(map);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [repositories]);
+
   const q = query.trim().toLowerCase();
   const filtered = repositories.filter((r) => !q || r.name.toLowerCase().includes(q) || r.path.toLowerCase().includes(q));
 
@@ -29,7 +51,7 @@ export function RepoPopover({ onClose }: { onClose: () => void }) {
     else unassigned.push(r);
   }
 
-  const row = (r: RepoRef) => <RepoRow key={r.path} r={r} active={r.path === activePath} onClose={onClose} />;
+  const row = (r: RepoRef) => <RepoRow key={r.path} r={r} active={r.path === activePath} summary={summaries[r.path]} onClose={onClose} />;
 
   return (
     <>

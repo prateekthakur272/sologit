@@ -256,6 +256,18 @@ pub struct RepoIdentityDto {
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct RepoSummaryDto {
+    pub path: String,
+    pub branch: String,
+    pub staged: usize,
+    pub unstaged: usize,
+    pub ahead: u32,
+    pub behind: u32,
+    pub missing: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct LargeFileEntryDto {
     pub path: String,
     pub size_bytes: u64,

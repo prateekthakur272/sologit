@@ -79,12 +79,13 @@
   color: var(--color, var(--muted));
 }
 .groupLabel {
-  padding: 8px 12px 2px;
+  padding: 8px 8px 3px;
 }
 .empty {
   padding: 14px;
 }
 .list {
+  padding: 6px 8px;
   overflow-y: auto;
   overflow-x: hidden;
 }

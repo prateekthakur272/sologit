@@ -1,6 +1,17 @@
 .row {
-  padding: 7px 12px;
-  gap: 8px;
+  padding: 8px 12px;
+  gap: 9px;
+}
+
+.body {
+  gap: 3px;
+  min-width: 0;
+}
+
+.titleRow {
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
 }
 
 .name {
@@ -9,6 +20,63 @@
 }
 .name.active {
   font-weight: 600;
+}
+
+.stats {
+  gap: 5px;
+  align-items: center;
+}
+
+.branch {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: calc(9.5px * var(--ts));
+  font-weight: 600;
+  color: var(--on-secondary-container);
+  background: var(--secondary-container);
+}
+
+.ahead,
+.behind,
+.dirty,
+.clean,
+.warnBadge {
+  font-family: var(--mono);
+  font-size: calc(10px * var(--ts));
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ahead {
+  color: var(--primary);
+}
+
+.behind {
+  color: var(--warn);
+}
+
+.dirty {
+  color: var(--warn);
+}
+
+.clean {
+  font-family: var(--ui);
+  font-weight: 500;
+  color: var(--ok);
+  opacity: 0.85;
+}
+
+.warnBadge {
+  font-family: var(--ui);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--warn);
+  background: var(--warn-container);
 }
 
 .path {
