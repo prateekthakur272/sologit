@@ -1,4 +1,5 @@
 .bar {
+  position: relative;
   height: 48px;
 }
 
@@ -17,5 +18,15 @@
 
 .status {
   margin-right: 10px;
+  gap: 6px;
   max-width: 240px;
+}
+
+.barProgress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 0;
 }

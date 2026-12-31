@@ -1,4 +1,5 @@
 mod commands;
+mod github;
 mod system;
 mod window;
 
@@ -113,6 +114,18 @@ pub fn run() {
             commands::maintenance::clean_untracked_dry_run,
             commands::maintenance::clean_untracked,
             commands::remote::prune_remote_branches,
+            commands::github::detect_github_remote,
+            commands::github::gh_connect_pat,
+            commands::github::gh_import_cli_token,
+            commands::github::gh_disconnect_account,
+            commands::github::gh_list_repos,
+            commands::github::gh_list_prs,
+            commands::github::gh_get_pr,
+            commands::github::gh_create_pr,
+            commands::github::gh_checkout_pr,
+            commands::github::gh_commit_checks,
+            commands::github::gh_list_workflow_runs,
+            commands::github::gh_list_workflow_jobs,
             system::load_data,
             system::save_data,
             system::append_log,

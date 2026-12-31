@@ -1,6 +1,8 @@
 /** The right pane: the conflict resolver, or the diff with a commit's files above it. */
 import { ConflictsPanel } from "@/features/conflicts/ConflictsPanel";
 import { DiffPane } from "@/features/diff/DiffPane";
+import { PullRequestDetail } from "@/features/github/PullRequestDetail";
+import { WorkflowDetail } from "@/features/github/WorkflowDetail";
 import { CommitFilesPanel } from "@/features/history/CommitFilesPanel";
 import { SplitPane } from "@/shared/components/layout";
 import { cx } from "@/shared/lib/css";
@@ -16,6 +18,8 @@ export function DetailPane() {
   const centerTab = useRepoStore((s) => s.centerTab);
   const hasCommitFiles = useDiffStore((s) => s.selectedCommitId !== null && s.commitFiles.length > 0);
   if (centerTab === "Conflicts") return <ConflictsPanel />;
+  if (centerTab === "PRs") return <PullRequestDetail />;
+  if (centerTab === "Workflows") return <WorkflowDetail />;
 
   const showFiles = isHistoryTab(centerTab) && hasCommitFiles;
   return (

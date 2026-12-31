@@ -7,7 +7,7 @@
   cursor: pointer;
   color: var(--on-surface);
   background: var(--secondary-container);
-  box-shadow: inset 0 0 0 1px transparent;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--outline-variant) 80%, transparent);
   transition:
     transform 80ms,
     background-color 120ms,
@@ -37,18 +37,13 @@
 .btn.primary:not([aria-disabled="true"]):active {
   box-shadow: inset 0 0 0 99px rgb(0 0 0 / 0.12);
 }
-.btn[aria-disabled="true"] {
-  opacity: 0.42;
+.btn[aria-disabled="true"],
+.btn.danger[aria-disabled="true"],
+.btn.primary[aria-disabled="true"] {
+  background: var(--surface-highest);
+  color: color-mix(in srgb, var(--on-surface) 50%, transparent);
   cursor: default;
   box-shadow: none;
-}
-.btn.danger[aria-disabled="true"] {
-  color: var(--err);
-  background: var(--error-container);
-}
-.btn.primary[aria-disabled="true"] {
-  color: var(--on-primary);
-  background: var(--primary);
 }
 .label {
   font-size: calc(12px * var(--ts));

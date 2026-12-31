@@ -5,6 +5,8 @@ import { ConfirmDialog } from "@/features/dialogs/ConfirmDialog";
 import { LargeFilesDialog } from "@/features/dialogs/LargeFilesDialog";
 import { PromptDialog } from "@/features/dialogs/PromptDialog";
 import { UpdateAvailableDialog } from "@/features/dialogs/UpdateAvailableDialog";
+import { CloneGitHubDialog } from "@/features/github/CloneGitHubDialog";
+import { CreatePrDialog } from "@/features/github/CreatePrDialog";
 import { InstallGitDialog } from "@/features/git-setup/InstallGitDialog";
 import { OnboardingDialog } from "@/features/onboarding/OnboardingDialog";
 import { Palette } from "@/features/palette/Palette";
@@ -46,6 +48,10 @@ function dialogFor(modal: Modal): ReactNode {
       return <OnboardingDialog />;
     case "largeFiles":
       return <LargeFilesDialog />;
+    case "cloneGitHub":
+      return <CloneGitHubDialog />;
+    case "createPr":
+      return <CreatePrDialog />;
   }
 }
 

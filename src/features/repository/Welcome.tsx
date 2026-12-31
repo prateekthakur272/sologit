@@ -31,17 +31,7 @@ export function Welcome() {
         <div className={cx("row", styles.actions)}>
           <Btn label="Open Repository" primary icon={Ic.folderOpen} onClick={() => void openRepository()} />
           <Btn label="Init Repo" icon={Ic.newFolder} onClick={() => void initRepository({ announce: false })} />
-          <Btn
-            label="Clone Repo"
-            icon={Ic.download}
-            onClick={() =>
-              promptCloneRepository({
-                confirm: "Choose Destination…",
-                pickerTitle: "Select Clone Destination Folder",
-                announceFailure: false,
-              })
-            }
-          />
+          <Btn label="Clone Repo" icon={Ic.download} onClick={() => promptCloneRepository()} />
           <Btn label="Preferences" icon={Ic.settings} onClick={() => openPreferences()} />
         </div>
 

@@ -9,12 +9,13 @@ use std::time::Duration;
 
 use serde::Serialize;
 
-const DATA_FILES: [&str; 5] = [
+const DATA_FILES: [&str; 6] = [
     "settings.json",
     "state.json",
     "prefs.json",
     "window.json",
     "profiles.json",
+    "github.json",
 ];
 const MAX_LOG_BYTES: u64 = 1_000_000;
 

@@ -4,6 +4,7 @@ pub mod diff;
 pub mod graph;
 pub mod reflog;
 pub mod refs;
+pub mod remote_info;
 pub mod repo;
 pub mod signatures;
 pub mod status;

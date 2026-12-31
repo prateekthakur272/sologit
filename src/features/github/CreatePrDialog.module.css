@@ -1,0 +1,40 @@
+.form {
+  gap: 12px;
+}
+
+.branches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  gap: 5px;
+}
+
+.label {
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: calc(12.5px * var(--ts));
+  line-height: 1.4;
+  color: var(--on-surface);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+}
+.textarea:focus {
+  background: var(--window);
+  border-color: var(--primary);
+}
+
+.error {
+  font-size: calc(11.5px * var(--ts));
+  color: var(--err);
+}

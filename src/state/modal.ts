@@ -9,4 +9,6 @@ export type Modal =
   | { kind: "updateAvailable"; version: string }
   | { kind: "installGit" }
   | { kind: "onboarding" }
-  | { kind: "largeFiles" };
+  | { kind: "largeFiles" }
+  | { kind: "cloneGitHub" }
+  | { kind: "createPr" };

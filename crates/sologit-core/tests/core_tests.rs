@@ -10,6 +10,7 @@ use sologit_core::read::conflicts::{
 use sologit_core::read::diff::{load_file_diff, parse_unified_diff};
 use sologit_core::read::graph::{compute_lane_layout, load_commit_graph};
 use sologit_core::read::reflog::{load_reflog, time_travel_to};
+use sologit_core::read::remote_info::parse_github_remote_url;
 use sologit_core::read::repo::read_repo_snapshot;
 use sologit_core::read::signatures::load_commit_signature;
 use sologit_core::read::status::{load_status, parse_porcelain_v2_z};
@@ -483,4 +484,26 @@ async fn repo_identity_local_only_roundtrip() {
     // Tilde expansion works when HOME is set
     let expanded = expand_home_path("~/.ssh/id_ed25519");
     assert!(!expanded.starts_with('~') || std::env::var_os("HOME").is_none());
+}
+
+#[test]
+fn parses_github_remote_urls() {
+    let https = parse_github_remote_url("origin", "https://github.com/octocat/hello-world.git")
+        .expect("https");
+    assert_eq!(https.owner, "octocat");
+    assert_eq!(https.repo, "hello-world");
+    assert_eq!(https.web_url, "https://github.com/octocat/hello-world");
+
+    let scp = parse_github_remote_url("origin", "git@github.com:Acme/SoloGit.git").expect("scp");
+    assert_eq!(scp.owner, "Acme");
+    assert_eq!(scp.repo, "SoloGit");
+
+    let ssh = parse_github_remote_url("upstream", "ssh://git@github.com:22/org/repo").expect("ssh");
+    assert_eq!(ssh.name, "upstream");
+    assert_eq!(ssh.owner, "org");
+    assert_eq!(ssh.repo, "repo");
+
+    assert!(parse_github_remote_url("origin", "https://gitlab.com/org/repo.git").is_none());
+    assert!(parse_github_remote_url("origin", "https://github.com/org/repo/extra").is_none());
+    assert!(parse_github_remote_url("origin", "/local/path/repo").is_none());
 }

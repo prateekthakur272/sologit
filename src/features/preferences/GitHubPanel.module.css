@@ -1,0 +1,192 @@
+.panel {
+  flex-shrink: 0;
+  gap: 18px;
+}
+
+.section {
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.sectionHead {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hint {
+  font-size: calc(11px * var(--ts));
+  color: var(--outline);
+}
+
+.empty {
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 20px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--outline-variant);
+  background: var(--surface-low);
+}
+
+.list {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  overflow: hidden;
+}
+
+.row {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  gap: 12px;
+  align-items: center;
+  background: var(--window);
+}
+.row + .row {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: calc(14px * var(--ts));
+  font-weight: 700;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.body {
+  gap: 3px;
+  min-width: 0;
+}
+
+.titleRow {
+  gap: 6px;
+  align-items: center;
+}
+
+.login {
+  font-size: calc(13px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.sub {
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface-variant);
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: calc(10px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  background: var(--surface-high);
+}
+
+.badgePrimary {
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+.linkRow {
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  padding-top: 2px;
+}
+
+.linkLabel {
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface-variant);
+}
+
+.select {
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+}
+
+.actions {
+  gap: 4px;
+  align-items: center;
+}
+
+.card {
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--window);
+  border: 1px solid var(--outline-variant);
+}
+
+.cardHead {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.cardTitle {
+  font-size: calc(13px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.field {
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.label {
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.tokenRow {
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+}
+
+.error {
+  font-size: calc(11.5px * var(--ts));
+  color: var(--err);
+}
+
+.cliFooter {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.cliHint {
+  font-size: calc(12px * var(--ts));
+  color: var(--on-surface-variant);
+}

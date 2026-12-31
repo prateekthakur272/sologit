@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { openCommitOnGitHub } from "@/features/actions/github";
 import { cherryPick, revertCommit } from "@/features/actions/history";
 import { Tooltip } from "@/shared/components/Tooltip";
 import { Btn } from "@/shared/components/buttons";
@@ -6,6 +7,7 @@ import { T } from "@/shared/components/text";
 import { cx } from "@/shared/lib/css";
 import { Ic } from "@/shared/theme/icons";
 import { useDiffStore } from "@/state/diffStore";
+import { useGitHubStore } from "@/state/githubStore";
 import { useRepoStore } from "@/state/repoStore";
 import { CommitFileRow } from "./CommitFileRow";
 import { CommitFilesHeader } from "./CommitFilesHeader";
@@ -17,6 +19,7 @@ export function CommitFilesPanel() {
   const selectedCommitFilePath = useDiffStore((s) => s.selectedCommitFilePath);
   const signature = useDiffStore((s) => s.selectedCommitSignature);
   const commit = useRepoStore((s) => (cid === null ? undefined : s.graph?.rows.find((r) => r.commit.id === cid)?.commit));
+  const hasGitHubRemote = useGitHubStore((s) => s.activeRemote !== null);
   const selectCommitFile = useRepoStore((s) => s.selectCommitFile);
   const [query, setQuery] = useState("");
   if (cid === null) return null;
@@ -50,6 +53,7 @@ export function CommitFilesPanel() {
       <div className={cx("row shrink0", styles.actions)}>
         <Btn label="Cherry-pick" icon={Ic.commit} onClick={() => void cherryPick(cid)} />
         <Btn label="Revert" icon={Ic.history} onClick={() => void revertCommit(cid)} />
+        {hasGitHubRemote && <Btn label="GitHub" icon={Ic.open} onClick={() => openCommitOnGitHub(cid)} />}
       </div>
     </div>
   );

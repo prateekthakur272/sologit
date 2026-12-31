@@ -1,3 +1,7 @@
+.list {
+  padding: 6px 8px;
+}
+
 .loadMore {
   height: var(--row);
   justify-content: center;

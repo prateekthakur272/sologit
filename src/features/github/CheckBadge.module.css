@@ -1,0 +1,37 @@
+.badge {
+  height: 24px;
+  max-width: 240px;
+  padding: 0 10px;
+  margin-left: 12px;
+  gap: 5px;
+  border-radius: 999px;
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 600;
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  cursor: pointer;
+}
+.badge:hover {
+  filter: brightness(1.06);
+}
+
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fail {
+  color: var(--err);
+  background: color-mix(in srgb, var(--err) 15%, transparent);
+}
+
+.pending {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 16%, transparent);
+}
+
+.neutral {
+  color: var(--on-surface-variant);
+  background: var(--surface-high);
+}

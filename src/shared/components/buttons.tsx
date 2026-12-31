@@ -17,7 +17,13 @@ export interface BtnProps {
 /** Text button with optional icon and primary/danger styling. */
 export function Btn({ label, onClick, primary = false, enabled = true, danger = false, icon, title }: BtnProps) {
   // Icons take an explicit tint, so it has to repeat the label colour.
-  const fg = primary ? "var(--on-accent)" : danger ? "var(--err)" : "var(--text)";
+  const fg = !enabled
+    ? "color-mix(in srgb, var(--on-surface) 50%, transparent)"
+    : primary
+      ? "var(--on-accent)"
+      : danger
+        ? "var(--err)"
+        : "var(--text)";
   return (
     <button
       type="button"
@@ -31,7 +37,7 @@ export function Btn({ label, onClick, primary = false, enabled = true, danger = 
       }}
       className={cx("row shrink0", styles.btn, primary && styles.primary, danger && styles.danger)}
     >
-      {icon && <Ico icon={icon} tint={enabled ? fg : `color-mix(in srgb, ${fg} 50%, transparent)`} size={14} />}
+      {icon && <Ico icon={icon} tint={fg} size={14} />}
       {label && <span className={styles.label}>{label}</span>}
     </button>
   );

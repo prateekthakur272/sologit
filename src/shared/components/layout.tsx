@@ -38,15 +38,7 @@ export function Tabs({
           const sel = t === selected;
           const b = badge?.(t);
           return (
-            <Clickable
-              key={t}
-              onClick={() => onSelect(t)}
-              pointer
-              radius={8}
-              role="tab"
-              aria-selected={sel}
-              className={cx("grow", styles.tabItem)}
-            >
+            <Clickable key={t} onClick={() => onSelect(t)} pointer radius={8} role="tab" aria-selected={sel} className={styles.tabItem}>
               <div className={cx("row", styles.tab, sel && styles.tabActive)}>
                 <div className={styles.tabLabel}>
                   {/* Reserve the bold width so tabs never shift on selection. */}
@@ -60,7 +52,7 @@ export function Tabs({
                     className={styles.stacked}
                   />
                 </div>
-                {b != null && <span className={cx(styles.tabBadge, sel && styles.tabBadgeActive)}>{b}</span>}
+                {b != null && b !== "" && <span className={cx(styles.tabBadge, sel && styles.tabBadgeActive)}>{b}</span>}
               </div>
             </Clickable>
           );

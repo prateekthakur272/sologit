@@ -1,12 +1,11 @@
 import type { GraphRowDto } from "@/ipc/git";
 import { showContextMenu } from "@/shared/components/contextMenu";
 import { HoverRow } from "@/shared/components/surfaces";
+import { cssVars, cx } from "@/shared/lib/css";
 import { commitMenu } from "./commitMenu";
 import { GraphLanePainter } from "./GraphLanePainter";
-import { laneVar } from "./laneColors";
 import { LANE_W, ROW_H } from "./metrics";
 import type { CommitGraphViewProps } from "./types";
-import { cx, cssVars } from "@/shared/lib/css";
 import styles from "./CommitRow.module.css";
 
 function initials(name: string): string {
@@ -14,6 +13,12 @@ function initials(name: string): string {
   if (!parts[0]) return "?";
   if (parts.length === 1) return parts[0][0].toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+function refClass(ref: string): string {
+  if (ref.includes("HEAD")) return styles.refHead;
+  if (ref.startsWith("tag:")) return styles.refTag;
+  return "";
 }
 
 export function CommitRow({
@@ -30,7 +35,6 @@ export function CommitRow({
   actions: CommitGraphViewProps;
 }) {
   const c = row.commit;
-  const lc = laneVar(row.colorIndex);
   const body = c.body.trim().split("\n")[0];
 
   return (
@@ -43,7 +47,7 @@ export function CommitRow({
         showContextMenu(commitMenu(row, actions), { x: e.clientX, y: e.clientY });
       }}
       className={cx("row", styles.row, !showGraph && styles.plain, selected && styles.selected)}
-      style={cssVars({ "--row": `${ROW_H}px`, "--lane": lc })}
+      style={cssVars({ "--row": `${ROW_H}px` })}
     >
       {(hov) => (
         <>
@@ -53,7 +57,7 @@ export function CommitRow({
                 row={row}
                 laneWidth={LANE_W}
                 dotRadius={4.5}
-                cutoutColor={selected ? "var(--selected)" : hov ? "var(--hover)" : "var(--bg)"}
+                cutoutColor={selected ? "var(--primary-container)" : hov ? "var(--hover-tint)" : "var(--window)"}
                 width={graphW}
                 height={ROW_H - 1}
               />
@@ -64,23 +68,16 @@ export function CommitRow({
               <span className={cx("grow", styles.subject, selected && styles.selected)}>{c.subject || "(no message)"}</span>
               {c.parentIds.length > 1 && <span className={cx("shrink0", styles.merge)}>MERGE</span>}
             </div>
-            {body && <span className={styles.body}>{body}</span>}
-            <div className={cx("row", styles.metaRow)}>
+            {body && <span className={cx(styles.body, selected && styles.selected)}>{body}</span>}
+            <div className={cx("row", styles.metaRow, selected && styles.selected)}>
               {c.refs.slice(0, 2).map((r) => (
-                <span
-                  key={r}
-
-                  className={cx("shrink0", styles.ref)}
-                  style={cssVars({ "--lane": lc })}
-                >
+                <span key={r} className={cx("shrink0", styles.ref, refClass(r))}>
                   {r}
                 </span>
               ))}
               <span className={cx("shrink0", styles.shortId)}>{c.shortId}</span>
-              <span className={cx("row shrink0", styles.avatar)} style={cssVars({ "--lane": lc })}>
-                <span className={styles.initials} style={cssVars({ "--lane": lc })}>
-                  {initials(c.authorName)}
-                </span>
+              <span className={cx("shrink0", styles.avatar)}>
+                <span className={styles.initials}>{initials(c.authorName)}</span>
               </span>
               <span className={cx("grow", styles.author)}>{c.authorName}</span>
               <span className={cx("shrink0", styles.time)}>{c.relativeTime}</span>

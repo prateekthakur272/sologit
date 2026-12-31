@@ -1,6 +1,7 @@
 /** Everything the command palette can run, for the current state. */
 import { promptNewBranch, promptRebase, promptRenameBranch } from "@/features/actions/branches";
 import { confirmDiscardAll, undoLastCommit } from "@/features/actions/changes";
+import { openBranchOnGitHub, openRepoOnGitHub } from "@/features/actions/github";
 import { confirmCleanUntracked, optimizeRepository, promptPurgePath } from "@/features/actions/maintenance";
 import { applyProfile } from "@/features/actions/profiles";
 import { confirmForcePush, pruneRemoteBranches, pushWithPublishPrompt } from "@/features/actions/remote";
@@ -14,6 +15,7 @@ import { AppMetadata } from "@/shared/lib/config";
 import { THEME_MODES } from "@/shared/lib/model";
 import { Platform } from "@/shared/lib/platform";
 import { selectProfileForRepo, useAppStore } from "@/state/appStore";
+import { useGitHubStore } from "@/state/githubStore";
 import { type CenterTab, useRepoStore } from "@/state/repoStore";
 import { useUiStore } from "@/state/uiStore";
 
@@ -72,6 +74,21 @@ export function buildCommands(): Command[] {
   }
 
   if (loaded) {
+    const ghState = useGitHubStore.getState();
+    if (ghState.activeRemote) {
+      const ghCmd = (title: string, f: () => void, sub = "") =>
+        act(title, f, { sub, group: "GitHub", badge: "GH", badgeColor: "var(--accent)" });
+      ghCmd("Open Repository on GitHub", () => openRepoOnGitHub(), ghState.activeRemote.owner + "/" + ghState.activeRemote.repo);
+      if (snap?.info.headName && !snap.info.isDetached) {
+        const branch = snap.info.headName;
+        ghCmd("Open Current Branch on GitHub", () => openBranchOnGitHub(branch), branch);
+      }
+      if (ghState.activeAccountId) {
+        ghCmd("View Pull Requests", () => useRepoStore.getState().setCenterTab("PRs"));
+        ghCmd("View Workflows / Actions", () => useRepoStore.getState().setCenterTab("Workflows"));
+        ghCmd("Create Pull Request…", () => useUiStore.getState().setModal({ kind: "createPr" }));
+      }
+    }
     const git = (title: string, f: () => void, o: { sub?: string; group?: string; badge?: string; badgeColor?: string } = {}) =>
       act(title, f, { group: "Git", badge: "GIT", ...o });
     const fix = (title: string, f: () => void, badgeColor: string) => git(title, f, { badge: "FIX", badgeColor });

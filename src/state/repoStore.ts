@@ -4,7 +4,7 @@ import type { CommitGraphPageDto, ConflictFileDto, RepoIdentityDto, RepoSnapshot
 import * as git from "@/ipc/git";
 import { useDiffStore } from "./diffStore";
 
-export type CenterTab = "Changes" | "History" | "Stashes" | "Conflicts" | "Graph" | "Reflog";
+export type CenterTab = "Changes" | "History" | "Stashes" | "Conflicts" | "Graph" | "Reflog" | "PRs" | "Workflows";
 
 export interface RepoStoreState {
   gitVersion: string | null;

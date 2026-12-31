@@ -1,7 +1,9 @@
 import { confirmRebaseOnto, promptRenameBranch, squashMerge } from "@/features/actions/branches";
 import { copyWithToast } from "@/features/actions/clipboard";
+import { openBranchOnGitHub } from "@/features/actions/github";
 import { menuDivider, type MenuItem } from "@/shared/components/contextMenu";
 import { Ic } from "@/shared/theme/icons";
+import { useGitHubStore } from "@/state/githubStore";
 import { useRepoStore } from "@/state/repoStore";
 
 interface BranchMenuContext {
@@ -37,6 +39,9 @@ export function branchMenu({ name, isCurrent, isRemote, currentName, onClose, me
         ]
       : []),
     { label: "Copy Branch Name", icon: Ic.copy, action: () => copyWithToast(name) },
+    ...(useGitHubStore.getState().activeRemote && !isRemote
+      ? [{ label: "Open Branch on GitHub", icon: Ic.open, action: () => (onClose(), openBranchOnGitHub(name)) }]
+      : []),
     ...(!isCurrent && !isRemote ? [menuDivider, { label: "Delete Branch…", icon: Ic.delete, danger: true, action: remove }] : []),
   ];
 }

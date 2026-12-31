@@ -8,11 +8,13 @@ import { AppMetadata } from "@/shared/lib/config";
 import { Log } from "@/shared/lib/log";
 import { AppStore } from "@/shared/lib/storage";
 import { useAppStore } from "@/state/appStore";
+import { useGitHubStore } from "@/state/githubStore";
 
 async function main() {
   await AppMetadata.load();
   await AppStore.load();
   useAppStore.getState().reloadFromStorage();
+  useGitHubStore.getState().reloadFromStorage();
   createRoot(document.getElementById("root")!).render(
     <ErrorBoundary>
       <Root />

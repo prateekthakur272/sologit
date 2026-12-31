@@ -1,0 +1,132 @@
+.root {
+  min-height: 0;
+}
+
+.toolbar {
+  padding: 8px 10px;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.list {
+  padding: 6px 8px;
+  overflow-y: auto;
+}
+
+.progressBar {
+  margin-bottom: 4px;
+}
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeletonRow {
+  flex-shrink: 0;
+  padding: 12px 10px;
+  gap: 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent);
+}
+
+.empty {
+  padding: 28px 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.item {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: left;
+  padding: 9px 10px;
+  gap: 9px;
+  align-items: center;
+  border-radius: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent);
+  cursor: pointer;
+  transition: background-color 110ms;
+}
+.item:hover {
+  background: var(--hover-tint);
+}
+.itemSelected {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  border-bottom-color: transparent;
+}
+
+.body {
+  gap: 3px;
+  min-width: 0;
+}
+
+.titleRow {
+  gap: 6px;
+  align-items: baseline;
+}
+
+.title {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: calc(12.5px * var(--ts));
+  font-weight: 500;
+  color: inherit;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.itemSelected .title {
+  font-weight: 600;
+}
+
+.runNum {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--ts));
+  color: var(--on-surface-variant);
+}
+.itemSelected .runNum {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.metaRow {
+  gap: 6px;
+  align-items: center;
+  color: var(--on-surface-variant);
+  overflow: hidden;
+}
+.itemSelected .metaRow {
+  color: inherit;
+  opacity: 0.88;
+}
+
+.workflow {
+  font-size: calc(11px * var(--ts));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.branch {
+  flex-shrink: 0;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: calc(10px * var(--ts));
+  font-weight: 600;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+
+.sha {
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: calc(10px * var(--ts));
+}

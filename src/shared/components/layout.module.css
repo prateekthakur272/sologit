@@ -15,16 +15,24 @@
   border-radius: 10px;
   background: var(--surface-high);
   width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 .tabItem {
-  min-width: 0;
+  flex: 1 0 auto;
+  white-space: nowrap;
 }
 .tab {
   height: 28px;
-  padding: 0 8px;
+  padding: 0 9px;
   border-radius: 8px;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
   transition: background-color 120ms;
 }
 .tabActive {
@@ -41,6 +49,7 @@
   visibility: hidden;
 }
 .tabBadge {
+  flex-shrink: 0;
   min-width: 17px;
   height: 16px;
   padding: 0 5px;

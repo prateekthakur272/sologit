@@ -1,7 +1,9 @@
 import { openRepository } from "@/features/actions/repository";
 import { BranchDropdown } from "@/features/branches/BranchDropdown";
+import { CheckBadge } from "@/features/github/CheckBadge";
 import { RepoDropdown } from "@/features/repository/RepoDropdown";
 import { Btn } from "@/shared/components/buttons";
+import { CircularProgress, LinearProgress } from "@/shared/components/progress";
 import { Bar, Divider, Spacer } from "@/shared/components/surfaces";
 import { T } from "@/shared/components/text";
 import { AppConfig } from "@/shared/lib/config";
@@ -38,6 +40,7 @@ export function TopBar() {
             <Divider vertical length={48} />
             <SyncButton />
             <Divider vertical length={48} />
+            <CheckBadge />
             {hasConflicts && <ConflictsBadge />}
           </div>
         </>
@@ -45,12 +48,14 @@ export function TopBar() {
         <div className="grow" />
       )}
       {(loading || mutating) && (
-        <div className={cx("shrink0", styles.status)}>
+        <div className={cx("row shrink0", styles.status)}>
+          <CircularProgress size={13} />
           <T text={remoteStatus ?? (loading ? "refreshing…" : "working…")} size={11} color="var(--accent)" maxLines={1} ellipsis />
         </div>
       )}
       {!hasInfo && <Btn label="Open Repo" icon={Ic.folderOpen} onClick={() => void openRepository()} />}
       <Spacer width={12} />
+      {(loading || mutating) && <LinearProgress className={styles.barProgress} />}
     </Bar>
   );
 }

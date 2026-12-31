@@ -61,7 +61,7 @@ export function CommitGraphView(props: CommitGraphViewProps) {
         {!hasList ? (
           <CenteredMessage text={`No commits match "${query}".`} size={12} padding={20} />
         ) : (
-          <div ref={listRef} className="scroll fill" onScroll={onScroll}>
+          <div ref={listRef} className={cx("scroll fill", styles.list)} onScroll={onScroll}>
             <div className={styles.canvas} style={cssVars({ "--height": `${count * ROW_H}px` })}>
               <div className={styles.window} style={cssVars({ "--top": `${first * ROW_H}px` })}>
                 {visible}

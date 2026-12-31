@@ -1,0 +1,143 @@
+.root {
+  gap: 10px;
+}
+
+.tabRow {
+  gap: 8px;
+  align-items: center;
+}
+
+.searchRow {
+  width: 100%;
+}
+
+.select {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface);
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+}
+
+.list {
+  border-radius: 10px;
+  border: 1px solid var(--outline-variant);
+  overflow-y: auto;
+  background: var(--window);
+}
+
+.empty {
+  padding: 28px 20px;
+  display: grid;
+  place-items: center;
+}
+
+.progressBar {
+  border-radius: 0;
+}
+
+.skeletonList {
+  display: flex;
+  flex-direction: column;
+}
+
+.skeletonRow {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  gap: 7px;
+}
+.skeletonRow + .skeletonRow {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.connectState {
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 32px 24px;
+  border-radius: 10px;
+  border: 1px dashed var(--outline-variant);
+  background: var(--surface-low);
+}
+
+.item {
+  flex-shrink: 0;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 120ms;
+}
+.item + .item {
+  border-top: 1px solid var(--outline-variant);
+}
+.item:hover {
+  background: var(--hover-tint);
+}
+
+.info {
+  gap: 2px;
+  min-width: 0;
+}
+
+.nameRow {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.name {
+  font-size: calc(12.5px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: calc(10px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface-variant);
+  background: var(--surface-high);
+}
+
+.acctTag {
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--ts));
+  color: var(--outline);
+}
+
+.desc {
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cloneHint {
+  flex-shrink: 0;
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.count {
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface-variant);
+}
+
+.urlPane {
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.urlLabel {
+  font-size: calc(12px * var(--ts));
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}

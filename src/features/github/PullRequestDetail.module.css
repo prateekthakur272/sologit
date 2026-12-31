@@ -1,0 +1,113 @@
+.root {
+  overflow-y: auto;
+  background: var(--window);
+}
+
+.empty {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.header {
+  padding: 18px 22px 14px;
+  gap: 10px;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.titleRow {
+  gap: 8px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: calc(17px * var(--ts));
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.number {
+  font-family: var(--mono);
+  font-size: calc(15px * var(--ts));
+  color: var(--outline);
+}
+
+.metaRow {
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.meta {
+  font-size: calc(12px * var(--ts));
+  color: var(--on-surface-variant);
+}
+
+.meta code {
+  font-family: var(--mono);
+  font-size: calc(11.5px * var(--ts));
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: var(--surface-high);
+  color: var(--on-surface);
+}
+
+.statsRow {
+  gap: 10px;
+  align-items: center;
+}
+
+.statAdd {
+  font-family: var(--mono);
+  font-size: calc(12px * var(--ts));
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.statDel {
+  font-family: var(--mono);
+  font-size: calc(12px * var(--ts));
+  font-weight: 600;
+  color: var(--err);
+}
+
+.actions {
+  gap: 8px;
+  padding-top: 2px;
+}
+
+.pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: calc(11px * var(--ts));
+  font-weight: 600;
+}
+
+.pillOpen {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}
+
+.pillClosed {
+  color: var(--err);
+  background: color-mix(in srgb, var(--err) 15%, transparent);
+}
+
+.pillMerged {
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+.body {
+  padding: 18px 22px;
+}
+
+.description {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--ui);
+  font-size: calc(13px * var(--ts));
+  line-height: 1.55;
+  color: var(--on-surface);
+}

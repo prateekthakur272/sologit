@@ -1,4 +1,5 @@
 import { invoke } from "@tauri-apps/api/core";
+import type { GitHubAccountDto } from "@/ipc/github";
 import { Log } from "./log";
 import { type AppSettings, DEFAULT_SETTINGS, type GitProfile, THEME_MODES } from "./model";
 
@@ -82,6 +83,37 @@ export const AppStore = {
   },
 
   saveProfiles: (profiles: GitProfile[]) => write("profiles.json", profiles),
+
+  /** Loads non-secret GitHub account metadata (strips any unexpected token field). */
+  loadGitHubAccounts(): GitHubAccountDto[] {
+    const arr = read("github.json");
+    if (!Array.isArray(arr)) return [];
+    const out: GitHubAccountDto[] = [];
+    const seen = new Set<string>();
+    let hasDefault = false;
+    for (const m of arr) {
+      if (!isObj(m) || typeof m.id !== "string" || typeof m.login !== "string") continue;
+      const id = m.id.trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      const isDefault = m.isDefault === true && !hasDefault;
+      if (isDefault) hasDefault = true;
+      out.push({
+        id,
+        login: m.login.trim(),
+        name: typeof m.name === "string" ? m.name.trim() : m.login.trim(),
+        avatarUrl: typeof m.avatarUrl === "string" ? m.avatarUrl : "",
+        host: typeof m.host === "string" && m.host ? m.host : "github.com",
+        authMethod: typeof m.authMethod === "string" ? m.authMethod : "pat",
+        scopes: Array.isArray(m.scopes) ? m.scopes.filter((s): s is string => typeof s === "string") : [],
+        profileId: typeof m.profileId === "string" && m.profileId ? m.profileId : null,
+        isDefault,
+      });
+    }
+    return out;
+  },
+
+  saveGitHubAccounts: (accounts: GitHubAccountDto[]) => write("github.json", accounts),
 
   /** True when nothing has been saved yet. */
   isFirstRun: () => files["settings.json"] === undefined && files["state.json"] === undefined,

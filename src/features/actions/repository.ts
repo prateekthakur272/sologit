@@ -20,20 +20,8 @@ export async function initRepository({ announce = true } = {}) {
   } else if (announce) reportError();
 }
 
-export function promptCloneRepository({ confirm = "Choose Folder…", pickerTitle = "Clone Destination", announceFailure = true } = {}) {
-  useUiStore.getState().prompt({
-    title: "Clone Repository",
-    label: "Repository URL (HTTPS or SSH)",
-    confirm,
-    onOk: async (url) => {
-      const dir = await Platform.pickDirectory(pickerTitle);
-      if (dir === null) return;
-      if (await useRepoStore.getState().cloneRepository(url, dir)) {
-        useAppStore.getState().addRepository(dir);
-        useUiStore.getState().showToast("Cloned repository");
-      } else if (announceFailure) reportError();
-    },
-  });
+export function promptCloneRepository() {
+  useUiStore.getState().setModal({ kind: "cloneGitHub" });
 }
 
 export function confirmRemoveRepository(target: RepoRef) {

@@ -11,6 +11,8 @@ import { useGeneralPrefs } from "./prefs/generalPrefs";
 import { shortcutPrefs } from "./prefs/shortcutPrefs";
 import { useDataPrefs } from "./prefs/useDataPrefs";
 import { useProfilePrefs } from "./prefs/useProfilePrefs";
+import { GitHubPanel } from "./GitHubPanel";
+import { useGitHubPrefs } from "./prefs/useGitHubPrefs";
 import { ProfilesPanel } from "./ProfilesPanel";
 import { type Pref, type Section, SECTIONS } from "./sections";
 import { SettingsCard } from "./SettingsCard";
@@ -44,10 +46,15 @@ export function PreferencesDialog() {
     setQuery("");
     setSection("Profiles");
   };
+  const openGitHub = () => {
+    setQuery("");
+    setSection("GitHub");
+  };
   const prefs: Pref[] = [
     ...useGeneralPrefs(),
     ...useAppearancePrefs(),
     ...useProfilePrefs(openProfiles),
+    ...useGitHubPrefs(openGitHub),
     ...shortcutPrefs,
     ...useDataPrefs(),
   ];
@@ -126,6 +133,8 @@ export function PreferencesDialog() {
           <div className={cx("grow overlay-scroll", styles.body)}>
             {!searching && section === "Profiles" ? (
               <ProfilesPanel />
+            ) : !searching && section === "GitHub" ? (
+              <GitHubPanel />
             ) : (
               [...groups].map(([key, items]) => (
                 <section key={key} className={styles.group}>
