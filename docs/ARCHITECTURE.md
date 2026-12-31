@@ -28,7 +28,7 @@ SoloGit is a **Tauri 2** application: a **React** + **TypeScript** interface in 
 
 - **Zustand domain stores** (`src/state/`): focused, immutable stores with selector-based subscriptions so changes in one domain do not re-render unrelated chrome:
   - **`useAppStore`** (`src/state/appStore.ts`): persisted settings, layout fractions, repositories, and Git identity profiles.
-  - **`useUiStore`** (`src/state/uiStore.ts`): ephemeral modals, toast notifications, update banner, and title-bar menu state.
+  - **`useUiStore`** (`src/state/uiStore.ts`): ephemeral modals, stacked toast notifications (deduplication, explicit tones, hover pause/resume), update banner, and title-bar menu state.
   - **`useDiffStore`** (`src/state/diffStore.ts`): active file/commit/stash selection and diff loading, with request-generation guards against stale responses.
   - **`useRepoStore`** (`src/state/repoStore.ts`): live Rust snapshot data, working tree status, stashes, commit graph pages, conflict files, parallelized `Promise.all` refreshes, Git mutations, and the watcher channel.
 - **Containers and views:** larger views (`WorkingTreeView`, `CommitGraphView`, `ConflictResolverView`, `DiffViewer`, `CommitPanel`, `WorktreeTabs`) take only props; a small container next to each connects it to the stores with selector hooks.
@@ -44,6 +44,7 @@ Every Git operation is a `#[tauri::command]` in a module under `src-tauri/src/co
 | What | Where |
 | --- | --- |
 | Settings | `~/.sologit/settings.json` |
+| Saved Git profiles | `~/.sologit/profiles.json` |
 | Recent repos & layout state | `~/.sologit/state.json` |
 | App flags (e.g. dismissed update version) | `~/.sologit/prefs.json` |
 | Window geometry | `~/.sologit/window.json` |

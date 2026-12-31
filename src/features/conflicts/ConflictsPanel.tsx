@@ -23,7 +23,9 @@ export function ConflictsPanel() {
   const autoResolveAll = async (strategy: string) => {
     const result = await useRepoStore.getState().autoResolveAll(strategy);
     if (result)
-      useUiStore.getState().showToast(`Resolved ${result.blocksResolved} conflict(s); ${result.remainingFiles.length} file(s) remaining`);
+      useUiStore.getState().showToast(`Resolved ${result.blocksResolved} conflict(s); ${result.remainingFiles.length} file(s) remaining`, {
+        tone: result.remainingFiles.length > 0 ? "warning" : "success",
+      });
   };
 
   return (

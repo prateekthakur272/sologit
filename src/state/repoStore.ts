@@ -88,7 +88,14 @@ export interface RepoStoreState {
   timeTravelTo: (id: string, mode: string) => Promise<boolean>;
   resetToCommit: (id: string, mode: string) => Promise<boolean>;
 
-  applyIdentity: (args: { name: string; email: string; sshKeyPath?: string | null }) => Promise<boolean>;
+  applyIdentity: (args: {
+    name: string;
+    email: string;
+    sshKeyPath?: string | null;
+    signingKey?: string | null;
+    signingFormat?: string | null;
+  }) => Promise<boolean>;
+  clearIdentity: () => Promise<boolean>;
   createTag: (name: string, opts?: { target?: string | null; message?: string | null }) => Promise<boolean>;
   deleteTag: (name: string) => Promise<boolean>;
   pushTag: (name: string) => Promise<string | null>;
@@ -450,10 +457,14 @@ export const useRepoStore = create<RepoStoreState>()((set, get) => {
     timeTravelTo: (id, mode) => attempt((r) => git.timeTravelTo(r, id, mode)),
     resetToCommit: (id, mode) => attempt((r) => git.resetToCommit(r, id, mode)),
 
-    applyIdentity: ({ name, email, sshKeyPath = null }) => {
+    applyIdentity: ({ name, email, sshKeyPath = null, signingKey = null, signingFormat = null }) => {
       const key = sshKeyPath?.trim() || null;
-      return attempt((r) => git.applyRepoIdentity(r, name, email, key));
+      const sig = signingKey?.trim() || null;
+      const fmt = sig ? signingFormat?.trim() || "openpgp" : null;
+      return attempt((r) => git.applyRepoIdentity(r, name, email, key, sig, fmt));
     },
+
+    clearIdentity: () => attempt((r) => git.clearRepoIdentity(r)),
 
     createTag: (name, { target = null, message = null } = {}) => attempt((r) => git.createTag(r, name, target, message)),
     deleteTag: (name) => attempt((r) => git.deleteTag(r, name)),

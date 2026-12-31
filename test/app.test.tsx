@@ -36,6 +36,7 @@ function resetStores() {
     modal: null,
     prefsSection: null,
     availableUpdate: null,
+    toasts: [],
     toast: null,
     toastActions: [],
     titleMenuOpen: null,

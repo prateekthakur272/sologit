@@ -34,7 +34,7 @@ sologit/
 │   │   │       ├── rebase.rs        # rebase start/continue/abort/skip, abort merge
 │   │   │       ├── hunk.rs          # git apply --unidiff-zero hunk patching
 │   │   │       ├── tag.rs           # tag create/delete/push
-│   │   │       ├── identity.rs      # local .git/config user & SSH key writer
+│   │   │       ├── identity.rs      # local .git/config user, SSH key & signing writer
 │   │   │       └── maintenance.rs   # purge, large files, GC, clean, prune
 │   │   └── tests/core_tests.rs      # Real tempfile Git repo integration tests
 │   └── sologit-mcp/                 # Reserved empty crate
@@ -69,5 +69,7 @@ sologit/
 │   └── ipc/git.ts                   # Typed wrappers for the Rust commands
 └── test/                            # Frontend unit & component tests
     ├── app.test.tsx                 # Persistence, shell, onboarding, views & stale-diff race test
-    └── helpers-and-stores.test.ts   # fileTree, diffRows, fuzzy & repoStore stale-repo tests
+    ├── helpers-and-stores.test.ts   # fileTree, diffRows, fuzzy & repoStore stale-repo tests
+    ├── profiles.test.ts             # Profile validation, drift detection, storage & store tests
+    └── toast.test.tsx               # Toast tone inference, stacking, dedupe & hover pause tests
 ```

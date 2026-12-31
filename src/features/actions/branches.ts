@@ -39,6 +39,7 @@ async function rebase(current: string, value: string) {
   if ((await repo.startRebase(target)) !== null) ui.showToast(`Rebased "${current}" onto "${target}"`);
   else if (useRepoStore.getState().conflictedFiles.length) {
     ui.showToast(`Rebase paused with ${useRepoStore.getState().conflictedFiles.length} conflict(s)`, {
+      tone: "warning",
       actions: [{ label: "Resolve Conflicts", onTap: () => useRepoStore.getState().setCenterTab("Conflicts") }],
     });
   } else reportError();
@@ -85,12 +86,13 @@ export function confirmMergeBranch(name: string, into: string) {
         .then((msg) => {
           const ui = useUiStore.getState();
           const conflicts = useRepoStore.getState().conflictedFiles.length;
-          if (msg !== null) ui.showToast(msg);
+          if (msg !== null) ui.showToast(msg, { tone: "success" });
           else if (conflicts) {
             ui.showToast(`Merge conflicts in ${conflicts} file(s)`, {
+              tone: "warning",
               actions: [{ label: "Resolve Conflicts", primary: true, onTap: () => useRepoStore.getState().setCenterTab("Conflicts") }],
             });
-          }
+          } else reportError();
         }),
   });
 }

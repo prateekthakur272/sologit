@@ -16,7 +16,10 @@ function confirmPurge(raw: string) {
         .purgePathFromHistory(path, true)
         .then((msg) => {
           if (msg === null) return reportError();
-          useUiStore.getState().showToast(msg, { actions: [{ label: "Force Push (with lease)", onTap: () => confirmForcePush() }] });
+          useUiStore.getState().showToast(msg, {
+            tone: "warning",
+            actions: [{ label: "Force Push (with lease)", onTap: () => confirmForcePush() }],
+          });
         }),
   });
 }
@@ -36,7 +39,7 @@ export function promptPurgePath(initialPath = "") {
 export async function confirmCleanUntracked() {
   if (!hasRepo()) return;
   const preview = await useRepoStore.getState().cleanUntrackedDryRun();
-  if (!preview.length) return useUiStore.getState().showToast("No untracked files to clean");
+  if (!preview.length) return useUiStore.getState().showToast("No untracked files to clean", { tone: "info" });
   const more = preview.length > 8 ? `\n…and ${preview.length - 8} more` : "";
   useUiStore.getState().confirm({
     title: `Clean Untracked Files (${preview.length})`,
@@ -46,7 +49,11 @@ export async function confirmCleanUntracked() {
       void useRepoStore
         .getState()
         .cleanUntracked()
-        .then((msg) => useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Clean failed")),
+        .then((msg) =>
+          useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Clean failed", {
+            tone: msg !== null ? "success" : "error",
+          }),
+        ),
   });
 }
 

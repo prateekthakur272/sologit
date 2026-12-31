@@ -61,6 +61,9 @@ import FavoriteSvg from "@material-design-icons/svg/round/favorite.svg?raw";
 import ArrowOutwardSvg from "@material-design-icons/svg/round/arrow_outward.svg?raw";
 import CropSquareSvg from "@material-design-icons/svg/round/crop_square.svg?raw";
 import FilterNoneSvg from "@material-design-icons/svg/round/filter_none.svg?raw";
+import KeySvg from "@material-design-icons/svg/round/key.svg?raw";
+import PersonSvg from "@material-design-icons/svg/round/person.svg?raw";
+import VerifiedUserSvg from "@material-design-icons/svg/round/verified_user.svg?raw";
 import { cx } from "@/shared/lib/css";
 import styles from "./icons.module.css";
 
@@ -138,6 +141,9 @@ export const Ic = {
   windowMinimize: body(RemoveSvg),
   windowMaximize: body(CropSquareSvg),
   windowRestore: body(FilterNoneSvg),
+  key: body(KeySvg),
+  person: body(PersonSvg),
+  shield: body(VerifiedUserSvg),
   gitHub: `<path d="${GITHUB}"/>`,
 } as const;
 

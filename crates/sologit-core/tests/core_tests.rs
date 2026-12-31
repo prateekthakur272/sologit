@@ -14,7 +14,9 @@ use sologit_core::read::repo::read_repo_snapshot;
 use sologit_core::read::signatures::load_commit_signature;
 use sologit_core::read::status::{load_status, parse_porcelain_v2_z};
 use sologit_core::write::branch::{create_branch, delete_branch, switch_branch};
-use sologit_core::write::identity::{apply_repo_identity, read_repo_identity};
+use sologit_core::write::identity::{
+    apply_repo_identity, clear_repo_identity, expand_home_path, read_repo_identity,
+};
 use sologit_core::write::index::{commit_changes, discard_file, stage_file, unstage_file};
 use sologit_core::write::stash::{apply_stash, drop_stash, list_stashes, pop_stash, push_stash};
 use tempfile::TempDir;
@@ -436,6 +438,8 @@ async fn repo_identity_local_only_roundtrip() {
         "Work User",
         "work@company.com",
         Some("/Users/me/.ssh/id_ed25519_work"),
+        Some("ABCDEF123456"),
+        Some("openpgp"),
     )
     .await
     .expect("apply work identity");
@@ -444,9 +448,14 @@ async fn repo_identity_local_only_roundtrip() {
     assert_eq!(id.name, "Work User");
     assert_eq!(id.email, "work@company.com");
     assert!(id.ssh_command.contains("id_ed25519_work"));
+    assert!(id.ssh_command.contains("IdentitiesOnly=yes"));
+    assert_eq!(id.signing_key, "ABCDEF123456");
+    assert_eq!(id.gpg_format, "openpgp");
+    assert!(id.gpg_sign);
+    assert!(id.is_local);
 
-    // Switching to profile without SSH key unsets local core.sshCommand
-    apply_repo_identity(dir.path(), "Personal", "me@home.dev", None)
+    // Switching to profile without SSH or signing key unsets local overrides
+    apply_repo_identity(dir.path(), "Personal", "me@home.dev", None, None, None)
         .await
         .expect("apply personal identity");
     let id2 = read_repo_identity(dir.path())
@@ -454,4 +463,24 @@ async fn repo_identity_local_only_roundtrip() {
         .expect("read identity 2");
     assert_eq!(id2.name, "Personal");
     assert_eq!(id2.email, "me@home.dev");
+    assert_eq!(id2.signing_key, "");
+    assert!(!id2.gpg_sign);
+    assert!(id2.is_local);
+
+    // Reject invalid email
+    let err = apply_repo_identity(dir.path(), "Bad", "not-an-email", None, None, None).await;
+    assert!(err.is_err());
+
+    // Clear local overrides
+    clear_repo_identity(dir.path())
+        .await
+        .expect("clear identity");
+    let id3 = read_repo_identity(dir.path())
+        .await
+        .expect("read identity 3");
+    assert!(!id3.is_local);
+
+    // Tilde expansion works when HOME is set
+    let expanded = expand_home_path("~/.ssh/id_ed25519");
+    assert!(!expanded.starts_with('~') || std::env::var_os("HOME").is_none());
 }

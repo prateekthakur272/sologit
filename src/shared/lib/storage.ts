@@ -57,14 +57,25 @@ export const AppStore = {
     const arr = read("profiles.json");
     if (!Array.isArray(arr)) return [];
     const out: GitProfile[] = [];
+    const seenIds = new Set<string>();
+    let hasDefault = false;
     for (const m of arr) {
       if (!isObj(m) || typeof m.label !== "string" || typeof m.name !== "string" || typeof m.email !== "string") continue;
+      let id = typeof m.id === "string" && m.id.trim() ? m.id.trim() : `profile_${Date.now()}_${out.length}`;
+      while (seenIds.has(id)) id = `${id}_${out.length}`;
+      seenIds.add(id);
+      const signingKey = typeof m.signingKey === "string" ? m.signingKey.trim() : "";
+      const signingFormat = m.signingFormat === "ssh" ? "ssh" : "openpgp";
+      const isDefault = m.isDefault === true && !hasDefault;
+      if (isDefault) hasDefault = true;
       out.push({
-        id: typeof m.id === "string" && m.id ? m.id : `${Date.now()}${out.length}`,
-        label: m.label,
-        name: m.name,
-        email: m.email,
-        sshKeyPath: typeof m.sshKeyPath === "string" ? m.sshKeyPath : "",
+        id,
+        label: m.label.trim(),
+        name: m.name.trim(),
+        email: m.email.trim(),
+        sshKeyPath: typeof m.sshKeyPath === "string" ? m.sshKeyPath.trim() : "",
+        ...(signingKey ? { signingKey, signingFormat } : {}),
+        ...(isDefault ? { isDefault: true } : {}),
       });
     }
     return out;

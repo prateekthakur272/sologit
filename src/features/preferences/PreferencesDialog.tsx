@@ -11,6 +11,7 @@ import { useGeneralPrefs } from "./prefs/generalPrefs";
 import { shortcutPrefs } from "./prefs/shortcutPrefs";
 import { useDataPrefs } from "./prefs/useDataPrefs";
 import { useProfilePrefs } from "./prefs/useProfilePrefs";
+import { ProfilesPanel } from "./ProfilesPanel";
 import { type Pref, type Section, SECTIONS } from "./sections";
 import { SettingsCard } from "./SettingsCard";
 import styles from "./PreferencesDialog.module.css";
@@ -39,7 +40,17 @@ export function PreferencesDialog() {
     return () => window.removeEventListener("keydown", onKey, true);
   }, [closeModal]);
 
-  const prefs: Pref[] = [...useGeneralPrefs(), ...useAppearancePrefs(), ...useProfilePrefs(), ...shortcutPrefs, ...useDataPrefs()];
+  const openProfiles = () => {
+    setQuery("");
+    setSection("Profiles");
+  };
+  const prefs: Pref[] = [
+    ...useGeneralPrefs(),
+    ...useAppearancePrefs(),
+    ...useProfilePrefs(openProfiles),
+    ...shortcutPrefs,
+    ...useDataPrefs(),
+  ];
 
   const q = query.trim();
   const searching = q !== "";
@@ -112,17 +123,21 @@ export function PreferencesDialog() {
             <IconBtn icon={Ic.close} size={16} title="Close Preferences" onClick={closeModal} />
           </header>
 
-          <div className={cx("grow", styles.body)}>
-            {[...groups].map(([key, items]) => (
-              <section key={key} className={styles.group}>
-                {searching && (
-                  <div className={styles.groupTitle}>
-                    <SectionLabel text={key.toUpperCase()} />
-                  </div>
-                )}
-                <SettingsCard items={items} />
-              </section>
-            ))}
+          <div className={cx("grow overlay-scroll", styles.body)}>
+            {!searching && section === "Profiles" ? (
+              <ProfilesPanel />
+            ) : (
+              [...groups].map(([key, items]) => (
+                <section key={key} className={styles.group}>
+                  {searching && (
+                    <div className={styles.groupTitle}>
+                      <SectionLabel text={key.toUpperCase()} />
+                    </div>
+                  )}
+                  <SettingsCard items={items} />
+                </section>
+              ))
+            )}
           </div>
         </main>
         <div className={styles.outline} />

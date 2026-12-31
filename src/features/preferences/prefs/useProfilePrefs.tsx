@@ -1,31 +1,32 @@
-import { useProfileDraft } from "@/features/profiles/useProfileDraft";
 import { Btn } from "@/shared/components/buttons";
 import { useAppStore } from "@/state/appStore";
-import { AddProfileForm } from "../AddProfileForm";
 import type { Pref } from "../sections";
 
-/** The saved profiles, followed by the form for a new one. */
-export function useProfilePrefs(): Pref[] {
+/** Search index entries for saved profiles (full CRUD with confirmation lives in `ProfilesPanel`). */
+export function useProfilePrefs(onOpenProfiles: () => void): Pref[] {
   const profiles = useAppStore((s) => s.profiles);
-  const addProfile = useAppStore((s) => s.addProfile);
-  const removeProfile = useAppStore((s) => s.removeProfile);
-  const form = useProfileDraft();
-  const add = () => {
-    addProfile(form.build(`${Date.now() * 1000}`));
-    form.clear();
-  };
   return [
-    ...profiles.map((profile): Pref => ({
-      section: "Profiles",
-      title: `${profile.label}  (${profile.name})`,
-      control: <Btn label="Remove" danger onClick={() => removeProfile(profile.id)} />,
-      desc: profile.sshKeyPath ? `${profile.email}  ·  SSH: ${profile.sshKeyPath}` : profile.email,
-    })),
+    ...profiles.map((profile): Pref => {
+      const details = [
+        profile.email,
+        profile.sshKeyPath ? `SSH: ${profile.sshKeyPath}` : null,
+        profile.signingKey ? `Signing (${profile.signingFormat === "ssh" ? "SSH" : "OpenPGP"}): ${profile.signingKey}` : null,
+        profile.isDefault ? "Default" : null,
+      ]
+        .filter(Boolean)
+        .join("  ·  ");
+      return {
+        section: "Profiles",
+        title: `${profile.label}  (${profile.name})`,
+        control: <Btn label="Manage" onClick={onOpenProfiles} />,
+        desc: details,
+      };
+    }),
     {
       section: "Profiles",
-      title: "Add profile",
-      control: <AddProfileForm form={form} onAdd={add} />,
-      desc: "Stored locally in ~/.sologit/profiles.json.",
+      title: "Manage Git profiles",
+      control: <Btn label="Open Profiles" primary onClick={onOpenProfiles} />,
+      desc: "Add, edit, set default, configure SSH keys and commit signing. Stored in ~/.sologit/profiles.json.",
     },
   ];
 }

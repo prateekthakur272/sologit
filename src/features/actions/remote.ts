@@ -15,7 +15,7 @@ export async function pushWithPublishPrompt() {
       message: `Branch "${branch}" has no upstream tracking branch. Publish it to origin?`,
       onOk: async () => report((await useRepoStore.getState().push(true)) !== null, `Published ${branch}`, "Push failed"),
     });
-  } else if (err) useUiStore.getState().showToast(err);
+  } else if (err) useUiStore.getState().showToast(err, { tone: "error" });
 }
 
 export function confirmForcePush() {
@@ -29,12 +29,18 @@ export function confirmForcePush() {
       void useRepoStore
         .getState()
         .pushForceWithLease(current === "HEAD" ? null : current)
-        .then((msg) => useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Force push failed")),
+        .then((msg) =>
+          useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Force push failed", {
+            tone: msg !== null ? "success" : "error",
+          }),
+        ),
   });
 }
 
 export async function pruneRemoteBranches() {
   if (!hasRepo()) return;
   const msg = await useRepoStore.getState().pruneRemoteBranches();
-  useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Prune failed");
+  useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Prune failed", {
+    tone: msg !== null ? "success" : "error",
+  });
 }

@@ -30,6 +30,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showCommitGraph: true,
 };
 
+/** Commit signing key format supported by Git's `gpg.format`. */
+export type SigningFormat = "openpgp" | "ssh";
+
 /** Saved Git identity profile (Personal, Work, OSS, etc.) stored in `~/.sologit/profiles.json`. */
 export interface GitProfile {
   id: string;
@@ -37,6 +40,9 @@ export interface GitProfile {
   name: string;
   email: string;
   sshKeyPath: string;
+  signingKey?: string;
+  signingFormat?: SigningFormat;
+  isDefault?: boolean;
 }
 
 /** An opened repository entry. */

@@ -1,0 +1,78 @@
+.card {
+  flex-shrink: 0;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--window);
+  border: 1px solid var(--outline-variant);
+}
+
+.header {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.title {
+  font-size: calc(13px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.grid {
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  flex-shrink: 0;
+  gap: 5px;
+  min-width: 0;
+}
+
+.labelRow {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.label {
+  font-size: calc(11.5px * var(--ts));
+  font-weight: 500;
+  color: var(--on-surface-variant);
+}
+
+.pathRow {
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+}
+
+.error {
+  font-size: calc(11px * var(--ts));
+  color: var(--err);
+}
+
+.statusOk {
+  gap: 4px;
+  font-size: calc(11px * var(--ts));
+  color: var(--ok);
+}
+
+.statusWarn {
+  gap: 4px;
+  font-size: calc(11px * var(--ts));
+  color: var(--warn);
+}
+
+.footer {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+  gap: 12px;
+}

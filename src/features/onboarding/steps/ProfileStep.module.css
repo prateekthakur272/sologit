@@ -20,6 +20,17 @@
   flex: 2 1 0;
 }
 
+.pathRow {
+  gap: 8px;
+  align-items: center;
+  align-self: stretch;
+}
+
+.error {
+  font-size: calc(11px * var(--ts));
+  color: var(--err);
+}
+
 .saveRow {
   gap: 8px;
   align-self: stretch;

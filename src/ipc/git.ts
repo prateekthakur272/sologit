@@ -205,6 +205,10 @@ export interface RepoIdentityDto {
   name: string;
   email: string;
   sshCommand: string;
+  signingKey: string;
+  gpgFormat: string;
+  gpgSign: boolean;
+  isLocal: boolean;
 }
 
 export interface LargeFileEntryDto {
@@ -348,8 +352,18 @@ export const timeTravelTo = (repoPath: string, commitId: string, mode: string) =
 
 export const readRepoIdentity = (repoPath: string) => invoke<RepoIdentityDto>("read_repo_identity", { repoPath });
 
-export const applyRepoIdentity = (repoPath: string, name: string, email: string, sshKeyPath: string | null) =>
-  invoke<void>("apply_repo_identity", { repoPath, name, email, sshKeyPath });
+export const applyRepoIdentity = (
+  repoPath: string,
+  name: string,
+  email: string,
+  sshKeyPath: string | null,
+  signingKey: string | null = null,
+  signingFormat: string | null = null,
+) => invoke<void>("apply_repo_identity", { repoPath, name, email, sshKeyPath, signingKey, signingFormat });
+
+export const clearRepoIdentity = (repoPath: string) => invoke<void>("clear_repo_identity", { repoPath });
+
+export const checkKeyFile = (path: string) => invoke<boolean>("check_key_file", { path });
 
 export const renameBranch = (repoPath: string, oldName: string, newName: string) =>
   invoke<void>("rename_branch", { repoPath, oldName, newName });

@@ -9,7 +9,8 @@ use sologit_core::cli::check_git_version;
 use sologit_core::read::repo::read_repo_snapshot;
 use sologit_core::read::status::load_status_with_ab as core_load_status_with_ab;
 use sologit_core::write::identity::{
-    apply_repo_identity as core_apply_identity, read_repo_identity as core_read_identity,
+    apply_repo_identity as core_apply_identity, clear_repo_identity as core_clear_identity,
+    key_file_exists, read_repo_identity as core_read_identity,
 };
 use sologit_core::write::remote::{clone_repo as core_clone_repo, init_repo as core_init_repo};
 use std::path::PathBuf;
@@ -110,6 +111,10 @@ pub async fn read_repo_identity(repo_path: String) -> Result<RepoIdentityDto, Br
         name: id.name,
         email: id.email,
         ssh_command: id.ssh_command,
+        signing_key: id.signing_key,
+        gpg_format: id.gpg_format,
+        gpg_sign: id.gpg_sign,
+        is_local: id.is_local,
     })
 }
 
@@ -119,9 +124,29 @@ pub async fn apply_repo_identity(
     name: String,
     email: String,
     ssh_key_path: Option<String>,
+    signing_key: Option<String>,
+    signing_format: Option<String>,
 ) -> Result<(), BridgeError> {
     let workdir = resolve_workdir(&repo_path)?;
-    core_apply_identity(&workdir, &name, &email, ssh_key_path.as_deref())
-        .await
-        .map_err(Into::into)
+    core_apply_identity(
+        &workdir,
+        &name,
+        &email,
+        ssh_key_path.as_deref(),
+        signing_key.as_deref(),
+        signing_format.as_deref(),
+    )
+    .await
+    .map_err(Into::into)
+}
+
+#[tauri::command]
+pub async fn clear_repo_identity(repo_path: String) -> Result<(), BridgeError> {
+    let workdir = resolve_workdir(&repo_path)?;
+    core_clear_identity(&workdir).await.map_err(Into::into)
+}
+
+#[tauri::command]
+pub fn check_key_file(path: String) -> bool {
+    key_file_exists(&path)
 }

@@ -39,9 +39,16 @@ Every panel in SoloGit reads real local repositories through Rust (`sologit-core
 
 ![3-Way Conflict Resolver with Auto-Resolve controls](screenshots/conflicts.png)
 
+## Profiles & Identities
+- **Local-Only Identities:** Manage multiple Git profiles (Personal, Work, OSS) stored in `~/.sologit/profiles.json`. Applying a profile writes strictly to each repo's local `.git/config` and never modifies global `~/.gitconfig`.
+- **SSH Keys & Commit Signing:** Configure optional SSH keys (with `~` expansion, safe POSIX quoting, `-o IdentitiesOnly=yes`, native file picker, and live key-file existence checks) plus optional commit signing (`OpenPGP/GPG` or `SSH`). Switching to a profile without keys unsets local overrides cleanly.
+- **Full Management & Drift Detection:** Create, edit, set a default profile, view repo usage counts, and delete with inline confirmation inside **Preferences → Profiles**. Active repo banners show `LOCAL`/`GLOBAL` scope, `Matched`/`Drifted` status, **Re-apply**, **Import as Profile**, and **Use Global**.
+- **Status Bar Switcher:** Shows active SSH/signing indicators, drift warnings, checkmarks on the matched profile, **Re-apply**, and **Use global Git config**.
+
 ## Desktop Foundation
 - **Custom Title Bar & Menus:** Accent-filled title bar with native macOS traffic-light inset and native macOS menu bar (`@tauri-apps/api/menu`); inline menus and caption buttons on Windows/Linux.
 - **Material 3 Desktop Theme & Scaling:** Role-based Material 3 tokens (`--primary`, `--primary-container`, `--surface*`, `--outline*`) built on SoloGit's emerald accent (`#6ee7b7` dark / `#059669` light), Light/Dark/System modes, floating worktree pill tray, tinted segmented view switcher, rounded cards/dialogs, and a connected UI zoom stepper (`⌘/Ctrl + / − / 0`).
+- **Two-Pane Preferences & Notifications:** Edge-to-edge Preferences dialog with live search, icon sidebar, and dedicated **Profiles** panel. Floating high-contrast Material 3 toast notifications stack up to 3 items, deduplicate consecutive messages, pause auto-dismiss on hover/focus, and use explicit semantic tones (`success`, `info`, `warning`, `error`) with inline actions.
 - **Settings & Persistence:** All data lives in `~/.sologit/`.
 - **Developer & Update Checker:** Built-in About, Developer/GitHub info dialog, bug-report link builder, and GitHub Releases update checker.
 

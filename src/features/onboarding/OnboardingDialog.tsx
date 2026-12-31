@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createProfileId } from "@/features/profiles/profileUtils";
 import { useProfileDraft } from "@/features/profiles/useProfileDraft";
 import { Btn } from "@/shared/components/buttons";
 import { ModalBox } from "@/shared/components/layout";
@@ -17,12 +18,13 @@ const TOTAL_STEPS = 4;
 
 /** Multi-step first-run onboarding wizard. */
 export function OnboardingDialog() {
+  const profiles = useAppStore((s) => s.profiles);
   const addProfile = useAppStore((s) => s.addProfile);
   const closeModal = useUiStore((s) => s.closeModal);
   const showToast = useUiStore((s) => s.showToast);
   const [step, setStep] = useState(0);
   // Held here so the typed profile survives moving between steps.
-  const form = useProfileDraft({ label: "Personal" });
+  const form = useProfileDraft({ label: "Personal" }, { existing: profiles });
   const [profileSaved, setProfileSaved] = useState(false);
 
   const finish = () => {
@@ -31,8 +33,11 @@ export function OnboardingDialog() {
   };
 
   const saveProfile = () => {
-    if (!form.valid) return;
-    const profile = form.build(`profile_${Date.now() * 1000}`);
+    if (!form.valid) {
+      form.touchAll();
+      return;
+    }
+    const profile = form.build(createProfileId());
     addProfile(profile);
     setProfileSaved(true);
     showToast(`Saved profile "${profile.label}"`);

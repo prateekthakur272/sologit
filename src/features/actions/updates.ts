@@ -7,7 +7,7 @@ export async function checkForUpdates() {
   const ui = useUiStore.getState();
   UpdateChecker.clearDismissed();
   const result = await UpdateChecker.check(AppMetadata.version);
-  if (result.error !== null) ui.showToast(`Couldn't check for updates: ${result.error}`);
+  if (result.error !== null) ui.showToast(`Couldn't check for updates: ${result.error}`, { tone: "error" });
   else if (hasUpdate(result)) {
     ui.setAvailableUpdate(result.version);
     ui.setModal({ kind: "updateAvailable", version: result.version! });

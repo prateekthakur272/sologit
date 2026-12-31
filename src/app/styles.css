@@ -55,6 +55,15 @@
   --on-accent: var(--on-primary);
   --menu-shadow: var(--shadow2);
   --toast-shadow: var(--shadow2);
+  --toast-bg: #eef2f0;
+  --toast-fg: #121715;
+  --toast-muted: #46524e;
+  --toast-hover: rgb(18 23 21 / 0.1);
+  --toast-ok: #0b7a4b;
+  --toast-err: #b3261e;
+  --toast-warn: #8f5800;
+  --toast-info: #047857;
+  --toast-action: #047857;
   --on-title: #0a1410;
   --title-line: inset 0 -1px 0 rgb(0 0 0 / 0.18);
 }
@@ -114,6 +123,15 @@
   --on-accent: var(--on-primary);
   --menu-shadow: var(--shadow2);
   --toast-shadow: var(--shadow2);
+  --toast-bg: #18201d;
+  --toast-fg: #edf2f0;
+  --toast-muted: #a9b6b1;
+  --toast-hover: rgb(237 242 240 / 0.12);
+  --toast-ok: #6ee7b7;
+  --toast-err: #ff8a80;
+  --toast-warn: #fbbf24;
+  --toast-info: #6ee7b7;
+  --toast-action: #6ee7b7;
   --on-title: #ffffff;
   --title-line: inset 0 -1px 0 rgb(0 0 0 / 0.14);
 }
@@ -300,7 +318,7 @@ textarea::placeholder {
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateY(10px) scale(0.98);
   }
 }
 @keyframes spin {

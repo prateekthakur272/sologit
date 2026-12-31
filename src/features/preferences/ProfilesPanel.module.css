@@ -1,0 +1,202 @@
+.panel {
+  flex-shrink: 0;
+  gap: 18px;
+}
+
+.repoCard {
+  flex-shrink: 0;
+  gap: 8px;
+  padding: 13px 15px;
+  border-radius: 12px;
+  background: var(--surface-container);
+  border: 1px solid var(--outline-variant);
+}
+
+.repoCardWarn {
+  border-color: color-mix(in srgb, var(--warn) 55%, var(--outline-variant));
+  background: color-mix(in srgb, var(--warn) 7%, var(--surface-container));
+}
+
+.repoHeader {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.repoTitleRow {
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+}
+
+.repoName {
+  font-size: calc(13px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.repoActions {
+  gap: 6px;
+  align-items: center;
+}
+
+.repoDetails {
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.driftNote {
+  flex-shrink: 0;
+  font-size: calc(11.5px * var(--ts));
+  color: var(--warn);
+}
+
+.section {
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.sectionHead {
+  flex-shrink: 0;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.storageHint {
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--ts));
+  color: var(--outline);
+}
+
+.empty {
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 20px 16px;
+  border-radius: 12px;
+  border: 1px dashed var(--outline-variant);
+  background: var(--surface-low);
+}
+
+.list {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  border: 1px solid var(--outline-variant);
+  overflow: hidden;
+}
+
+.profileRow {
+  flex-shrink: 0;
+  padding: 12px 14px;
+  gap: 12px;
+  align-items: center;
+  background: var(--window);
+}
+.profileRow + .profileRow {
+  border-top: 1px solid var(--outline-variant);
+}
+.profileRowEditing {
+  background: color-mix(in srgb, var(--primary) 7%, var(--window));
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: calc(13px * var(--ts));
+  font-weight: 700;
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+.profileBody {
+  gap: 3px;
+  min-width: 0;
+}
+
+.profileTitleRow {
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.profileLabel {
+  font-size: calc(13px * var(--ts));
+  font-weight: 600;
+  color: var(--on-surface);
+}
+
+.usage {
+  font-size: calc(11px * var(--ts));
+  color: var(--outline);
+}
+
+.identityLine {
+  font-family: var(--mono);
+  font-size: calc(11.5px * var(--ts));
+  color: var(--on-surface-variant);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chips {
+  gap: 6px;
+  padding-top: 2px;
+  flex-wrap: wrap;
+}
+
+.metaChip {
+  gap: 4px;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: calc(10.5px * var(--ts));
+  color: var(--on-surface-variant);
+  background: var(--surface-high);
+}
+
+.badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: calc(10px * var(--ts));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.badgeLocal {
+  color: var(--on-primary-container);
+  background: var(--primary-container);
+}
+
+.badgeGlobal {
+  color: var(--on-surface-variant);
+  background: var(--surface-high);
+}
+
+.badgeOk {
+  color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+}
+
+.badgeWarn {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+
+.rowActions {
+  gap: 4px;
+  align-items: center;
+}

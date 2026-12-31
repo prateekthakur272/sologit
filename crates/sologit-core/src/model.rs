@@ -258,6 +258,10 @@ pub struct RepoIdentity {
     pub name: String,
     pub email: String,
     pub ssh_command: String,
+    pub signing_key: String,
+    pub gpg_format: String,
+    pub gpg_sign: bool,
+    pub is_local: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

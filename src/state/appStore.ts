@@ -29,6 +29,8 @@ export interface AppStoreState {
   setSidebarTab: (v: string) => void;
 
   addProfile: (profile: GitProfile) => void;
+  updateProfile: (profile: GitProfile) => void;
+  setDefaultProfile: (id: string | null) => void;
   removeProfile: (id: string) => void;
   assignProfileToRepo: (repoPath: string, profileId: string | null) => void;
 
@@ -135,7 +137,44 @@ export const useAppStore = create<AppStoreState>()((set, get) => ({
   },
 
   addProfile: (profile) => {
-    const profiles = [...get().profiles, profile];
+    const clearDefault = (p: GitProfile): GitProfile => {
+      if (!p.isDefault) return p;
+      const copy = { ...p };
+      delete copy.isDefault;
+      return copy;
+    };
+    const base = profile.isDefault ? get().profiles.map(clearDefault) : [...get().profiles];
+    const profiles = [...base, profile];
+    AppStore.saveProfiles(profiles);
+    set({ profiles });
+  },
+
+  updateProfile: (profile) => {
+    const exists = get().profiles.some((p) => p.id === profile.id);
+    if (!exists) return;
+    const profiles = get().profiles.map((p) => {
+      if (p.id === profile.id) return profile;
+      if (profile.isDefault && p.isDefault) {
+        const copy = { ...p };
+        delete copy.isDefault;
+        return copy;
+      }
+      return p;
+    });
+    AppStore.saveProfiles(profiles);
+    set({ profiles });
+  },
+
+  setDefaultProfile: (id) => {
+    const profiles = get().profiles.map((p) => {
+      if (id !== null && p.id === id) return { ...p, isDefault: true };
+      if (p.isDefault) {
+        const copy = { ...p };
+        delete copy.isDefault;
+        return copy;
+      }
+      return p;
+    });
     AppStore.saveProfiles(profiles);
     set({ profiles });
   },

@@ -7,4 +7,6 @@
 
 .identity {
   min-width: 0;
+  gap: 5px;
+  align-items: center;
 }

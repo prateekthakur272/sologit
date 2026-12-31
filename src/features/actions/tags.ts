@@ -35,6 +35,8 @@ export function promptPushTag() {
   if (!hasRepo()) return;
   promptTagName("Push Tag", "Tag name to push to origin", "Push Tag", async (name) => {
     const msg = await useRepoStore.getState().pushTag(name);
-    useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Push tag failed");
+    useUiStore.getState().showToast(msg ?? useRepoStore.getState().error ?? "Push tag failed", {
+      tone: msg !== null ? "success" : "error",
+    });
   });
 }

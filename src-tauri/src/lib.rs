@@ -94,6 +94,8 @@ pub fn run() {
             commands::history::time_travel_to,
             commands::repository::read_repo_identity,
             commands::repository::apply_repo_identity,
+            commands::repository::clear_repo_identity,
+            commands::repository::check_key_file,
             commands::branches::rename_branch,
             commands::branches::merge_squash,
             commands::branches::create_tag,
